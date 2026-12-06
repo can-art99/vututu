@@ -36,7 +36,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0e1220;font-family:Ru
 #loadP{margin-left:auto}
 #livesP{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 66px);height:26px;gap:3px;padding:0 8px;border-radius:10px}
 #heatP{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 66px);height:26px;gap:6px;padding:0 9px;border-radius:10px;overflow:hidden}
-#heatP b{font-size:13px}#heatP i{position:absolute;left:0;bottom:0;height:3px;background:#ff8a3d;transition:width .3s}#heatP.cold b{color:#7fd0ff}#heatP.cold i{background:#7fd0ff}
+#heatP b{font-size:13px}#heatP i{position:absolute;left:0;bottom:0;height:3px;background:#ff8a3d;transition:width .3s}#heatP.cold b{color:#7fd0ff}#heatP.cold i{background:#7fd0ff}#heatP.urg b{color:#ff7b6b}#heatP.urg i{background:#ff5a5a}
 #lives{display:flex;gap:3px}
 #lives svg{width:15px;height:15px}
 #lives svg.off{opacity:.28}
@@ -250,7 +250,7 @@ html,body{overscroll-behavior:none}
   <div class="hrow">
     <button id="pauseB" aria-label="Duraklat"><i></i><i></i></button>
     <div class="chip" id="timeP"><small id="timeL">SÜRE</small><b id="time">60</b></div>
-    <div class="chip" id="heatP" style="display:none"><small>SICAK</small><b id="heatV">100%</b><i id="heatBar"></i></div>
+    <div class="chip" id="heatP" style="display:none"><small id="heatL">SICAK</small><b id="heatV">100%</b><i id="heatBar"></i></div>
     <div class="chip" id="livesP"><span id="lives"></span></div>
     <div class="chip" id="loadP" style="display:none"><small id="loadL">YOLCU</small><b id="loadV">0</b></div>
   </div>
@@ -937,9 +937,9 @@ function dolmusSwipe(dir){
     stat('pax');const mul=curb<0?2:1;riders.splice(riders.indexOf(r),1);const p=(25+Math.round(r.left*6))*mul;score+=p;walkerExit(carZ,curb);
     msg((r.left>3?'Tam zamanında!':'Yolcu indi')+(mul>1?' ×2':''),r.left>3||mul>1);floatText('+'+p,tmp.set(carX,3.4,carZ),'#7ee08a');burst(tmp.set(carX+curb*1.2,1.2,carZ),12,[0x7ee08a,0xffffff],4)}
   updReq();updHud()}
-function updReq(){const as=riders.filter(x=>x.ask).sort((a,b)=>a.left-b.left);const el=$('req');
-  if(!as.length||state!=='play'){el.style.display='none';return}el.style.display='';
-  const r=as[0];$('reqT').textContent='İnecek var!'+(as.length>1?' ×'+as.length:'')+'  '+Math.ceil(r.left)+'s';$('reqBar').style.width=(r.left/7*100)+'%'}
+function updReq(){const as=riders.filter(x=>x.ask).sort((a,b)=>a.left-b.left);const el=$('heatP');$('req').style.display='none';
+  if(!as.length||state!=='play'){el.style.display='none';return}el.style.display='flex';
+  const r=as[0];$('heatL').textContent='İNECEK'+(as.length>1?' ×'+as.length:'');$('heatV').textContent=Math.ceil(r.left)+'s';$('heatBar').style.width=(r.left/7*100)+'%';el.classList.remove('cold');el.classList.toggle('urg',r.left<3)}
 function updDolmus(dt){
   while(nextDStopZ>carZ-130){spawnDStop();nextDStopZ-=45+Math.random()*40}
   for(const d of dstops){if(d.people.length)pulse(d.zn,nearD(d))}
@@ -1112,7 +1112,7 @@ function updKurye(dt){
     if(o.heat<=0){o.gone=true;clearDest(o);score=Math.max(0,score-20);msg('Paket soğudu, sipariş iptal −20');continue}
     if(carZ<o.z-6){clearDest(o);score=Math.max(0,score-10);msg('Adresi kaçırdın −10');spawnDest(o)}}
   orders=orders.filter(o=>!o.gone);
-  const hp=$('heatP');if(orders.length){hp.style.display='flex';const c=orders.reduce((a,b)=>a.heat<b.heat?a:b);$('heatV').textContent=Math.ceil(c.heat)+'%';$('heatBar').style.width=c.heat+'%';hp.classList.toggle('cold',c.heat<40)}else hp.style.display='none';
+  const hp=$('heatP');if(orders.length){hp.style.display='flex';hp.classList.remove('urg');$('heatL').textContent='SICAK';const c=orders.reduce((a,b)=>a.heat<b.heat?a:b);$('heatV').textContent=Math.ceil(c.heat)+'%';$('heatBar').style.width=c.heat+'%';hp.classList.toggle('cold',c.heat<40)}else hp.style.display='none';
   for(const k of kpk){k.t+=dt;const T=0.38,q=Math.min(k.t/T,1);k.z-=v*dt*0.35;k.g.position.set(k.x0+(k.x1-k.x0)*q,1.4+(0.4-1.4)*q+1.8*Math.sin(Math.PI*q),k.z);k.g.rotation.y+=dt*9;k.g.rotation.x+=dt*5;if(q>=1&&!k.land){k.land=true;tmp.copy(k.g.position);burst(tmp,18,[0x7ee08a,0xffffff,0xffd45c],4);ring(tmp.set(k.x1,0.35,k.z),0x7ee08a)}if(k.land){k.s-=dt*2.2;k.g.scale.setScalar(Math.max(0.01,k.s));if(k.s<=0){scene.remove(k.g);k.dead=true}}}
   kpk=kpk.filter(k=>!k.dead);
   const nd=orders.filter(o=>o.z<carZ+3).sort((a,b)=>b.z-a.z)[0],nr=rests.filter(r=>r.n&&r.z<carZ+3).sort((a,b)=>b.z-a.z)[0];
