@@ -523,8 +523,10 @@ function label(text,bg,fg,w=3.2,cw=320,fs=54){
 }
 function relabel(spr,text,bg,fg,w,cw,fs){const n=label(text,bg,fg,w,cw,fs);spr.material.map.dispose();spr.material=n.material}
 const floats=[];
-function floatText(text,pos,color='#ffd45c'){const s=label(text,color,'#2a1a00',2.6);s.position.copy(pos);scene.add(s);floats.push({s,t:0})}
-function updFloats(dt){for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;f.s.position.y+=dt*2.2;f.s.material.opacity=1-Math.max(0,f.t-0.6)/0.5;if(f.t>1.1){scene.remove(f.s);f.s.material.map.dispose();floats.splice(i,1)}}}
+const ftCache=new Map();
+function floatText(text,pos,color='#ffd45c'){const k=text+'|'+color;let tx=ftCache.get(k),own=false;if(!tx){tx=label(text,color,'#2a1a00',2.6).material.map;if(ftCache.size<80)ftCache.set(k,tx);else own=true}
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true}));s.scale.set(2.6,2.6*110/320,1);s.renderOrder=5;s.position.copy(pos);scene.add(s);floats.push({s,t:0,own})}
+function updFloats(dt){for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;f.s.position.y+=dt*2.2;f.s.material.opacity=1-Math.max(0,f.t-0.6)/0.5;if(f.t>1.1){scene.remove(f.s);if(f.own)f.s.material.map.dispose();f.s.material.dispose();floats.splice(i,1)}}}
 const streaks=[];
 {const g=new THREE.BoxGeometry(0.035,0.035,4);for(let i=0;i<22;i++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(m);streaks.push({m,live:false})}}
 let shake=0;
@@ -550,6 +552,8 @@ function renderMenu(){showBest();$('coinV').textContent=coins;
 function showBest(){for(const [m,id] of [['taksi','bestTaksi'],['tir','bestTir'],['otobus','bestOtobus'],['motor','bestMotor'],['itfaiye','bestItfaiye'],['dolmus','bestDolmus']])$(id).textContent=best(m)?'★ '+best(m):'';$('bestSpor').textContent=best('spor')?'★ '+fmtT(best('spor')/1000):''}
 function fmtT(t){const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)}
 renderMenu();makeThumbs();
+{try{const g=new THREE.Group();let i=0;for(const k of Object.keys(M)){const o=M[k].clone();o.position.set((i%5-2)*3,0,-8-Math.floor(i/5)*6);i++;g.add(o)}for(const p of Object.values(players)){const o=p.clone();o.visible=true;o.position.set((i%5-2)*3,0,-8-Math.floor(i/5)*6);i++;g.add(o)}
+  scene.add(g);g.updateMatrixWorld(true);renderer.compile(scene,cam);renderer.render(scene,cam);scene.remove(g)}catch(e){}}
 let msgTimer;
 function msg(t,gold){const m=$('msg');m.textContent=deskTxt(t);m.className='on'+(gold?' gold':'');clearTimeout(msgTimer);msgTimer=setTimeout(()=>m.className=gold?'gold':'',850)}
 const DESK=matchMedia('(hover:hover) and (pointer:fine)').matches;
@@ -588,8 +592,8 @@ function building(side,zStart,target){
   buildings.push(b);if(mode==='itfaiye'&&state==='play'&&!target&&b.zc<carZ-40&&Math.random()<(side>0?0.2:0.14))igniteBuilding(b);return len;
 }
 function spawnBuildings(){
-  while(nextBZ>carZ-140){const tgt=mode==='tir'&&state==='play'&&Math.random()<0.28;const len=building(1,nextBZ,tgt);nextBZ-=len+0.6+Math.random()*2.2}
-  while(nextLeftZ>carZ-140){const len=building(-1,nextLeftZ,mode==='tir'&&state==='play'&&Math.random()<0.14);nextLeftZ-=len+0.6+Math.random()*2.5}
+  let nb=0;while(nextBZ>carZ-140&&nb++<2){const tgt=mode==='tir'&&state==='play'&&Math.random()<0.28;const len=building(1,nextBZ,tgt);nextBZ-=len+0.6+Math.random()*2.2}
+  nb=0;while(nextLeftZ>carZ-140&&nb++<2){const len=building(-1,nextLeftZ,mode==='tir'&&state==='play'&&Math.random()<0.14);nextLeftZ-=len+0.6+Math.random()*2.5}
 }
 
 /* ---------- decor ---------- */
@@ -806,8 +810,7 @@ let lives=3,invT=0;
 const HEART='<svg viewBox="0 0 24 24"><path fill="#ff5a6a" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.4 1.1 4.1 2.3h3C14.2 6.1 15.6 5 17.6 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg>';
 function updLives(flash){$('lives').innerHTML=[0,1,2].map(i=>HEART.replace('<svg','<svg class="'+(i<lives?'':'off')+'"')).join('');if(flash){const e=$('livesP');e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')}}
 function handleHit(h){const t=h.t,away=carX>t.o.position.x?1:-1;tmp.set((carX+t.o.position.x)/2,0.8,(carZ+t.o.position.z)/2);
-  if(mode==='spor'){const sc=h.ox<0.55&&h.oz>0.6,pen=sc?0.5:3;raceT+=pen;race.hits++;vib(sc?25:[60,30,60]);v*=sc?0.75:0.3;invT=sc?0.6:1.5;shake=sc?0.22:0.55;tgtX+=away*(sc?1.4:1.6);latV=away*(sc?6:7);msg((sc?'Sürttün! +':'Çarptın! +')+pen+' sn');floatText('+'+pen+' sn',tmp2.set(carX,2.6,carZ),'#ff7b6b');
-    burst(tmp,sc?16:44,[0xffd45c,0xff7a2a,0xffffff],sc?4:7);if(!sc){ring(tmp,0xff5e5e);t.knock=true;t.sp=t.sp*0.2;t.kx=-away*9;t.ks=(Math.random()<.5?-1:1)*(6+Math.random()*6)}return false}
+  if(mode==='spor'&&h.ox<0.55&&h.oz>0.6){raceT+=0.5;vib(25);v*=0.75;invT=0.6;shake=0.22;tgtX+=away*1.4;latV=away*6;msg('Sürttün! +0,5 sn');floatText('+0,5 sn',tmp2.set(carX,2.6,carZ),'#ff7b6b');burst(tmp,16,[0xffd45c,0xffffff,0xff9a3c],4);return false}
   if(h.ox<0.55&&h.oz>0.6){vib(25);v*=0.8;score=Math.max(0,score-5);invT=0.6;shake=0.22;tgtX+=away*1.4;latV=away*6;msg('Sürttün! −5');burst(tmp,16,[0xffd45c,0xffffff,0xff9a3c],4);return false}
   if(lives>1){vib([60,30,60]);lives--;updLives(true);v*=0.35;invT=1.8;shake=0.55;tgtX+=away*1.6;latV=away*7;msg(lives===1?'Çarptın! Son can':'Çarptın! '+lives+' can kaldı');
     burst(tmp,44,[0xffd45c,0xff7a2a,0xffffff,0x9a9a9a],7);ring(tmp,0xff5e5e);t.knock=true;t.sp=t.sp*0.2;t.kx=-away*9;t.ks=(Math.random()<.5?-1:1)*(6+Math.random()*6);return false}
@@ -896,7 +899,7 @@ function start(m){
   if(m==='taksi')spawnPassenger();
   if(m==='otobus')spawnStop();
   lives=3;invT=0;updLives();nitroLeft=3;nitroCh=0;nextNitroZ=-220;crates=6;nextCrateZ=-40;
-  raceT=0;race.makas=0;race.hits=0;const sp_=m==='spor';$('loadP').className='chip';$('livesP').style.display=sp_?'none':'';document.querySelector('#scoreBox small').textContent=sp_?'SÜRE':'PUAN';
+  raceT=0;race.makas=0;race.hits=0;const sp_=m==='spor';$('loadP').className='chip';$('livesP').style.display='';document.querySelector('#scoreBox small').textContent=sp_?'SÜRE':'PUAN';
   water=100;nextWaterZ=-50;nextDStopZ=-60;$('req').style.display='none';fuel=100;gap=45;polV=21;boostT=0;distPts=0;nextCanZ=-60;nextConeZ=-150;endReason='';if(sp_){buildFinish();nitroLeft=99;nitroCh=1;nextNitroZ=-90;nextConeZ=-120}chaser.visible=m==='motor';chaser.position.set(LANE,0,gap);$('siren').style.opacity=0;
   $('loadP').style.display='';$('timeL').textContent=m==='motor'?'YAKIT':sp_?'REKOR':'SÜRE';$('loadL').textContent=m==='motor'?'POLİS':sp_?'KALAN':m==='itfaiye'?'SU':m==='tir'?'KOLİ':'YOLCU';lastT=-1;
   $('menu').classList.add('hide');$('over').classList.add('hide');
@@ -907,13 +910,13 @@ function start(m){
 }
 function end(crashed){
   $('req').style.display='none';$('nitroB').style.display='none';state='over';hold=false;ptrs.clear();$('siren').style.opacity=0;$('overTitle').textContent=endReason||(crashed?'Kaza yaptın!':'Süre bitti');
-  const spr=mode==='spor',ms=Math.round(raceT*1000);
-  const b=best(mode),rec=spr?(!b||ms<b):score>b;if(rec)setBest(mode,spr?ms:score);
-  const earn=spr?Math.max(20,Math.round(300-raceT*2)+race.makas*2):Math.max(1,Math.round(score/5));coins+=earn;store.set('yol_coins',coins);
+  const spr=mode==='spor',ms=Math.round(raceT*1000),dnf=spr&&crashed;
+  const b=best(mode),rec=spr?(!dnf&&(!b||ms<b)):score>b;if(rec)setBest(mode,spr?ms:score);
+  const earn=dnf?Math.max(5,Math.round(-carZ/40)):spr?Math.max(20,Math.round(300-raceT*2)+race.makas*2):Math.max(1,Math.round(score/5));coins+=earn;store.set('yol_coins',coins);
   {const el=$('earnV');let k=0;const t0=performance.now();const f=()=>{k=Math.min(1,(performance.now()-t0)/800);el.textContent='+'+Math.round(earn*k);if(k<1)requestAnimationFrame(f)};f()}
   const nx=Object.keys(PRICE).find(m=>!isOpen(m)&&coins>=PRICE[m]);
-  $('oMode').textContent=NAMES[mode].toLocaleUpperCase('tr');$('final').textContent=spr?fmtT(raceT):score;$('oRec').classList.toggle('on',rec&&(spr||score>0));
-  $('oBest').textContent=spr?fmtT((rec?ms:b)/1000):Math.max(b,score);const dm=Math.round(-carZ);$('oDist').textContent=dm>=1000?(dm/1000).toFixed(1)+' km':dm+' m';
+  $('oMode').textContent=NAMES[mode].toLocaleUpperCase('tr');$('final').style.fontSize=dnf?'34px':'';$('final').textContent=dnf?(Math.max(0,race.dist+carZ)/1000).toFixed(2).replace('.',',')+' km kaldı':spr?fmtT(raceT):score;$('oRec').classList.toggle('on',rec&&(spr||score>0));
+  $('oBest').textContent=spr?(rec?fmtT(ms/1000):b?fmtT(b/1000):'—'):Math.max(b,score);const dm=Math.round(-carZ);$('oDist').textContent=dm>=1000?(dm/1000).toFixed(1)+' km':dm+' m';
   $('overInfo').textContent=nx?NAMES[nx]+' modunu açabilirsin!':'';$('overInfo').style.display=nx?'':'none';vib(crashed?[80,40,120]:40);
   $('over').classList.remove('hide');$('hint').style.display='none';$('tut').classList.add('hide');tut=null;
 }
@@ -931,7 +934,7 @@ $('gearB').onclick=()=>{drawSet();$('settings').classList.remove('hide')};
 $('setClose').onclick=()=>$('settings').classList.add('hide');
 document.querySelectorAll('#qSeg button').forEach(b=>b.onclick=()=>{if(b.dataset.q===qset)return;try{localStorage.setItem('yol_q',b.dataset.q);localStorage.removeItem('yol_lowq')}catch(e){}location.reload()});
 document.querySelectorAll('#vSeg button').forEach(b=>b.onclick=()=>{vibOn=+b.dataset.v;store.set('yol_vib',vibOn);drawSet();vib(30)});
-$('shareB').onclick=async()=>{const txt=mode==='spor'?'Vututu\'da Spor modunda 2 km\'yi '+fmtT(raceT)+' sürede bitirdim! Sen kaçta bitirirsin?':'Vututu\'da '+NAMES[mode]+' modunda '+score+' puan yaptım! Sen kaç yaparsın?';const url=location.href.split('#')[0];
+$('shareB').onclick=async()=>{const txt=mode==='spor'&&endReason==='Bitiş!'?'Vututu\'da Spor modunda 2 km\'yi '+fmtT(raceT)+' sürede bitirdim! Sen kaçta bitirirsin?':'Vututu\'da '+NAMES[mode]+' modunda '+score+' puan yaptım! Sen kaç yaparsın?';const url=location.href.split('#')[0];
   try{if(navigator.share){await navigator.share({title:'Vututu',text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(txt+' '+url);msg('Bağlantı kopyalandı',true)}catch(e){msg('Paylaşım bu ekranda desteklenmiyor')}};
 $('again').onclick=()=>start(mode);
