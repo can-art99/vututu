@@ -134,6 +134,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0e1220;font-family:Ru
 #fireB{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom) + 86px);width:76px;height:76px;border-radius:50%;border:0;padding:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;touch-action:none;
   --p:0%;background:conic-gradient(rgba(12,18,30,.75) var(--p),rgba(255,90,60,.5) var(--p));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 2px rgba(255,140,110,.75),0 0 24px rgba(255,80,50,.4),0 10px 26px rgba(0,0,0,.35);transition:transform .08s}
 #fireB:active{transform:scale(.9)}
+#fireB b{position:absolute;top:-4px;right:-4px;background:#ffc24a;color:#3a2200;font-size:12px;font-weight:900;border-radius:999px;min-width:22px;height:22px;line-height:22px;padding:0 4px;box-sizing:border-box;text-align:center;box-shadow:0 0 0 2px rgba(12,18,30,.9)}
+#fireB.empty{filter:grayscale(.8);opacity:.6}#fireB.empty b{background:#ff5a5a;color:#fff}
 #fireB svg{width:30px;height:30px;fill:none;stroke:#ffd2c4;stroke-width:2.2;stroke-linecap:round}
 #fireB small{font-size:9.5px;font-weight:900;letter-spacing:.16em;color:#ffe1d8}
 body.tankm #nitroB{bottom:calc(env(safe-area-inset-bottom) + 178px)}
@@ -216,7 +218,7 @@ html,body{overscroll-behavior:none}
 <div id="req" style="display:none"><b id="reqT">İnecek var!</b><i id="reqBar"></i></div>
 <div id="speed" style="display:none"><b id="spd">0</b><small>km/sa</small><div id="bar"><i id="barI"></i></div></div>
 <div id="hint" style="display:none"><span id="hintT"></span></div>
-<button id="fireB" aria-label="Ateş"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><small>ATEŞ</small></button>
+<button id="fireB" aria-label="Ateş"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><small>ATEŞ</small><b id="ammoN">8</b></button>
 <button id="nitroB" aria-label="Nitro"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><small>NİTRO</small><b id="nitroN">1</b></button>
 
 <div class="panel" id="menu">
@@ -437,7 +439,7 @@ const list=[
   ['car1','car1',{len:4.2}],['car2','car2',{len:4.3}],['police','police',{len:4.4}],
   ['person','person',{height:1.75}],['busstop','busstop',{height:2.6}],['light','light',{height:4.4}],['stop','stop',{height:2.5}],
   ['bred','bred',{height:12}],['bbrown','bbrown',{height:14}],['blarge','blarge',{height:8.5}],['bkay','bkay',{height:9.5}],['path','path',{height:0.09}],
-  ['trash','trash',{height:1.0}],['pot','pot',{height:1.3}],['hydrant','hydrant',{height:0.85}],['cone','cone',{height:0.7}],['tree','tree',{height:5.5}],['worker','worker',{height:1.7}],['vespa','vespa',{len:1.9}],['firetruck','firetruck',{len:7.4}],['ambulance','ambulance',{len:5.6}],['van','van',{len:5.4}],['townsign','townsign',{height:7.2}],['sports','sports',{len:4.6}],['tank','tank',{len:6.0}],['oldcar','oldcar',{len:4.3}],
+  ['trash','trash',{height:1.0}],['pot','pot',{height:1.3}],['hydrant','hydrant',{height:0.85}],['cone','cone',{height:0.7}],['tree','tree',{height:5.5}],['worker','worker',{height:1.7}],['vespa','vespa',{len:1.9}],['firetruck','firetruck',{len:7.4}],['ambulance','ambulance',{len:5.6}],['van','van',{len:5.4}],['townsign','townsign',{height:7.2}],['sports','sports',{len:4.6}],['tank','tank',{len:7.0}],['oldcar','oldcar',{len:4.3}],
 ];
 let done=0;const TIPS=['Karşı şeritteki işler ×2 puan','Nitroyu doğru anda kullan','Sürtmek kaza değil ama puan götürür','Kaldırıma doğru kaydır: indir','Yolun içine kaydır: yolcu al'];$('loadTip').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
 await Promise.all(list.map(async([k,f,o])=>{
@@ -447,7 +449,7 @@ await Promise.all(list.map(async([k,f,o])=>{
   if(k==='person')personClips=g.animations;
   if(k==='sports')g.scene.traverse(o=>{if(o.isMesh){if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();const m=o.material;m.flatShading=false;if(!m.transparent){m.metalness=0.55;m.roughness=0.38}else{m.opacity=0.85;m.color.set(0x10141c)}m.needsUpdate=true}});
   M[k]=prep(g.scene,{...o,rot:ROT[k]||0});
-  const slim={bus:2.55,truck:2.5,firetruck:2.5,van:2.25,tank:2.7,oldcar:2.1}[k];if(slim){const t=M[k],c=t.children[0];c.scale.x*=slim/t.userData.size.x;t.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(t);t.userData.box=bb;t.userData.size=bb.getSize(new THREE.Vector3())}
+  const slim={bus:2.55,truck:2.5,firetruck:2.5,van:2.25,tank:2.95,oldcar:2.1}[k];if(slim){const t=M[k],c=t.children[0];c.scale.x*=slim/t.userData.size.x;t.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(t);t.userData.box=bb;t.userData.size=bb.getSize(new THREE.Vector3())}
   $('loadBar').style.width=Math.round(++done/list.length*100)+'%';
 }));
 
@@ -571,7 +573,7 @@ function deskTxt(t){if(!DESK)return t;return t.replace(/Kaldırıma doğru kayd�
 function hint(t,go){t=deskTxt(t);const h=$('hintT');if(h.textContent!==t)h.textContent=t;h.className=go?'go':''}
 if(DESK){document.querySelector('.howl').innerHTML='<b>W</b> gaz · <b>S</b> fren · <b>A/D</b> şerit · <b>Q/E</b> iş · <b>Shift</b> nitro · <b>P</b> duraklat';document.querySelector('#nitroB small').textContent='SHIFT'}
 function add(o){scene.add(o);dyn.push(o);return o}
-function clearDyn(){for(const o of dyn)scene.remove(o);dyn.length=0;buildings=[];traffic=[];decor=[];boxes=[];pass=null;rider=false;drop=null;stop=null;onboard=[];stopId=0;walkers=[];mixers.clear();hideZones();thieves=[];shells=[];nitros=[];crPick=[];cans=[];cones=[];waters=[];fires=[];dstops=[];riders=[]}
+function clearDyn(){for(const o of dyn)scene.remove(o);dyn.length=0;buildings=[];traffic=[];decor=[];boxes=[];pass=null;rider=false;drop=null;stop=null;onboard=[];stopId=0;walkers=[];mixers.clear();hideZones();thieves=[];shells=[];ammoPick=[];nitros=[];crPick=[];cans=[];cones=[];waters=[];fires=[];dstops=[];riders=[]}
 
 /* ---------- buildings ---------- */
 const TINTS=[[0,0],[0.02,0.06],[-0.02,-0.05],[0.01,-0.1]];const tintCache=new Map();
@@ -816,11 +818,16 @@ function updFin(dt){finT+=dt;v=Math.max(0,v-16*dt);carZ-=v*dt;player.position.z=
   if(Math.random()<dt*10)burst(tmp.set((Math.random()-.5)*10,4+Math.random()*3,-race.dist),10,[0xff3b3b,0xffd45c,0xffffff,0x5ec8ff],5,-6);
   if(finT>1.9)end(false)}
 /* ---------- tank: hırsız avı ---------- */
-let thieves=[],shells=[],nextThiefT=0,fireCd=0,kills=0;const TH_LANES=[LANE,INNER,-INNER,-LANE];
+let thieves=[],shells=[],nextThiefT=0,fireCd=0,kills=0,ammo=8,ammoPick=[],nextAmmoZ=-50;const AMAX=15;
+const brassM=std(0xd9a441,{metalness:.7,roughness:.3,emissive:0x5a3a00,emissiveIntensity:.4}),boxGM=std(0x4f5d2f);
+function spawnAmmo(){const x=LANES[Math.floor(Math.random()*4)],z=nextAmmoZ;const g=new THREE.Group();
+  const bx=new THREE.Mesh(new THREE.BoxGeometry(1.1,0.45,0.7),boxGM);bx.position.y=0.25;bx.castShadow=true;g.add(bx);
+  for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,0.6,10),brassM);c.position.set(-0.3+i*0.3,0.75,0);g.add(c);const tip=new THREE.Mesh(new THREE.ConeGeometry(0.11,0.2,10),brassM);tip.position.set(-0.3+i*0.3,1.15,0);g.add(tip)}
+  g.scale.setScalar(1.2);g.position.set(x,0,z);add(g);const gl=pinGlow(0xffc24a,1,z);gl.position.set(x,0.7,z);gl.scale.set(2.4,2.4,1);ammoPick.push({g,gl,x,z,side:x<0?-1:1})}const TH_LANES=[LANE,INNER,-INNER,-LANE];
 const wreckM=std(0x2a2724,{roughness:.95});
 const arrowM=new THREE.MeshBasicMaterial({color:0xff2a2a,toneMapped:false});
 const shellM=new THREE.MeshBasicMaterial({color:0xffd27a,toneMapped:false});const shellG=new THREE.SphereGeometry(0.22,10,8);
-const aim=new THREE.Mesh(new THREE.PlaneGeometry(0.16,70),new THREE.MeshBasicMaterial({color:0xff5040,transparent:true,opacity:0.25,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));aim.rotation.x=-Math.PI/2;aim.visible=false;scene.add(aim);
+const aim=new THREE.Mesh(new THREE.PlaneGeometry(0.16,45),new THREE.MeshBasicMaterial({color:0xff5040,transparent:true,opacity:0.25,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));aim.rotation.x=-Math.PI/2;aim.visible=false;scene.add(aim);
 function spawnThief(){const x=TH_LANES[Math.random()<0.7?Math.floor(Math.random()*2):2+Math.floor(Math.random()*2)],z=carZ-85-Math.random()*45;
   if(traffic.some(t=>Math.abs(t.o.position.x-x)<1&&Math.abs(t.o.position.z-z)<12))return;
   const o=M.oldcar.clone();o.rotation.y=Math.PI;o.position.set(x,0,z);add(o);const h=o.userData.size||M.oldcar.userData.size;
@@ -831,12 +838,12 @@ function spawnThief(){const x=TH_LANES[Math.random()<0.7?Math.floor(Math.random(
   mk.position.set(x,M.oldcar.userData.size.y+1.3,z);add(mk);
   thieves.push({o,mk,lb,ar,x,tx:x,z,hp,max:hp,sp:12.5+Math.random()*3,nextLc:1+Math.random()*2,hw:M.oldcar.userData.size.x/2,hl:M.oldcar.userData.size.z/2-0.2})}
 const thLbl=hp=>'HIRSIZ '+'●'.repeat(hp);
-function fire(){if(state!=='play'||mode!=='tank'||fireCd>0)return;fireCd=0.55;vib(20);shake=Math.max(shake,0.16);pitch-=0.05;
+function fire(){if(state!=='play'||mode!=='tank'||fireCd>0)return;if(ammo<=0){msg('Mermi bitti! Yoldan topla');fireCd=0.3;return}ammo--;fireCd=0.55;vib(20);shake=Math.max(shake,0.16);pitch-=0.05;
   const b=player.userData.box,z0=carZ+b.min.z-0.3;const m=new THREE.Mesh(shellG,shellM);m.position.set(carX,1.55,z0);add(m);
   const gl=sprite(GLOW,0xffb050);scene.remove(gl);gl.scale.set(1.6,1.6,1);m.add(gl);shells.push({m,x:carX,z:z0,d:0});
   tmp.set(carX,1.6,z0);for(let i=0;i<10;i++)emit({pos:tmp,vel:new THREE.Vector3((Math.random()-.5)*3,Math.random()*2,-4-Math.random()*6),life:0.25,size:0.9,size1:0.1,color:Math.random()<0.5?0xffc04a:0xffffff});
   for(let i=0;i<3;i++)emit({tex:PUFF,blend:THREE.NormalBlending,color:0x9a9a9a,pos:tmp,vel:new THREE.Vector3((Math.random()-.5)*2,1,-2+v*-0.5),life:0.9,size:0.5,size1:2,alpha:0.5});updFireB()}
-function updFireB(){const b=$('fireB');b.style.display=state==='play'&&mode==='tank'?'flex':'none';b.style.setProperty('--p',(Math.max(0,fireCd)/0.55*100)+'%')}
+function updFireB(){const b=$('fireB');b.style.display=state==='play'&&mode==='tank'?'flex':'none';$('ammoN').textContent=ammo;b.classList.toggle('empty',ammo<=0);b.style.setProperty('--p',(Math.max(0,fireCd)/0.55*100)+'%')}
 $('fireB').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();fire()});
 function killThief(t){scene.remove(t.mk);const mul=t.x<0?2:1;kills++;const p=100*mul;score+=p;vib([40,30,60]);shake=0.4;
   msg('Hırsız yakalandı!'+(mul>1?' ×2':''),true);tmp.set(t.o.position.x,1.2,t.o.position.z);floatText('+'+p,tmp2.set(t.o.position.x,3.2,t.o.position.z),'#7ee08a');
@@ -851,6 +858,10 @@ function shellHit(sh){
     t.knock=true;t.sp*=0.2;t.kx=(p.x>0?1:-1)*6;t.ks=(Math.random()<.5?-1:1)*5;return true}}
   return false}
 function updTank(dt){fireCd-=dt;
+  while(nextAmmoZ>carZ-130){spawnAmmo();nextAmmoZ-=55+Math.random()*45}
+  for(const a of ammoPick){a.g.rotation.y+=dt*1.5;if(!a.dead&&Math.abs(a.z-carZ)<2&&Math.abs(a.x-carX)<1.5){a.dead=true;scene.remove(a.g,a.gl);const add_=a.side<0?6:4,got=Math.min(add_,AMAX-ammo);ammo+=got;vib(25);msg(got?'Mermi +'+got:'Mermi dolu!',got>0);burst(tmp.set(a.x,0.8,a.z),16,[0xffc24a,0xffffff],4)}
+    if(a.z>carZ+30)a.dead=true}
+  ammoPick=ammoPick.filter(a=>!a.dead);
   nextThiefT-=dt;if(nextThiefT<=0&&thieves.filter(t=>!t.dead&&!t.wreck).length<2){spawnThief();nextThiefT=1.5+Math.random()*1.5}
   for(const t of thieves){const p=t.o.position;
     if(t.wreck){const w=t.wreck;w.vy-=18*dt;p.x+=w.vx*dt;p.y=Math.max(0,p.y+w.vy*dt);w.vx*=Math.pow(0.15,dt);t.o.rotation.y+=w.ry*dt;w.ry*=Math.pow(0.2,dt);if(Math.random()<dt*6){tmp.set(p.x,1,p.z);emit({tex:PUFF,blend:THREE.NormalBlending,color:0x333336,pos:tmp,vel:new THREE.Vector3(0,2,0),life:1.4,size:0.6,size1:2.5,alpha:0.5})}if(p.z>carZ+40)t.dead=true;continue}
@@ -864,14 +875,15 @@ function updTank(dt){fireCd-=dt;
     else if(p.z<carZ-170){t.dead=true;scene.remove(t.o,t.mk);msg('Hırsız kaçtı!')}
     else{const ps=player.userData.size;if(invT<=0&&Math.abs(p.x-carX)<ps.x/2+t.hw-0.3&&Math.abs(p.z-carZ)<ps.z/2+t.hl-0.3){v*=0.5;invT=0.6;shake=0.3;t.sp+=3;msg('Çarpma, ateş et!')}}}
   thieves=thieves.filter(t=>!t.dead);
-  for(const sh of shells){sh.z-=80*dt;sh.d+=80*dt;sh.m.position.z=sh.z;if(shellHit(sh)||sh.d>90){sh.dead=true;scene.remove(sh.m)}}
+  for(const sh of shells){sh.z-=80*dt;sh.d+=80*dt;sh.m.position.z=sh.z;if(shellHit(sh)||sh.d>50){sh.dead=true;scene.remove(sh.m)}}
   shells=shells.filter(s=>!s.dead);
-  const live=thieves.filter(t=>!t.wreck);const inLine=live.find(t=>Math.abs(t.x-carX)<t.hw+0.3&&t.z<carZ&&carZ-t.z<75);
-  aim.visible=true;aim.position.set(carX,0.06,carZ+player.userData.box.min.z-35);aim.material.opacity=inLine?0.6:0.18;aim.material.color.set(inLine?0xff3020:0xffa080);
+  const live=thieves.filter(t=>!t.wreck);const inLine=live.find(t=>Math.abs(t.x-carX)<t.hw+0.3&&t.z<carZ&&carZ-t.z<50);
+  aim.visible=true;aim.position.set(carX,0.06,carZ+player.userData.box.min.z-22.5);aim.material.opacity=inLine?0.6:0.18;aim.material.color.set(inLine?0xff3020:0xffa080);
   const nt=live.sort((a,b)=>b.z-a.z)[0];
-  if(inLine)hint('Hedefte! ATEŞ!',true);
+  if(inLine&&ammo>0)hint('Hedefte! ATEŞ!',true);
+  else if(ammo<=0)hint('Mermi bitti! Sarı mermi kutularını topla',false);
   else if(nt)hint(nt.x>carX+1?'Hırsız sağda  →':nt.x<carX-1?'←  Hırsız solda':'Hırsıza yaklaş, ateş et',false);
-  else hint('Kırmızı oklu hırsızları bul',false);
+  else hint(ammo<=0?'Mermi bitti! Sarı mermi kutularını topla':'Kırmızı oklu hırsızları bul',false);
   updFireB()}
 let lives=3,invT=0;
 const HEART='<svg viewBox="0 0 24 24"><path fill="#ff5a6a" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.4 1.1 4.1 2.3h3C14.2 6.1 15.6 5 17.6 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg>';
@@ -967,7 +979,7 @@ function start(m){
   if(m==='taksi')spawnPassenger();
   if(m==='otobus')spawnStop();
   lives=3;invT=0;updLives();nitroLeft=3;nitroCh=0;nextNitroZ=-220;crates=6;nextCrateZ=-40;
-  raceT=0;race.makas=0;race.hits=0;const sp_=m==='spor';$('loadP').className='chip';$('livesP').style.display=m==='tank'?'none':'';document.body.classList.toggle('tankm',m==='tank');kills=0;fireCd=0;nextThiefT=0.5;aim.visible=false;document.querySelector('#scoreBox small').textContent=sp_?'SÜRE':'PUAN';
+  raceT=0;race.makas=0;race.hits=0;const sp_=m==='spor';$('loadP').className='chip';$('livesP').style.display=m==='tank'?'none':'';document.body.classList.toggle('tankm',m==='tank');kills=0;fireCd=0;nextThiefT=0.5;ammo=8;nextAmmoZ=-50;aim.visible=false;document.querySelector('#scoreBox small').textContent=sp_?'SÜRE':'PUAN';
   water=100;nextWaterZ=-50;nextDStopZ=-60;$('req').style.display='none';fuel=100;gap=45;polV=21;boostT=0;distPts=0;nextCanZ=-60;nextConeZ=-150;endReason='';if(sp_){buildFinish();nitroLeft=99;nitroCh=1;nextNitroZ=-90;nextConeZ=-120}chaser.visible=m==='motor';chaser.position.set(LANE,0,gap);$('siren').style.opacity=0;
   $('loadP').style.display='';$('timeL').textContent=m==='motor'?'YAKIT':sp_?'REKOR':'SÜRE';$('loadL').textContent=m==='motor'?'POLİS':sp_?'KALAN':m==='tank'?'HIRSIZ':m==='itfaiye'?'SU':m==='tir'?'KOLİ':'YOLCU';lastT=-1;
   $('menu').classList.add('hide');$('over').classList.add('hide');
@@ -1019,7 +1031,7 @@ const TUT3={taksi:['Sarı alana gelince diğer parmağınla hızlıca SOLA kayd�
   tir:['Yoldaki kolileri topla. Turuncu dükkân gelince o tarafa hızlıca kaydır, koli fırlat','swr'],
   motor:['Polis arkanda! Bidonların üstünden geçerek benzin topla, arabaları kıl payı geç','drag'],
   dolmus:['Yol içine kaydır: yolcu al. Kaldırıma doğru kaydır: yolcu indir. Sol kaldırımda tersi, ×2 puan','swl'],
-  tank:['Kırmızı oklu araçlar hırsız! Aynı şeride geç, ATEŞ butonuna bas. Sivilleri vurma','drag'],
+  tank:['Kırmızı oklu araçlar hırsız! Aynı şeride geç, ATEŞ butonuna bas. Mermin azalınca yoldaki sarı kutuları topla','drag'],
   spor:['Mavi nitroları topla, sol alttaki butona bas. Arabaları kıl payı geç: her makas −0,5 sn','drag'],
   itfaiye:['Yoldaki yangın musluklarının üstünden geç, su topla. Yanan binanın hizasında o tarafa kaydır, söndür','swr']};
 function showTut(){const el=$('tut');if(!tut){el.classList.add('hide');return}el.classList.remove('hide');
