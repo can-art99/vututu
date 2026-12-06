@@ -91,6 +91,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0e1220;font-family:Ru
 .mode .price span,.mode.wide .price span{display:inline;font-size:inherit;color:inherit;margin:0;line-height:inherit}
 .mode em{position:absolute;top:6px;right:6px;font-style:normal;font-size:10px;font-weight:700;background:rgba(0,0,0,.4);padding:2px 7px;border-radius:999px;color:#ffd77a}
 .mode em:empty{display:none}
+.home{text-align:center;padding:0 6px 6px}
+.hlogo{font-family:Fredoka,Rubik,sans-serif;font-weight:700;font-size:72px;line-height:1;color:#fff;display:inline-flex;align-items:center;letter-spacing:-.01em;text-shadow:0 8px 30px rgba(0,0,0,.45)}
+.hlogo .wm{position:relative}.hlogo .wm span{color:#ffc233}.hlogo .wm::after{content:"";position:absolute;left:6px;right:6px;bottom:-12px;height:6px;border-radius:3px;background:repeating-linear-gradient(90deg,#ffc233 0 18px,transparent 18px 30px)}
+.hlogo .puffs{margin-right:12px;gap:6px}.hlogo .puffs b:nth-child(1){width:8px;height:8px}.hlogo .puffs b:nth-child(2){width:12px;height:12px}.hlogo .puffs b:nth-child(3){width:16px;height:16px}
+.htag{margin:26px 0 26px;font-size:16px;font-weight:600;color:rgba(255,255,255,.8)}
+.hplay{font-size:22px;letter-spacing:.06em;padding:19px;border-radius:20px;box-shadow:0 12px 30px rgba(255,194,51,.3)}
+.hquick{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;border:0;border-radius:16px;padding:14px;font:inherit;font-size:15px;font-weight:700;color:#fff;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer}.hquick i{font-style:normal;font-size:20px;line-height:1;opacity:.7}
+.pickh{display:flex;align-items:center;gap:10px;margin:0 2px 12px}.pickh b{font-size:20px;font-weight:800}.pickh .gear svg{stroke-width:2.4}
+#menu[data-v="home"] .grid,#menu[data-v="home"] .howl,#menu[data-v="home"] .pickh{display:none}#menu[data-v="pick"] .home{display:none}
+#menu[data-v="home"] .brand .logo{visibility:hidden}
 .howl{text-align:center;font-size:12px;color:rgba(255,255,255,.55);margin:14px 0 2px}
 .howl b{color:rgba(255,255,255,.85);font-weight:600}
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
@@ -251,7 +261,7 @@ html,body{overscroll-behavior:none}
 <button id="fireB" aria-label="Ateş"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><small>ATEŞ</small><b id="ammoN">8</b></button>
 <button id="nitroB" aria-label="Nitro"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><small>NİTRO</small><b id="nitroN">1</b></button>
 
-<div class="panel" id="menu">
+<div class="panel" id="menu" data-v="home">
   <div class="sheet">
     <div class="brand">
       <div class="logo"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gvm0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20263a"/><stop offset="1" stop-color="#3c4258"/></linearGradient><clipPath id="cvm0"><rect width="100" height="100" rx="23"/></clipPath></defs><g clip-path="url(#cvm0)"><rect width="100" height="100" fill="url(#gvm0)"/>
@@ -270,6 +280,13 @@ html,body{overscroll-behavior:none}
 <circle cx="31" cy="92" r="4.5" fill="#dfe3ee"/><circle cx="22" cy="95" r="3.4" fill="#dfe3ee" opacity=".7"/><circle cx="14" cy="97" r="2.4" fill="#dfe3ee" opacity=".45"/></g></g></svg><h1 aria-label="Vututu"><i class="puffs"><b></b><b></b><b></b></i><span class="wm">vu<span>tu</span>tu</span></h1></div>
       <div class="bright"><div class="coins" title="Paran"><i class="coin"></i><span id="coinV">0</span></div><button class="gear" id="shopB" aria-label="Market"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1.4 11.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/></svg></button><button class="gear" id="achB" aria-label="Başarımlar"><svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 4M17 6h2.5a2.5 2.5 0 0 1-2.5 4M12 13v4M8.5 20h7"/></svg><i class="dot" id="achDot"></i></button><button class="gear" id="gearB" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     </div>
+    <div class="home">
+      <div class="hlogo"><i class="puffs"><b></b><b></b><b></b></i><span class="wm">vu<span>tu</span>tu</span></div>
+      <p class="htag">Şehirde işini bitir.</p>
+      <button class="btn hplay" id="playB">OYNA</button>
+      <button class="hquick" id="quickB"><span id="quickT">Taksi ile devam et</span><i>›</i></button>
+    </div>
+    <div class="pickh"><button class="gear" id="backB" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Araç seç</b></div>
     <div class="grid">
       <button class="mode" data-mode="taksi" style="--a:#ffb020"><div class="thumb"><img id="th-taksi" alt=""></div><b>Taksi</b><span>Yolcuyu al, yeşil bayrakta indir</span><em id="bestTaksi"></em><i class="price"><i class="coin"></i><span id="pr-taksi"></span></i></button>
       <button class="mode" data-mode="otobus" style="--a:#3d9bff"><div class="thumb"><img id="th-otobus" alt=""></div><b>Otobüs</b><span>Durakta bindir, sırası gelince indir</span><em id="bestOtobus"></em><i class="price"><i class="coin"></i><span id="pr-otobus"></span></i></button>
@@ -640,12 +657,13 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
 if(['taksi','otobus','tir','motor'].some(m=>store.get('yol_tut_'+m,0)))store.set('yol_tut',1);
 let coins=store.get('yol_coins',0),unlocked=store.get('yol_unlocked',['taksi']);
 for(const m of ['otobus','tir','motor','itfaiye'])if(!unlocked.includes(m)&&best(m)>0)unlocked.push(m);store.set('yol_unlocked',unlocked);
+const showView=v=>{$('menu').dataset.v=v;if(v==='home'){const lm=store.get('yol_last',null);const q=$('quickB');if(lm&&NAMES[lm]){q.style.display='';$('quickT').textContent=NAMES[lm]+' ile devam et'}else q.style.display='none'}};
 const isOpen=m=>TEST_ALL_OPEN||unlocked.includes(m);
 function renderMenu(){showBest();$('coinV').textContent=coins;
   for(const b of document.querySelectorAll('.mode[data-mode]')){const m=b.dataset.mode;const lk=!isOpen(m);b.classList.toggle('locked',lk);b.classList.toggle('can',lk&&coins>=PRICE[m]);$('pr-'+m).textContent=PRICE[m]}}
 function showBest(){for(const [m,id] of [['taksi','bestTaksi'],['tir','bestTir'],['otobus','bestOtobus'],['motor','bestMotor'],['itfaiye','bestItfaiye'],['dolmus','bestDolmus']])$(id).textContent=best(m)?'★ '+best(m):'';$('bestSpor').textContent=best('spor')?'★ '+fmtT(best('spor')/1000):'';$('bestTank').textContent=best('tank')?'★ '+best('tank'):'';$('bestKurye').textContent=best('kurye')?'★ '+best('kurye'):'';$('bestBisiklet').textContent=best('bisiklet')?'★ '+best('bisiklet'):''}
 function fmtT(t){const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)}
-renderMenu();makeThumbs();
+renderMenu();makeThumbs();showView('home');$('playB').onclick=()=>{vib(10);showView('pick')};$('backB').onclick=()=>showView('home');$('quickB').onclick=()=>{const lm=store.get('yol_last',null);if(lm&&isOpen(lm))start(lm);else showView('pick')};
 {try{const g=new THREE.Group();let i=0;for(const k of Object.keys(M)){const o=M[k].clone();o.position.set((i%5-2)*3,0,-8-Math.floor(i/5)*6);i++;g.add(o)}for(const p of Object.values(players)){const o=p.clone();o.visible=true;o.position.set((i%5-2)*3,0,-8-Math.floor(i/5)*6);i++;g.add(o)}
   scene.add(g);g.updateMatrixWorld(true);renderer.compile(scene,cam);renderer.render(scene,cam);scene.remove(g)}catch(e){}}
 /* ---------- market & başarımlar ---------- */
@@ -1212,7 +1230,7 @@ function resetWorld(){
   nextBZ=carZ+20;nextLeftZ=carZ+22;nextCarT=0.5;nextSameT=1;nextLampZ=carZ+10;nextTreeZ=carZ+8;nextPropZ=carZ+5;nextSignZ=carZ-25;nextGantryZ=carZ-90;
 }
 function start(m){
-  mode=m;carZ=0;carX=tgtX=camX=INNER;latV=0;v=0;hold=false;score=0;time=CFG[m].time;camZ=0;ptrs.clear();
+  store.set('yol_last',m);mode=m;carZ=0;carX=tgtX=camX=INNER;latV=0;v=0;hold=false;score=0;time=CFG[m].time;camZ=0;ptrs.clear();
   resetWorld();
   for(const p of Object.values(players))p.visible=false;
   applyCos(m);player=players[m];player.visible=true;player.position.set(INNER,0,0);player.rotation.set(0,0,0);
@@ -1269,7 +1287,7 @@ $('resumeB').onclick=()=>{$('pause').classList.add('hide');state='play';last=per
 $('restartB').onclick=()=>{$('pause').classList.add('hide');start(mode)};
 $('pMenuB').onclick=()=>{$('pause').classList.add('hide');$('tut').classList.add('hide');tut=null;$('toMenu').onclick()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-$('toMenu').onclick=()=>{$('intro').classList.add('hide');document.body.classList.remove('tankm');aim.visible=false;$('over').classList.add('hide');$('menu').classList.remove('hide');for(const id of ['hud','speed','hint'])$(id).style.display='none';renderMenu();state='menu';hideZones();chaser.visible=false;$('siren').style.opacity=0;carX=camX=tgtX=INNER;latV=0;player.position.x=INNER;player.rotation.set(0,0,0)};
+$('toMenu').onclick=()=>{showView('pick');$('intro').classList.add('hide');document.body.classList.remove('tankm');aim.visible=false;$('over').classList.add('hide');$('menu').classList.remove('hide');for(const id of ['hud','speed','hint'])$(id).style.display='none';renderMenu();state='menu';hideZones();chaser.visible=false;$('siren').style.opacity=0;carX=camX=tgtX=INNER;latV=0;player.position.x=INNER;player.rotation.set(0,0,0)};
 let lastT=-1,tut=null;
 const INTRO={taksi:'Sarı alanda yola doğru kaydır, yolcuyu al. Yeşil bayrakta kaldırıma doğru kaydır, indir. Karşı şeritte ×2 puan.',
   otobus:'Mavi durak alanında yola doğru kaydır: yolcu biner. Kaldırıma doğru kaydır: inecek yolcu iner. Durağı boş geçme.',
@@ -1402,6 +1420,7 @@ let kGas=false,kBrake=false;
 const KEYS_GAS=['KeyW','ArrowUp','Space'],KEYS_BRK=['KeyS','ArrowDown'];
 addEventListener('keydown',e=>{const c=e.code;
   if(KEYS_GAS.includes(c)||KEYS_BRK.includes(c)||c==='ArrowLeft'||c==='ArrowRight')e.preventDefault();
+  if(state==='menu'&&!document.querySelector('.panel.card-open')){if(c==='Enter'&&$('menu').dataset.v==='home'){showView('pick');return}if(c==='Escape'&&$('menu').dataset.v==='pick'){showView('home');return}}
   if(state==='menu'){const n=e.key==='0'?10:+e.key;if(n>=1&&n<=10){const t=document.querySelectorAll('.mode[data-mode]')[n-1];if(t)t.click()}return}
   if(state==='intro'){if(c==='Enter'||c==='Space')$('inGo').onclick();return}
   if(state==='over'){if(c==='Enter'||c==='KeyR')start(mode);if(c==='Escape')$('toMenu').onclick();return}
