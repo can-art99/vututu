@@ -429,7 +429,7 @@ let usePost=!lowQ;let fovInit=55;
 const ROAD_W=12.8,HALF=6.4,LANE=4.8,INNER=1.6,ONC=[-1.6,-4.8],LANES=[-4.8,-1.6,1.6,4.8];
 const CURB=6.45,WALK_W=4,FRONT=10.75,PASS_X=7.7,PAD_X=8.8,STOP_X=7.0;
 const CFG={taksi:{acc:12,brake:20,max:24,time:75},tir:{acc:8,brake:11,max:20,time:75},otobus:{acc:7,brake:13,max:18,time:75},motor:{acc:15,brake:14,max:31,time:9999},itfaiye:{acc:8,brake:12,max:21,time:75},dolmus:{acc:10,brake:16,max:21,time:75},spor:{acc:17,brake:22,max:36,time:9999},tank:{acc:8,brake:14,max:19,time:75},kurye:{acc:8,brake:15,max:15.3,time:75},bisiklet:{acc:7,brake:12,max:13.9,time:75}};
-const KUR_Y=0.04,KUR_Z=-0.16,BIKE_Y=0.3,BIKE_Z=0.32,RIDER_Y=0.02,RIDER_Z=-0.18,HELM_ROT=0,SHELTER_ROT=Math.PI,MOTO_ROT=0;
+const KUR_Y=0.04,KUR_Z=-0.03,BIKE_Y=0.3,BIKE_Z=0.32,RIDER_Y=0.02,RIDER_Z=-0.18,HELM_ROT=0,SHELTER_ROT=Math.PI,MOTO_ROT=0;
 const ROT={taxi:Math.PI,truck:Math.PI,bus:Math.PI,sports:Math.PI,tank:Math.PI,poodle:Math.PI,moped:Math.PI,bike:Math.PI};
 const CAP=12;
 const std=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:0.85,metalness:0,...o});
@@ -540,7 +540,9 @@ function gripOf(p){p.updateMatrixWorld(true);const inv=p.matrixWorld.clone().inv
 function makeRider(jc,hi){const r=new THREE.Group();const jacket=std(jc),pants=std(0x2b2d36),skin=std(0xe0b08a),helm=std(0xf4f4f4,{roughness:.35}),visor=std(0x1b2430,{roughness:.2,metalness:.3});
   const bx=(w,h,d,m,x,y,z,rx=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.x=rx;o.castShadow=true;r.add(o);return o};
   bx(0.38,0.5,0.24,jacket,0,1.02,-0.28,0.3);
-  for(const sx of [-1,1]){bx(0.14,0.14,0.42,pants,sx*0.12,0.78,-0.1);bx(0.12,0.4,0.12,pants,sx*0.14,0.56,0.12,-0.15);bx(0.13,0.08,0.22,std(0x222222),sx*0.14,0.38,0.18);
+  const limb=(a,b,w,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,w,a.distanceTo(b)),m);o.position.copy(a).lerp(b,0.5);o.lookAt(b);o.castShadow=true;r.add(o)};
+  for(const sx of [-1,1]){if(hi&&hi.feet){const f=hi.feet.find(q=>Math.sign(q.x)===sx)||hi.feet[0];const hip=new THREE.Vector3(sx*0.12,0.8,-0.25),foot=new THREE.Vector3(f.x,f.y+0.01,f.z),knee=hip.clone().lerp(foot,0.5).add(new THREE.Vector3(0,0.14,0.2));limb(hip,knee,0.14,pants);limb(knee,foot,0.12,pants);bx(0.13,0.08,0.22,std(0x222222),foot.x,foot.y-0.02,foot.z+0.04)}
+    else{bx(0.14,0.14,0.42,pants,sx*0.12,0.78,-0.1);bx(0.12,0.4,0.12,pants,sx*0.14,0.56,0.12,-0.15);bx(0.13,0.08,0.22,std(0x222222),sx*0.14,0.38,0.18)}
     if(hi){const a=new THREE.Vector3(sx*0.21,1.18,-0.2),b=new THREE.Vector3(sx*hi.x,hi.y,hi.z);const arm=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.1,a.distanceTo(b)),jacket);arm.position.copy(a).lerp(b,0.5);arm.lookAt(b);arm.castShadow=true;r.add(arm);bx(0.09,0.09,0.09,skin,sx*hi.x,hi.y,hi.z)}
     else{bx(0.1,0.1,0.46,jacket,sx*0.22,1.12,0.02,0.35);bx(0.08,0.08,0.08,skin,sx*0.24,1.02,0.24)}}
   const hd=new THREE.Mesh(new THREE.SphereGeometry(0.13,12,10),skin);hd.position.set(0,1.42,-0.15);r.add(hd);
@@ -555,7 +557,8 @@ function makeRider(jc,hi){const r=new THREE.Group();const jacket=std(jc),pants=s
   sg.position.set(0,bx.max.y+0.16,(bx.min.z+bx.max.z)/2-0.4);sg.castShadow=true;v.add(sg)}
 const VEH={taksi:'taxi',tir:'truck',otobus:'bus',motor:'vespa',itfaiye:'firetruck',dolmus:'van',spor:'sports',tank:'tank',kurye:'moped',bisiklet:'bike'};const players={};
 for(const [m,k] of Object.entries(VEH)){let p;if(m==='motor'){p=new THREE.Group();const c=M.scooter.clone();c.rotation.y=Math.PI;p.add(c);p.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(p);p.userData={box:bb,size:bb.getSize(new THREE.Vector3())}}else{p=M[k].clone();p.userData={box:M[k].userData.box,size:M[k].userData.size}}if(m==='kurye'||m==='bisiklet'){const sz=p.userData.size;const d=new THREE.Object3D();d.rotation.y=Math.PI;d.scale.setScalar(m==='kurye'?sz.y/1.39:sz.y/1.55);d.position.set(0,m==='kurye'?KUR_Y*sz.y:sz.y*BIKE_Y,m==='kurye'?KUR_Z:BIKE_Z);if(m==='bisiklet')d.rotation.x=-0.18;d.updateMatrix();
-    const g=gripOf(p);let hi=null;if(g){const v=g.clone().applyMatrix4(d.matrix.clone().invert());hi={x:Math.abs(v.x),y:v.y,z:v.z}}
+    const g=gripOf(p),dinv=d.matrix.clone().invert();let hi=null;if(g){const v=g.clone().applyMatrix4(dinv);hi={x:Math.abs(v.x),y:v.y,z:v.z}}
+    if(hi&&m==='bisiklet'){const feet=[];p.updateMatrixWorld(true);const pinv=p.matrixWorld.clone().invert();p.traverse(o=>{if(o.isMesh&&/Pedal_[ab]/.test(o.name)){o.geometry.computeBoundingBox();const c=o.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(o.matrixWorld).applyMatrix4(pinv).applyMatrix4(dinv);feet.push(c)}});if(feet.length)hi.feet=feet}
     const r=makeRider(m==='kurye'?0xff7a1a:0xe0475b,hi);r.position.copy(d.position);r.rotation.copy(d.rotation);r.scale.copy(d.scale);p.add(r);
     if(m==='bisiklet'){p.userData.spin=[];p.traverse(o=>{if(o.isMesh&&/Wheel|Pedal_c/.test(o.name)){o.geometry=o.geometry.clone();o.geometry.computeBoundingBox();const c=o.geometry.boundingBox.getCenter(new THREE.Vector3());o.geometry.translate(-c.x,-c.y,-c.z);o.position.add(c.clone().multiply(o.scale).applyQuaternion(o.quaternion));p.userData.spin.push(o)}})}}
   p.position.x=LANE;p.visible=false;addBrake(p,m==='motor'||m==='kurye'||m==='bisiklet');scene.add(p);players[m]=p}
