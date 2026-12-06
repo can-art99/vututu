@@ -35,6 +35,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0e1220;font-family:Ru
 .chip.warn b{color:#ff7b6b}
 #loadP{margin-left:auto}
 #livesP{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 66px);height:26px;gap:3px;padding:0 8px;border-radius:10px}
+#heatP{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 66px);height:26px;gap:6px;padding:0 9px;border-radius:10px;overflow:hidden}
+#heatP b{font-size:13px}#heatP i{position:absolute;left:0;bottom:0;height:3px;background:#ff8a3d;transition:width .3s}#heatP.cold b{color:#7fd0ff}#heatP.cold i{background:#7fd0ff}
 #lives{display:flex;gap:3px}
 #lives svg{width:15px;height:15px}
 #lives svg.off{opacity:.28}
@@ -248,6 +250,7 @@ html,body{overscroll-behavior:none}
   <div class="hrow">
     <button id="pauseB" aria-label="Duraklat"><i></i><i></i></button>
     <div class="chip" id="timeP"><small id="timeL">SÜRE</small><b id="time">60</b></div>
+    <div class="chip" id="heatP" style="display:none"><small>SICAK</small><b id="heatV">100%</b><i id="heatBar"></i></div>
     <div class="chip" id="livesP"><span id="lives"></span></div>
     <div class="chip" id="loadP" style="display:none"><small id="loadL">YOLCU</small><b id="loadV">0</b></div>
   </div>
@@ -318,7 +321,7 @@ html,body{overscroll-behavior:none}
     <div class="set"><small>Grafik kalitesi</small><div class="seg" id="qSeg"><button data-q="auto">Otomatik</button><button data-q="high">Yüksek</button><button data-q="low">Düşük</button></div></div>
     <div class="set"><small>Titreşim</small><div class="seg" id="vSeg"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
     <button class="btn sec" id="tutReset">Öğreticiyi tekrar göster</button>
-    <details class="cr"><summary>Emeği geçenler</summary><div id="credits">3D modeller (Poly Pizza, CC-BY / CC0): Taxi (jeremy), Truck (Zsky), Bus (Poly by Google), Character Animated, Car, Police Car, Traffic Light, Path Straight, Traffic Cone (Quaternius), Car, Stop sign, Fire hydrant (Poly by Google), Bus stop sign (dook), Building Red Corner, Brown Building (J-Toastie), Large Building (Kenney), Building (Kay Lousberg), Trash Can, Flower Pot (Zsky), Tree (Marc Solà), SD Macross Factory Worker (Tipatat Chennavasin), Vespa (Jasmine Roberts), Fire Truck (Ivan Klus), Ambulance (Poly by Google), Town Sign (Quaternius), Van (jeremy), Spor araba (Ignition Labs), Tank (KolosStudios), Old Car (Attila Dobák), Sports Car, Pickup Truck, Big Building (Quaternius), Van, Football helmet (Poly by Google), Large Building (Kenney), Bench (Ev Amitay), Bus Stop (Zsky), poodle on motorcycle (Syl), VR-Mobil (Vladimir Ilic), Scooter, Bike (Poly by Google).</div></details>
+    <details class="cr"><summary>Emeği geçenler</summary><div id="credits">3D modeller (Poly Pizza, CC-BY / CC0): Taxi (jeremy), Truck (Zsky), Bus (Poly by Google), Character Animated, Car, Police Car, Traffic Light, Path Straight, Traffic Cone (Quaternius), Car, Stop sign, Fire hydrant (Poly by Google), Bus stop sign (dook), Building Red Corner, Brown Building (J-Toastie), Large Building (Kenney), Building (Kay Lousberg), Trash Can, Flower Pot (Zsky), Tree (Marc Solà), SD Macross Factory Worker (Tipatat Chennavasin), Vespa (Jasmine Roberts), Fire Truck (Ivan Klus), Ambulance (Poly by Google), Town Sign (Quaternius), Van (jeremy), Spor araba (Ignition Labs), Tank (KolosStudios), Old Car (Attila Dobák), Sports Car, Pickup Truck, Big Building (Quaternius), Van, Football helmet (Poly by Google), Large Building (Kenney), Bench (Ev Amitay), Bus Stop (Zsky), poodle on motorcycle (Syl), VR-Mobil (Vladimir Ilic), Scooter, Bike (Poly by Google), Package (Quaternius).</div></details>
     <button class="btn" id="setClose">Kapat</button>
   </div>
 </div>
@@ -515,7 +518,7 @@ const list=[
   ['car1','car1',{len:4.2}],['car2','car2',{len:4.3}],['police','police',{len:4.4}],
   ['person','person',{height:1.75}],['busstop','busstop',{height:2.6}],['light','light',{height:4.4}],['stop','stop',{height:2.5}],
   ['bred','bred',{height:12}],['bbrown','bbrown',{height:14}],['blarge','blarge',{height:8.5}],['bkay','bkay',{height:9.5}],['path','path',{height:0.09}],
-  ['trash','trash',{height:1.0}],['pot','pot',{height:1.3}],['hydrant','hydrant',{height:0.85}],['cone','cone',{height:0.7}],['tree','tree',{height:5.5}],['worker','worker',{height:1.7}],['vespa','vespa',{len:1.9}],['firetruck','firetruck',{len:7.4}],['ambulance','ambulance',{len:5.6}],['van','van',{len:5.4}],['townsign','townsign',{height:7.2}],['sports','sports',{len:4.6}],['tank','tank',{len:7.0}],['oldcar','oldcar',{len:4.3}],['sportq','sportq',{len:4.3}],['pickup','pickup',{len:5.0}],['van2','van2',{len:4.9}],['scooter','scooter',{len:1.9}],['poodle','poodle',{len:2.0}],['helmet','helmet',{height:0.4}],['bench','bench',{len:1.7}],['shelter','shelter',{len:5.6}],['bbig','bbig',{height:13}],['blarge2','blarge2',{height:11}],['moped','moped',{len:1.95}],['bike','bike',{len:2.1}],
+  ['trash','trash',{height:1.0}],['pot','pot',{height:1.3}],['hydrant','hydrant',{height:0.85}],['cone','cone',{height:0.7}],['tree','tree',{height:5.5}],['worker','worker',{height:1.7}],['vespa','vespa',{len:1.9}],['firetruck','firetruck',{len:7.4}],['ambulance','ambulance',{len:5.6}],['van','van',{len:5.4}],['townsign','townsign',{height:7.2}],['sports','sports',{len:4.6}],['tank','tank',{len:7.0}],['oldcar','oldcar',{len:4.3}],['sportq','sportq',{len:4.3}],['pickup','pickup',{len:5.0}],['van2','van2',{len:4.9}],['scooter','scooter',{len:1.9}],['poodle','poodle',{len:2.0}],['helmet','helmet',{height:0.4}],['bench','bench',{len:1.7}],['shelter','shelter',{len:5.6}],['bbig','bbig',{height:13}],['blarge2','blarge2',{height:11}],['moped','moped',{len:1.95}],['bike','bike',{len:2.1}],['package','package',{height:0.55}],
 ];
 let done=0;const TIPS=['Scooter ile paketleri soğumadan teslim et','Bisiklette çukur gelince yukarı kaydır, zıpla','Tankta sivilleri vurma: −50','Spor arabada her makas −0,5 saniye','Karşı şeritteki işler ×2 puan','Nitroyu doğru anda kullan','Sürtmek kaza değil ama puan götürür','Kaldırıma doğru kaydır: indir','Yolun içine kaydır: yolcu al'];$('loadTip').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
 await Promise.all(list.map(async([k,f,o])=>{
@@ -765,7 +768,7 @@ function deskTxt(t){if(!DESK)return t;return t.replace(/Kaldırıma doğru kayd�
 function hint(t,go){t=deskTxt(t);const h=$('hintT');if(h.textContent!==t)h.textContent=t;h.className=go?'go':''}
 if(DESK){document.querySelector('.howl').innerHTML='<b>W</b> gaz · <b>S</b> fren · <b>A/D</b> şerit · <b>Q/E</b> iş · <b>Shift</b> nitro · <b>P</b> duraklat';document.querySelector('#nitroB small').textContent='SHIFT'}
 function add(o){scene.add(o);dyn.push(o);return o}
-function clearDyn(){for(const o of dyn)scene.remove(o);dyn.length=0;buildings=[];traffic=[];decor=[];boxes=[];pass=null;rider=false;drop=null;stop=null;onboard=[];stopId=0;walkers=[];mixers.clear();hideZones();thieves=[];shells=[];ammoPick=[];rests=[];orders=[];obst=[];nitros=[];crPick=[];cans=[];cones=[];waters=[];fires=[];dstops=[];riders=[]}
+function clearDyn(){for(const o of dyn)scene.remove(o);dyn.length=0;buildings=[];traffic=[];decor=[];boxes=[];pass=null;rider=false;drop=null;stop=null;onboard=[];stopId=0;walkers=[];mixers.clear();hideZones();thieves=[];shells=[];ammoPick=[];rests=[];orders=[];obst=[];kpk=[];nitros=[];crPick=[];cans=[];cones=[];waters=[];fires=[];dstops=[];riders=[]}
 
 /* ---------- buildings ---------- */
 const TINTS=[[0,0],[0.02,0.06],[-0.02,-0.05],[0.01,-0.1]];const tintCache=new Map();
@@ -1081,7 +1084,7 @@ function updTank(dt){fireCd-=dt;
   else hint(ammo<=0?'Mermi bitti! Sarı mermi kutularını topla':'Kırmızı oklu hırsızları bul',false);
   updFireB()}
 /* ---------- kurye: sıcak paket ---------- */
-const KCAP=3;let rests=[],orders=[],nextRestZ=-50;
+const KCAP=3;let rests=[],orders=[],nextRestZ=-50,kpk=[];
 function spawnRest(){const side=rndSide(0.3),z=nextRestZ,n=1+Math.floor(Math.random()*2);
   const zn=makeZone(side<0?'255,150,40':'255,170,60',-side,5.2,0xffd08a);zn.position.set(side*LANE,0.03,z);zn.visible=true;dyn.push(zn);
   const aw=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.18,4.5),std(0xff6a2a,{emissive:0xff4a00,emissiveIntensity:0.25}));aw.position.set(side*(FRONT-0.75),3.1,z);aw.rotation.z=-0.18*side;aw.castShadow=true;add(aw);
@@ -1095,7 +1098,7 @@ const nearK=o=>Math.abs(o.z-carZ)<2.8&&inLane(o.side);
 function kuryeSwipe(dir){
   const d=orders.find(o=>nearK(o)&&dir===o.side);
   if(d){if(d.heat>70)stat('hot');const mul=d.side<0?2:1,p=Math.round(40+d.heat*0.8)*mul;score+=p;clearDest(d);orders.splice(orders.indexOf(d),1);
-    msg((d.heat>70?'Sıcacık teslim!':d.heat>35?'Teslim edildi':'Biraz soğumuş')+(mul>1?' ×2':''),d.heat>70||mul>1);floatText('+'+p,tmp.set(carX,3.2,carZ),'#7ee08a');burst(tmp.set(carX+d.side*1.2,1.2,carZ),16,[0x7ee08a,0xffffff,0xffd45c],4);walkerExit(carZ,d.side);updHud();return}
+    msg((d.heat>70?'Sıcacık teslim!':d.heat>35?'Teslim edildi':'Biraz soğumuş')+(mul>1?' ×2':''),d.heat>70||mul>1);floatText('+'+p,tmp.set(carX,3.2,carZ),'#7ee08a');const pg=M.package.clone();pg.scale.multiplyScalar(0.8);pg.position.set(carX,1.4,carZ);add(pg);kpk.push({g:pg,t:0,x0:carX,x1:d.side*PAD_X,z:carZ,s:0.8,land:false});shake=0.1;vib(15);updHud();return}
   const r=rests.find(x=>x.n>0&&nearK(x)&&dir===-x.side);
   if(r){if(orders.length>=KCAP){msg('Kutu dolu!');return}const take=Math.min(r.n,KCAP-orders.length);r.n-=take;
     for(let i=0;i<take;i++){const o={heat:100};spawnDest(o);orders.push(o)}score+=5*take;msg('Paket alındı ×'+take,true);burst(tmp.set(carX-r.side*1.2,1.2,carZ),12,[0xff9a3c,0xffffff],4);
@@ -1109,7 +1112,9 @@ function updKurye(dt){
     if(o.heat<=0){o.gone=true;clearDest(o);score=Math.max(0,score-20);msg('Paket soğudu, sipariş iptal −20');continue}
     if(carZ<o.z-6){clearDest(o);score=Math.max(0,score-10);msg('Adresi kaçırdın −10');spawnDest(o)}}
   orders=orders.filter(o=>!o.gone);
-  const el=$('req');if(orders.length){el.style.display='';const c=orders.reduce((a,b)=>a.heat<b.heat?a:b);$('reqT').textContent=(c.heat>50?'Paket sıcak ':'Paket soğuyor! ')+Math.ceil(c.heat)+'%'+(orders.length>1?' · '+orders.length+' paket':'');$('reqBar').style.width=c.heat+'%'}else el.style.display='none';
+  const hp=$('heatP');if(orders.length){hp.style.display='flex';const c=orders.reduce((a,b)=>a.heat<b.heat?a:b);$('heatV').textContent=Math.ceil(c.heat)+'%';$('heatBar').style.width=c.heat+'%';hp.classList.toggle('cold',c.heat<40)}else hp.style.display='none';
+  for(const k of kpk){k.t+=dt;const T=0.38,q=Math.min(k.t/T,1);k.z-=v*dt*0.35;k.g.position.set(k.x0+(k.x1-k.x0)*q,1.4+(0.4-1.4)*q+1.8*Math.sin(Math.PI*q),k.z);k.g.rotation.y+=dt*9;k.g.rotation.x+=dt*5;if(q>=1&&!k.land){k.land=true;tmp.copy(k.g.position);burst(tmp,18,[0x7ee08a,0xffffff,0xffd45c],4);ring(tmp.set(k.x1,0.35,k.z),0x7ee08a)}if(k.land){k.s-=dt*2.2;k.g.scale.setScalar(Math.max(0.01,k.s));if(k.s<=0){scene.remove(k.g);k.dead=true}}}
+  kpk=kpk.filter(k=>!k.dead);
   const nd=orders.filter(o=>o.z<carZ+3).sort((a,b)=>b.z-a.z)[0],nr=rests.filter(r=>r.n&&r.z<carZ+3).sort((a,b)=>b.z-a.z)[0];
   if(nd&&nearK(nd))hint(nd.side>0?'Sağa kaydır, teslim et  →':'←  Sola kaydır, teslim et',true);
   else if(nr&&nearK(nr)&&orders.length<KCAP)hint(nr.side>0?'←  Sola kaydır, paketi al':'Sağa kaydır, paketi al  →',true);
@@ -1241,7 +1246,7 @@ function start(m){
   if(m==='taksi')spawnPassenger();
   if(m==='otobus')spawnStop();
   lives=3;invT=0;updLives();nitroLeft=3;nitroCh=0;nextNitroZ=-220;crates=6;nextCrateZ=-40;
-  raceT=0;race.makas=0;race.hits=0;const sp_=m==='spor';$('loadP').className='chip';$('livesP').style.display='';document.body.classList.toggle('tankm',m==='tank');kills=0;fireCd=0;nextThiefT=0.5;ammo=8;nextAmmoZ=-50;nextRestZ=-45;jumpT=0;jumpY=0;nextObZ=-55;stars=0;distPts=0;if(m==='bisiklet')nextConeZ=-200;aim.visible=false;document.querySelector('#scoreBox small').textContent=sp_?'SÜRE':'PUAN';
+  raceT=0;race.makas=0;race.hits=0;const sp_=m==='spor';$('loadP').className='chip';$('livesP').style.display='';$('heatP').style.display='none';document.body.classList.toggle('tankm',m==='tank');kills=0;fireCd=0;nextThiefT=0.5;ammo=8;nextAmmoZ=-50;nextRestZ=-45;jumpT=0;jumpY=0;nextObZ=-55;stars=0;distPts=0;if(m==='bisiklet')nextConeZ=-200;aim.visible=false;document.querySelector('#scoreBox small').textContent=sp_?'SÜRE':'PUAN';
   water=100;nextWaterZ=-50;nextDStopZ=-60;$('req').style.display='none';fuel=100;gap=45;polV=21;boostT=0;distPts=0;nextCanZ=-60;nextConeZ=-150;endReason='';if(sp_){buildFinish();nitroLeft=99;nitroCh=1;nextNitroZ=-90;nextConeZ=-120}
   if(m==='bisiklet'||m==='kurye'){nitroLeft=99;nitroCh=1;nextNitroZ=-60}chaser.visible=m==='motor';chaser.position.set(INNER,0,gap);$('siren').style.opacity=0;
   $('loadP').style.display='';$('timeL').textContent=m==='motor'?'YAKIT':sp_?'REKOR':'SÜRE';$('loadL').textContent=m==='motor'?'POLİS':sp_?'KALAN':m==='tank'?'HIRSIZ':m==='kurye'?'PAKET':m==='bisiklet'?'YILDIZ':m==='itfaiye'?'SU':m==='tir'?'KOLİ':'YOLCU';lastT=-1;
@@ -1252,7 +1257,7 @@ function start(m){
   updHud();updNitroB();updFireB();
 }
 function end(crashed){
-  $('req').style.display='none';$('nitroB').style.display='none';$('fireB').style.display='none';aim.visible=false;state='over';hold=false;ptrs.clear();$('siren').style.opacity=0;$('overTitle').textContent=endReason||(crashed?'Kaza yaptın!':'Süre bitti');
+  $('req').style.display='none';$('heatP').style.display='none';$('nitroB').style.display='none';$('fireB').style.display='none';aim.visible=false;state='over';hold=false;ptrs.clear();$('siren').style.opacity=0;$('overTitle').textContent=endReason||(crashed?'Kaza yaptın!':'Süre bitti');
   const spr=mode==='spor',ms=Math.round(raceT*1000),dnf=spr&&crashed;
   if(!prog.modes.includes(mode))prog.modes.push(mode);stat('games');stat('km',Math.max(0,-carZ)/1000);if(mode==='motor')stat('motkm',-carZ/1000,true);if(spr&&!dnf&&raceT<60)stat('sub60',1,true);
   const b=best(mode),rec=spr?(!dnf&&(!b||ms<b)):score>b;if(rec)setBest(mode,spr?ms:score);
