@@ -1157,43 +1157,60 @@ function fall(o){vib([60,30,60]);jumpT=0;jumpY=0;tmp.set(carX,0.8,carZ);burst(tm
   if(lives>1){lives--;updLives(true);v*=0.25;invT=1.8;shake=0.5;msg(o.kind==='hole'?'Çukura düştün! '+lives+' can':'Bariyere çarptın! '+lives+' can');return}
   lives=0;updLives(true);endReason=o.kind==='hole'?'Çukura düştün!':'Bariyere çarptın!';state='crash';crashT=0;crashSpin=(Math.random()<.5?-1:1)*4;hold=false;ptrs.clear();shake=0.7;$('hint').style.display='none'}
 /* ---------- buldozer: kar küreme ---------- */
-let snowOn=false,snowTiles=[],nextSnowZ=0,piles=[],nextPileZ=-40,stuck=[],nextStuckZ=-70,blade=0,cleared=0;const SNOW_L=6;
-const snowM=new THREE.MeshStandardMaterial({color:0xf4f7fb,roughness:1,metalness:0}),snowG=new THREE.PlaneGeometry(3.15,SNOW_L+0.05),pileG=new THREE.IcosahedronGeometry(1,0);
+let snowOn=false,snowTiles=[],nextSnowZ=0,piles=[],nextPileZ=-40,stuck=[],nextStuckZ=-70,blade=0,cleared=0;const SNOW_L=2;
+const snowM=new THREE.MeshStandardMaterial({color:0xf4f7fb,roughness:1,metalness:0}),pileG=new THREE.IcosahedronGeometry(1,0);
+const TILE_N=520,BERM_N=1400,snowIM=new THREE.InstancedMesh(new THREE.PlaneGeometry(3.2,SNOW_L+0.04).rotateX(-Math.PI/2),snowM,TILE_N),bermIM=new THREE.InstancedMesh(pileG,snowM,BERM_N);
+snowIM.receiveShadow=true;bermIM.castShadow=true;bermIM.receiveShadow=true;snowIM.frustumCulled=bermIM.frustumCulled=false;scene.add(snowIM,bermIM);snowIM.visible=bermIM.visible=false;
+const _m4=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_v=new THREE.Vector3(),_s=new THREE.Vector3(),ZERO4=new THREE.Matrix4().makeScale(0,0,0);
+let tileI=0,bermI=0,mound=null;
+function snowReset(){for(let i=0;i<TILE_N;i++)snowIM.setMatrixAt(i,ZERO4);for(let i=0;i<BERM_N;i++)bermIM.setMatrixAt(i,ZERO4);snowIM.instanceMatrix.needsUpdate=bermIM.instanceMatrix.needsUpdate=true;tileI=bermI=0;snowTiles=[]}
+function putBerm(x,z,sc){_e.set(Math.random()*0.6,Math.random()*3,Math.random()*0.6);_q.setFromEuler(_e);_s.set(sc*(0.8+Math.random()*0.5),sc*(0.45+Math.random()*0.35),sc*(0.8+Math.random()*0.5));
+  bermIM.setMatrixAt(bermI,_m4.compose(_v.set(x,0.05,z),_q,_s));bermI=(bermI+1)%BERM_N;bermIM.instanceMatrix.needsUpdate=true}
 const snowOrig=new Map();let snowPts=null;
 function setSnow(on){if(on===snowOn)return;snowOn=on;
   world.traverse(o=>{if(!o.isMesh||o===road)return;const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){if(!m.color)continue;if(on){if(!snowOrig.has(m))snowOrig.set(m,m.color.clone());m.color.copy(snowOrig.get(m)).lerp(new THREE.Color(0xf2f5f9),0.8)}else if(snowOrig.has(m))m.color.copy(snowOrig.get(m))}});
   sky.material.uniforms.top.value.set(on?0x9fb1c4:0x4f9fe0);HORIZON.set(on?0xe3e9ef:0xcfe6f3);sun.intensity=on?1.8:2.6;
   if(on&&!snowPts){const n=900,g=new THREE.BufferGeometry(),p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*40;p[i*3+1]=Math.random()*24;p[i*3+2]=(Math.random()-.5)*70}g.setAttribute('position',new THREE.BufferAttribute(p,3));
     snowPts=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:0.16,transparent:true,opacity:0.9,depthWrite:false}));snowPts.frustumCulled=false;scene.add(snowPts)}
-  if(snowPts)snowPts.visible=on}
+  if(snowPts)snowPts.visible=on;snowIM.visible=bermIM.visible=on}
 function updSnowfall(dt){if(!snowOn||!snowPts)return;const a=snowPts.geometry.attributes.position,p=a.array,t=performance.now()/1000;
   for(let i=0;i<p.length;i+=3){p[i+1]-=dt*(2.2+(i%7)*0.15);p[i]+=Math.sin(t+i)*dt*0.4;if(p[i+1]<0){p[i+1]=24;p[i]=(Math.random()-.5)*40}}a.needsUpdate=true;snowPts.position.set(camX,0,camZ-18)}
-function spawnSnowRow(z){for(const x of LANES){const m=new THREE.Mesh(snowG,snowM);m.rotation.x=-Math.PI/2;m.position.set(x,0.045,z);m.receiveShadow=true;add(m);snowTiles.push({m,x,z})}}
+function spawnSnowRow(z){for(const x of LANES){snowIM.setMatrixAt(tileI,_m4.makeTranslation(x,0.045,z));snowTiles.push({i:tileI,x,z});tileI=(tileI+1)%TILE_N}snowIM.instanceMatrix.needsUpdate=true}
 function spawnPile(){const x=LANES[Math.floor(Math.random()*4)],z=nextPileZ;if(stuck.some(c=>Math.abs(c.z-z)<12&&c.x===x))return;const g=new THREE.Group();
   for(let i=0;i<5;i++){const b=new THREE.Mesh(pileG,snowM);b.scale.set(0.7+Math.random()*0.5,0.45+Math.random()*0.35,0.6+Math.random()*0.4);b.position.set((Math.random()-.5)*1.6,0.2,(Math.random()-.5)*1.2);b.rotation.y=Math.random()*3;b.castShadow=true;g.add(b)}
   g.position.set(x,0,z);add(g);piles.push({g,x,z})}
-function spawnStuck(){const x=LANES[Math.random()<0.5?0:3],z=nextStuckZ;const src=[M.car1,M.car2,M.sportq,M.pickup][Math.floor(Math.random()*4)];const o=src.clone();if(x>0)o.rotation.y=Math.PI;o.position.set(x,0,z);add(o);
-  const cap=new THREE.Group();const sz=src.userData.size;for(let i=0;i<4;i++){const b=new THREE.Mesh(pileG,snowM);b.scale.set(sz.x*0.45,0.35,sz.z*0.22);b.position.set(0,sz.y-0.05,(i-1.5)*sz.z*0.22);cap.add(b)}
-  for(const sx of [-1,1]){const b=new THREE.Mesh(pileG,snowM);b.scale.set(0.5,0.5,sz.z*0.45);b.position.set(sx*sz.x*0.5,0.25,0);cap.add(b)}o.add(cap);
-  const lb=label('KARDA KALDI','#5aa9ff','#fff',3.4,400,44);lb.position.set(x,sz.y+1.6,z);add(lb);stuck.push({o,x,z,lb,hw:sz.x/2-0.2,hl:sz.z/2-0.3,free:false})}
+function spawnStuck(){const sd=Math.random()<0.5?-1:1,z=nextStuckZ;const src=[M.car1,M.car2,M.sportq,M.pickup][Math.floor(Math.random()*4)];const sz=src.userData.size,x=sd*(CURB+0.15+sz.x/2);
+  for(const d of dyn){const p=d.position;if(d.visible&&Math.sign(p.x)===sd&&Math.abs(p.x)>CURB-0.5&&Math.abs(p.x)<CURB+3.3&&Math.abs(p.z-z)<4.5)d.visible=false}
+  const o=src.clone();if(sd>0)o.rotation.y=Math.PI;o.position.set(x,0.16,z);add(o);
+  const cap=new THREE.Group();cap.userData.snow=1;for(let i=0;i<4;i++){const b=new THREE.Mesh(pileG,snowM);b.scale.set(sz.x*0.45,0.35,sz.z*0.22);b.position.set(0,sz.y-0.05,(i-1.5)*sz.z*0.22);cap.add(b)}o.add(cap);
+  const wall=new THREE.Group();for(let i=0;i<7;i++){const b=new THREE.Mesh(pileG,snowM);b.scale.set(0.7+Math.random()*0.3,0.55+Math.random()*0.3,0.9);b.position.set(sd*(CURB-0.35)+(Math.random()-.5)*0.4,0.1,z+(i-3)*sz.z*0.2);b.rotation.y=Math.random()*3;b.castShadow=true;wall.add(b)}add(wall);
+  const warn=label('!','#ffc93c','#3a2600',1.1,128,96);warn.position.set(x,sz.y+1.3,z);add(warn);
+  stuck.push({o,x,z,sd,wall,warn,free:false,t:0})}
 function dozerSwipe(dir){
-  const c=stuck.find(c=>!c.free&&Math.abs(c.z-carZ)<4.5&&Math.abs(c.x-carX)<5&&Math.abs(c.x-carX)>1.5&&Math.sign(c.x-carX)===dir);
-  if(c){c.free=true;const mul=c.x<0?2:1,p=50*mul;score+=p;relabel(c.lb,'✓ KURTARILDI','#3fbf6a','#fff',3.4,400,44);c.o.children.filter(k=>k.isGroup&&!k.isMesh).forEach(k=>{if(k.children.length&&k.children[0].material===snowM)c.o.remove(k)});
-    msg('Araba kurtarıldı!'+(mul>1?' ×2':''),true);floatText('+'+p,tmp.set(c.x,3,c.z),'#7ee08a');burst(tmp.set(c.x,1,c.z),24,[0xffffff,0xbfe6ff,0x7ee08a],5);stat('rescue');return}
+  const c=stuck.find(c=>!c.free&&c.sd===dir&&Math.abs(c.z-carZ)<8&&Math.abs(carX-c.sd*LANE)<1.8);
+  if(c){c.free=true;const mul=c.sd<0?2:1,p=50*mul;score+=p;relabel(c.warn,'✓','#3fbf6a','#fff',1.1,128,96);c.o.children.filter(k=>k.userData.snow).forEach(k=>c.o.remove(k));scene.remove(c.wall);
+    for(let i=0;i<30;i++)emit({tex:PUFF,blend:THREE.NormalBlending,color:0xffffff,pos:tmp.set(c.sd*(CURB-0.3),0.8,c.z+(Math.random()-.5)*4),vel:new THREE.Vector3(c.sd*(2+Math.random()*4),2+Math.random()*3,(Math.random()-.5)*3),g:-7,life:0.9,size:0.5,size1:1.4,alpha:0.9});
+    for(let i=0;i<6;i++)putBerm(c.sd*(CURB+0.5)+c.sd*Math.random()*0.6,c.z+(i-2.5)*1.2+(c.sd>0?-2.6:2.6)*0,0.55);
+    msg('Araba kurtarıldı!'+(mul>1?' ×2':''),true);floatText('+'+p,tmp.set(c.x,3,c.z),'#7ee08a');burst(tmp.set(c.x,1.4,c.z),18,[0xffffff,0x7ee08a],4);stat('rescue');return}
   const curb=carX>0?1:-1;
   if(dir===curb&&Math.abs(carX-curb*LANE)<1.7){if(blade<10){msg('Kepçe boş');return}const mul=curb<0?2:1,p=Math.round(blade*0.6)*mul;score+=p;
     for(let i=0;i<26;i++)emit({tex:PUFF,blend:THREE.NormalBlending,color:0xffffff,pos:tmp.set(carX+curb*1.6,1,carZ-1.5),vel:new THREE.Vector3(curb*(3+Math.random()*3),2+Math.random()*2,(Math.random()-.5)*2),g:-6,life:0.9,size:0.5,size1:1.4,alpha:0.9});
     const g=new THREE.Group();for(let i=0;i<3;i++){const b=new THREE.Mesh(pileG,snowM);b.scale.set(0.6,0.4,0.6);b.position.set((Math.random()-.5)*0.8,0.3,(Math.random()-.5)*0.8);g.add(b)}g.position.set(curb*(CURB+0.9),0.2,carZ-2);add(g);decor.push(g);
     msg('Kepçe boşaltıldı +'+p,true);floatText('+'+p,tmp.set(carX,3,carZ),'#bfe6ff');blade=0;updHud();return}
-  if(stuck.some(c=>!c.free&&Math.abs(c.z-carZ)<6))msg('Arabaya doğru kaydır');else msg(blade>=60?'Kaldırım şeridinde kaldırıma doğru kaydır':'Yakında karda kalan araba yok')}
+  if(stuck.some(c=>!c.free&&Math.abs(c.z-carZ)<8))msg('Kenar şeride geç, arabaya doğru kaydır');else msg(blade>=60?'Kaldırım şeridinde kaldırıma doğru kaydır':'Yakında karda kalan araba yok')}
 function updDozer(dt){updSnowfall(dt);
   while(nextSnowZ>carZ-140){spawnSnowRow(nextSnowZ);nextSnowZ-=SNOW_L}
   while(nextPileZ>carZ-130){spawnPile();nextPileZ-=26+Math.random()*26}
   while(nextStuckZ>carZ-130){spawnStuck();nextStuckZ-=70+Math.random()*50}
   const ps=player.userData.size,hw=ps.x/2;
-  for(const t of snowTiles){if(t.done)continue;if(Math.abs(t.z-carZ)<SNOW_L/2+ps.z*0.3&&Math.abs(t.x-carX)<1.0+hw*0.4){t.done=true;scene.remove(t.m);cleared++;score+=1;stat('snow');blade=Math.min(100,blade+1.2);
-      for(let i=0;i<4;i++)emit({tex:PUFF,blend:THREE.NormalBlending,color:0xffffff,pos:tmp.set(carX+(Math.random()-.5)*ps.x,0.6,carZ+player.userData.box.min.z),vel:new THREE.Vector3((Math.random()-.5)*4,1.5+Math.random()*2,-v*0.4),g:-5,life:0.6,size:0.4,size1:1,alpha:0.85})}
-    if(t.z>carZ+40){t.done=true;scene.remove(t.m)}}
+  const fz=carZ+player.userData.box.min.z;let ch=false;
+  for(const t of snowTiles){if(t.done)continue;
+    if(t.z>fz-0.4&&t.z<carZ+3&&Math.abs(t.x-carX)<1.0+hw*0.4){t.done=true;snowIM.setMatrixAt(t.i,ZERO4);ch=true;cleared++;blade=Math.min(100,blade+0.4);if(cleared%3===0){score+=1;stat('snow')}
+      for(const sx of [-1,1])for(let j=0;j<2;j++)putBerm(t.x+sx*(1.5+Math.random()*0.2),t.z+(j-0.5)*1+(Math.random()-.5)*0.4,0.34+Math.random()*0.16);
+      for(let i=0;i<2;i++)emit({tex:PUFF,blend:THREE.NormalBlending,color:0xffffff,pos:tmp.set(carX+(Math.random()-.5)*ps.x,0.7,fz-0.3),vel:new THREE.Vector3((Math.random()-.5)*5,1.5+Math.random()*2,-v*0.5),g:-6,life:0.55,size:0.45,size1:1.1,alpha:0.9})}
+    else if(t.z>carZ+40){t.done=true;snowIM.setMatrixAt(t.i,ZERO4);ch=true}}
+  if(ch)snowIM.instanceMatrix.needsUpdate=true;
+  if(mound){const k=0.25+blade/100*0.95;mound.scale.set(1,k,0.6+k*0.6);mound.position.z=player.userData.box.min.z-0.35-k*0.35}
   snowTiles=snowTiles.filter(t=>!t.done);
   for(const p of piles){if(p.dead)continue;if(Math.abs(p.z-carZ)<1.4+ps.z/2&&Math.abs(p.x-carX)<1.2+hw*0.5&&invT<=0){
       if(blade>=100){p.dead=true;scene.remove(p.g);vib([60,30,60]);tmp.set(carX,1,carZ);burst(tmp,30,[0xffffff,0xbfe6ff],5);
@@ -1202,13 +1219,14 @@ function updDozer(dt){updSnowfall(dt);
         for(let i=0;i<18;i++)emit({tex:PUFF,blend:THREE.NormalBlending,color:0xffffff,pos:tmp.set(p.x,0.8,p.z),vel:new THREE.Vector3((Math.random()-.5)*6,2+Math.random()*3,-2-Math.random()*3),g:-7,life:0.8,size:0.5,size1:1.3,alpha:0.9});if(blade>=100)msg('Kepçe doldu! Boşalt',false)}}
     if(p.z>carZ+30){p.dead=true;scene.remove(p.g)}}
   piles=piles.filter(p=>!p.dead);
-  for(const c of stuck){if(c.free){c.o.position.z-=6*dt;c.lb.position.z=c.o.position.z}else if(invT<=0&&Math.abs(c.x-carX)<c.hw+hw-0.3&&Math.abs(c.z-carZ)<c.hl+ps.z/2-0.3){v*=0.2;invT=1;shake=0.4;tgtX+=(carX>c.x?1:-1)*2;msg('Arabaya çarpma, yanına geç')}
-    if(c.o.position.z>carZ+30||c.o.position.z<carZ-170)c.dead=true}
-  stuck=stuck.filter(c=>{if(c.dead){scene.remove(c.o,c.lb);return false}return true});
-  const ns=stuck.find(c=>!c.free&&c.z<carZ+4&&c.z>carZ-25);
-  if(blade>=80)hint(Math.abs(Math.abs(carX)-LANE)<1.7?(carX>0?'Kaldırıma doğru kaydır, boşalt  →':'←  Kaldırıma doğru kaydır, boşalt (×2)'):'Kepçe dolu! Kenar şeride geç, boşalt',Math.abs(Math.abs(carX)-LANE)<1.7);
-  else if(ns&&Math.abs(ns.z-carZ)<4.5&&Math.abs(ns.x-carX)>1.5&&Math.abs(ns.x-carX)<5)hint(ns.x>carX?'Arabaya doğru kaydır, kurtar  →':'←  Arabaya doğru kaydır, kurtar',true);
-  else if(ns)hint(ns.x>carX?'Karda kalan araba sağda, yanına geç':'Karda kalan araba solda, yanına geç',false);
+  for(const c of stuck){c.t+=dt;c.warn.scale.setScalar(1.1*(c.free?1:1+Math.sin(c.t*6)*0.12));
+    if(c.z>carZ+30)c.dead=true}
+  stuck=stuck.filter(c=>{if(c.dead){scene.remove(c.o,c.warn,c.wall);return false}return true});
+  const ns=stuck.find(c=>!c.free&&c.z<carZ+8&&c.z>carZ-30),inL=ns&&Math.abs(carX-ns.sd*LANE)<1.8;
+  if(ns&&inL&&Math.abs(ns.z-carZ)<8)hint(ns.sd>0?'Arabaya doğru kaydır, kurtar  →':'←  Arabaya doğru kaydır, kurtar',true);
+  else if(blade>=80)hint(Math.abs(Math.abs(carX)-LANE)<1.7?(carX>0?'Kaldırıma doğru kaydır, boşalt  →':'←  Kaldırıma doğru kaydır, boşalt (×2)'):'Kepçe dolu! Kenar şeride geç, boşalt',Math.abs(Math.abs(carX)-LANE)<1.7);
+
+  else if(ns)hint(inL?'Karda kalan araba geliyor, hazır ol':ns.sd>0?'Karda kalan araba sağda, kenar şeride geç':'Karda kalan araba solda, kenar şeride geç',false);
   else hint('Karlı şeritleri temizle, yığınlara dal',false)}
 let lives=3,invT=0;
 const HEART='<svg viewBox="0 0 24 24"><path fill="#ff5a6a" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.4 1.1 4.1 2.3h3C14.2 6.1 15.6 5 17.6 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg>';
@@ -1293,7 +1311,7 @@ function start(m){
   store.set('yol_last',m);mode=m;carZ=0;carX=tgtX=camX=INNER;latV=0;v=0;hold=false;score=0;time=CFG[m].time;camZ=0;ptrs.clear();
   resetWorld();
   for(const p of Object.values(players))p.visible=false;
-  applyCos(m);player=players[m];player.visible=true;player.position.set(INNER,0,0);player.rotation.set(0,0,0);
+  applyCos(m);player=players[m];player.visible=true;if(m==='buldozer'&&!mound){const ps=player.userData.size;mound=new THREE.Group();for(let i=0;i<6;i++){const b=new THREE.Mesh(pileG,snowM);b.scale.set(0.55+Math.random()*0.2,0.6+Math.random()*0.3,0.5);b.position.set((i-2.5)*ps.x*0.17,0.15,(Math.random()-.5)*0.3);b.rotation.y=Math.random()*3;b.castShadow=true;mound.add(b)}player.add(mound)}player.position.set(INNER,0,0);player.rotation.set(0,0,0);
   spawnBuildings();spawnDecor();
   state='count';countT=1.8;$('count').classList.add('go');lastCnt=0;
   if(store.get('yol_tut',0)&&!store.get('yol_seen_'+m,0)){state='intro';$('count').classList.remove('go');$('inMode').textContent=NAMES[m].toLocaleUpperCase('tr');$('inT').textContent=deskTxt(INTRO[m]);$('intro').classList.remove('hide')}
@@ -1301,7 +1319,7 @@ function start(m){
   if(m==='taksi')spawnPassenger();
   if(m==='otobus')spawnStop();
   lives=3;invT=0;updLives();nitroLeft=3;nitroCh=0;nextNitroZ=-220;crates=6;nextCrateZ=-40;
-  raceT=0;race.makas=0;race.hits=0;const sp_=m==='spor';$('loadP').className='chip';$('livesP').style.display='';$('heatP').style.display='none';document.body.classList.toggle('tankm',m==='tank');kills=0;fireCd=0;nextThiefT=0.5;ammo=8;nextAmmoZ=-50;nextRestZ=-45;setSnow(m==='buldozer');blade=0;cleared=0;nextSnowZ=6;nextPileZ=-40;nextStuckZ=-60;jumpT=0;jumpY=0;nextObZ=-55;stars=0;distPts=0;if(m==='bisiklet')nextConeZ=-200;aim.visible=false;document.querySelector('#scoreBox small').textContent=sp_?'SÜRE':'PUAN';
+  raceT=0;race.makas=0;race.hits=0;const sp_=m==='spor';$('loadP').className='chip';$('livesP').style.display='';$('heatP').style.display='none';document.body.classList.toggle('tankm',m==='tank');kills=0;fireCd=0;nextThiefT=0.5;ammo=8;nextAmmoZ=-50;nextRestZ=-45;setSnow(m==='buldozer');snowReset();blade=0;cleared=0;nextSnowZ=-3;nextPileZ=-40;nextStuckZ=-60;jumpT=0;jumpY=0;nextObZ=-55;stars=0;distPts=0;if(m==='bisiklet')nextConeZ=-200;aim.visible=false;document.querySelector('#scoreBox small').textContent=sp_?'SÜRE':'PUAN';
   water=100;nextWaterZ=-50;nextDStopZ=-60;$('req').style.display='none';fuel=100;gap=45;polV=21;boostT=0;distPts=0;nextCanZ=-60;nextConeZ=-150;endReason='';if(sp_){buildFinish();nitroLeft=99;nitroCh=1;nextNitroZ=-90;nextConeZ=-120}
   if(m==='bisiklet'||m==='kurye'){nitroLeft=99;nitroCh=1;nextNitroZ=-60}chaser.visible=m==='motor';chaser.position.set(INNER,0,gap);$('siren').style.opacity=0;
   $('loadP').style.display='';$('timeL').textContent=m==='motor'?'YAKIT':sp_?'REKOR':'SÜRE';$('loadL').textContent=m==='buldozer'?'KEPÇE':m==='motor'?'POLİS':sp_?'KALAN':m==='tank'?'HIRSIZ':m==='kurye'?'PAKET':m==='bisiklet'?'YILDIZ':m==='itfaiye'?'SU':m==='tir'?'KOLİ':'YOLCU';lastT=-1;
@@ -1359,7 +1377,7 @@ const INTRO={taksi:'Sarı alanda yola doğru kaydır, yolcuyu al. Yeşil bayrakt
   spor:'2 km\'yi en kısa sürede bitir. Mavi nitroları topla, butona bas. Her makas −0,5 sn, sürtmek +0,5 sn.',
   tank:'Kırmızı oklu araçlar hırsız. Şeridine geç, ATEŞ butonuna bas. Sivili vurursan can gider. Mermiyi yoldaki kutulardan topla.',
   kurye:'Restoranın hizasında yola doğru kaydır, paket al. Yeşil adreste kaldırıma doğru kaydır, teslim et. Paket soğumadan yetiş!',
-  buldozer:'Karlı şeritleri sürerek temizle. Kar yığınlarına daldıkça kepçe dolar: kaldırım şeridinde kaldırıma doğru kaydırıp boşalt. Karda kalan arabanın yanına gelince ona doğru kaydır, kurtar.',
+  buldozer:'Karlı şeritleri sürerek temizle. Kar yığınlarına daldıkça kepçe dolar: kaldırım şeridinde kaldırıma doğru kaydırıp boşalt. Kaldırımda karda kalan araba (!) görünce kenar şeride geç, yanından geçerken ona doğru kaydır.',
   bisiklet:'Çukur ya da bariyer gelince yukarı kaydır, zıpla. Havadaki yıldızları topla, sarı rampa seni uçurur. Süre bitmeden en uzağa git.'};
 $('inGo').onclick=()=>{$('intro').classList.add('hide');state='count';countT=1.8;lastCnt=0;$('count').classList.add('go');last=performance.now()};
 const TUT3={taksi:['Sarı alana gelince diğer parmağınla hızlıca SOLA kaydır, yolcuyu al. Kaldırıma doğru kaydırmak indirir','swl'],
