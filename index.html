@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Vututu — Şehir Sürüş Oyunu</title>
-<meta name="description" content="Taksi, otobüs, tır, itfaiye, motor, dolmuş, spor araba, tank, scooter ve bisikletle şehirde işini bitir. Ücretsiz 3D mobil sürüş oyunu, tarayıcıda hemen oyna.">
+<meta name="description" content="Taksi, otobüs, kamyon, itfaiye, motor, dolmuş, spor araba, tank, scooter ve bisikletle şehirde işini bitir. Ücretsiz 3D mobil sürüş oyunu, tarayıcıda hemen oyna.">
 <meta name="theme-color" content="#0e1220">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Vututu — Şehir Sürüş Oyunu">
-<meta property="og:description" content="Taksi, otobüs, tır, itfaiye, motor, dolmuş, spor araba, tank, scooter ve bisikletle şehirde işini bitir. Ücretsiz, tarayıcıda hemen oyna.">
+<meta property="og:description" content="Taksi, otobüs, kamyon, itfaiye, motor, dolmuş, spor araba, tank, scooter ve bisikletle şehirde işini bitir. Ücretsiz, tarayıcıda hemen oyna.">
 <meta property="og:image" content="https://can-art99.github.io/vututu/og.jpg">
 <meta property="og:url" content="https://can-art99.github.io/vututu/">
 <meta name="twitter:card" content="summary_large_image">
@@ -100,7 +100,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0e1220;font-family:Ru
 .hquick{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;border:0;border-radius:16px;padding:14px;font:inherit;font-size:15px;font-weight:700;color:#fff;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer}.hquick i{font-style:normal;font-size:20px;line-height:1;opacity:.7}
 .pickh{display:flex;align-items:center;gap:10px;margin:0 2px 12px}.pickh b{font-size:20px;font-weight:800}.pickh .gear svg{stroke-width:2.4}
 #menu[data-v="home"] .grid,#menu[data-v="home"] .howl,#menu[data-v="home"] .pickh{display:none}#menu[data-v="pick"] .home{display:none}
-#menu[data-v="home"] .brand .logo{visibility:hidden}
+#menu[data-v="home"] .brand .logo h1{display:none}
 .howl{text-align:center;font-size:12px;color:rgba(255,255,255,.55);margin:14px 0 2px}
 .howl b{color:rgba(255,255,255,.85);font-weight:600}
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
@@ -288,16 +288,16 @@ html,body{overscroll-behavior:none}
     </div>
     <div class="pickh"><button class="gear" id="backB" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Araç seç</b></div>
     <div class="grid">
-      <button class="mode" data-mode="taksi" style="--a:#ffb020"><div class="thumb"><img id="th-taksi" alt=""></div><b>Taksi</b><span>Yolcuyu al, yeşil bayrakta indir</span><em id="bestTaksi"></em><i class="price"><i class="coin"></i><span id="pr-taksi"></span></i></button>
-      <button class="mode" data-mode="otobus" style="--a:#3d9bff"><div class="thumb"><img id="th-otobus" alt=""></div><b>Otobüs</b><span>Durakta bindir, sırası gelince indir</span><em id="bestOtobus"></em><i class="price"><i class="coin"></i><span id="pr-otobus"></span></i></button>
-      <button class="mode" data-mode="tir" style="--a:#ff7a3a"><div class="thumb"><img id="th-tir" alt=""></div><b>Tır</b><span>Sürerken koliyi dükkâna fırlat</span><em id="bestTir"></em><i class="price"><i class="coin"></i><span id="pr-tir"></span></i></button>
-      <button class="mode" data-mode="itfaiye" style="--a:#ff4f2e"><div class="thumb"><img id="th-itfaiye" alt=""></div><b>İtfaiye</b><span>Su topla, yanan binaları söndür</span><em id="bestItfaiye"></em><i class="price"><i class="coin"></i><span id="pr-itfaiye"></span></i></button>
+      <button class="mode" data-mode="bisiklet" style="--a:#e0475b"><div class="thumb"><img id="th-bisiklet" alt=""></div><b>Bisiklet</b><span>Zıpla, engelleri aş</span><em id="bestBisiklet"></em><i class="price"><i class="coin"></i><span id="pr-bisiklet"></span></i></button>
+      <button class="mode" data-mode="kurye" style="--a:#ff8a3d"><div class="thumb"><img id="th-kurye" alt=""></div><b>Scooter</b><span>Paketi soğumadan teslim et</span><em id="bestKurye"></em><i class="price"><i class="coin"></i><span id="pr-kurye"></span></i></button>
       <button class="mode" data-mode="motor" style="--a:#e5484d"><div class="thumb"><img id="th-motor" alt=""></div><b>Motor</b><span>Polisten kaç, yoldan benzin topla</span><em id="bestMotor"></em><i class="price"><i class="coin"></i><span id="pr-motor"></span></i></button>
+      <button class="mode" data-mode="taksi" style="--a:#ffb020"><div class="thumb"><img id="th-taksi" alt=""></div><b>Taksi</b><span>Yolcuyu al, yeşil bayrakta indir</span><em id="bestTaksi"></em><i class="price"><i class="coin"></i><span id="pr-taksi"></span></i></button>
+      <button class="mode" data-mode="tir" style="--a:#ff7a3a"><div class="thumb"><img id="th-tir" alt=""></div><b>Kamyon</b><span>Sürerken koliyi dükkâna fırlat</span><em id="bestTir"></em><i class="price"><i class="coin"></i><span id="pr-tir"></span></i></button>
       <button class="mode" data-mode="dolmus" style="--a:#f5c518"><div class="thumb"><img id="th-dolmus" alt=""></div><b>Dolmuş</b><span>Yolcu topla, "inecek var" deyince indir</span><em id="bestDolmus"></em><i class="price"><i class="coin"></i><span id="pr-dolmus"></span></i></button>
+      <button class="mode half" data-mode="otobus" style="--a:#3d9bff"><div class="thumb"><img id="th-otobus" alt=""></div><b>Otobüs</b><span>Durakta bindir, sırası gelince indir</span><em id="bestOtobus"></em><i class="price"><i class="coin"></i><span id="pr-otobus"></span></i></button>
+      <button class="mode half" data-mode="itfaiye" style="--a:#ff4f2e"><div class="thumb"><img id="th-itfaiye" alt=""></div><b>İtfaiye</b><span>Su topla, yanan binaları söndür</span><em id="bestItfaiye"></em><i class="price"><i class="coin"></i><span id="pr-itfaiye"></span></i></button>
       <button class="mode half" data-mode="spor" style="--a:#ff3b3b"><div class="thumb"><img id="th-spor" alt=""></div><b>Spor Araba</b><span>2 km, en hızlı sen bitir</span><em id="bestSpor"></em><i class="price"><i class="coin"></i><span id="pr-spor"></span></i></button>
       <button class="mode half" data-mode="tank" style="--a:#8fae3a"><div class="thumb"><img id="th-tank" alt=""></div><b>Tank</b><span>Hırsızları vur, sivilleri vurma</span><em id="bestTank"></em><i class="price"><i class="coin"></i><span id="pr-tank"></span></i></button>
-      <button class="mode half" data-mode="kurye" style="--a:#ff8a3d"><div class="thumb"><img id="th-kurye" alt=""></div><b>Scooter</b><span>Paketi soğumadan teslim et</span><em id="bestKurye"></em><i class="price"><i class="coin"></i><span id="pr-kurye"></span></i></button>
-      <button class="mode half" data-mode="bisiklet" style="--a:#e0475b"><div class="thumb"><img id="th-bisiklet" alt=""></div><b>Bisiklet</b><span>Zıpla, engelleri aş</span><em id="bestBisiklet"></em><i class="price"><i class="coin"></i><span id="pr-bisiklet"></span></i></button>
     </div>
     <div class="howl">Basılı tut <b>gaz</b> · Sürükle <b>şerit</b> · Hızlı kaydır <b>iş</b></div>
   </div>
@@ -649,14 +649,14 @@ let pass=null,rider=false,drop=null,stop=null,onboard=[],stopId=0,walkers=[],box
 const mixers=new Set();
 const best=k=>{try{return +localStorage.getItem('yol_best_'+k)||0}catch(e){return 0}};
 const setBest=(k,s)=>{try{localStorage.setItem('yol_best_'+k,s)}catch(e){}};
-const PRICE={taksi:0,otobus:250,dolmus:350,kurye:450,tir:550,itfaiye:700,bisiklet:800,motor:950,spor:1200,tank:1500};
+const PRICE={bisiklet:0,kurye:200,motor:350,taksi:500,tir:650,dolmus:800,otobus:950,itfaiye:1100,spor:1300,tank:1500};
 const COINK={taksi:0.2,otobus:0.22,dolmus:0.2,tir:0.2,itfaiye:0.2,motor:0.2,tank:0.1,kurye:0.08,bisiklet:0.3};
 const TEST_ALL_OPEN=true; // test süresince tüm modlar açık; yayında false yap
-const NAMES={taksi:'Taksi',otobus:'Otobüs',tir:'Tır',motor:'Motor',itfaiye:'İtfaiye',dolmus:'Dolmuş',spor:'Spor Araba',tank:'Tank',kurye:'Scooter',bisiklet:'Bisiklet'};
+const NAMES={taksi:'Taksi',otobus:'Otobüs',tir:'Kamyon',motor:'Motor',itfaiye:'İtfaiye',dolmus:'Dolmuş',spor:'Spor Araba',tank:'Tank',kurye:'Scooter',bisiklet:'Bisiklet'};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 if(['taksi','otobus','tir','motor'].some(m=>store.get('yol_tut_'+m,0)))store.set('yol_tut',1);
-let coins=store.get('yol_coins',0),unlocked=store.get('yol_unlocked',['taksi']);
-for(const m of ['otobus','tir','motor','itfaiye'])if(!unlocked.includes(m)&&best(m)>0)unlocked.push(m);store.set('yol_unlocked',unlocked);
+let coins=store.get('yol_coins',0),unlocked=store.get('yol_unlocked',['bisiklet']);
+for(const m of Object.keys(PRICE))if(!unlocked.includes(m)&&best(m)>0)unlocked.push(m);store.set('yol_unlocked',unlocked);
 const showView=v=>{$('menu').dataset.v=v;if(v==='home'){const lm=store.get('yol_last',null);const q=$('quickB');if(lm&&NAMES[lm]){q.style.display='';$('quickT').textContent=NAMES[lm]+' ile devam et'}else q.style.display='none'}};
 const isOpen=m=>TEST_ALL_OPEN||unlocked.includes(m);
 function renderMenu(){showBest();$('coinV').textContent=coins;
@@ -742,7 +742,7 @@ $('shopAct').onclick=()=>{const it=shopList().find(x=>x.id===shopSel);if(!it||it
 $('shopB').onclick=()=>{shopMode=Object.keys(NAMES).includes(mode)?mode:'taksi';shopSel=null;$('shop').classList.remove('hide');renderShop()};
 $('shopClose').onclick=()=>{$('shop').classList.add('hide');for(const m of Object.keys(NAMES))applyCos(m)};
 const ACH=[['ilk','İlk sürüş','Bir oyun bitir','games',1,20],['g25','Müdavim','25 oyun bitir','games',25,100],['km10','Yol kurdu','Toplam 10 km yol yap','km',10,150],['km50','Uzun yol','Toplam 50 km yol yap','km',50,400],
-  ['pax','Şoför','Taksi, otobüs ve dolmuşta 50 yolcu indir','pax',50,150],['box','Nakliyeci','Tırla 30 koli teslim et','box',30,150],['fire','İtfaiyeci','20 yangın söndür','fire',20,150],
+  ['pax','Şoför','Taksi, otobüs ve dolmuşta 50 yolcu indir','pax',50,150],['box','Nakliyeci','Kamyonla 30 koli teslim et','box',30,150],['fire','İtfaiyeci','20 yangın söndür','fire',20,150],
   ['mot','Kaçak','Motorla tek seferde 2 km git','motkm',2,200],['mak','Makasçı','100 kez kıl payı geç','makas',100,200],['spr','Dakikanın altı','Spor arabayla yarışı 1 dakikanın altında bitir','sub60',1,250],
   ['thf','Hırsız avcısı','Tankla 50 hırsız indir','thief',50,250],['hot','Sıcak servis','Scooter ile 30 sıcacık teslimat yap','hot',30,200],['jmp','Akrobat','Bisikletle 100 temiz atlayış yap','jump',100,200],['str','Yıldız toplayıcı','200 yıldız topla','star',200,200],
   ['nit','Nitro bağımlısı','50 kez nitro kullan','nitro',50,100],['all','Garaj dolu','10 modun hepsinde oyna','modes',10,500]];
