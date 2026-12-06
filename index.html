@@ -20,7 +20,7 @@
 <meta property="og:url" content="https://can-art99.github.io/vututu/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=Rubik:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#0e1220;font-family:Rubik,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -61,17 +61,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0e1220;font-family:Ru
 .sheet{width:min(100%,460px);padding:0 14px;box-sizing:border-box;color:#fff;margin-top:auto}
 .brand{display:flex;align-items:center;justify-content:space-between;margin:0 2px 14px}
 .logo{display:inline-flex;align-items:center;gap:10px}
-.mark{width:34px;height:34px;border-radius:11px;background:#232838;position:relative;overflow:hidden;box-shadow:inset 0 0 0 2px rgba(255,255,255,.1),0 8px 24px rgba(0,0,0,.35);transform:rotate(-8deg)}
-.mark::before{content:"";position:absolute;left:50%;top:-10%;width:5px;height:120%;margin-left:-2.5px;background:repeating-linear-gradient(#ffc233 0 9px,transparent 9px 16px)}
-.mark::after{content:"";position:absolute;inset:0 7px;border-left:2px solid rgba(255,255,255,.55);border-right:2px solid rgba(255,255,255,.55)}
-.logo h1{font-size:28px;font-weight:900;letter-spacing:-.03em;margin:0;line-height:1}
-.logo h1 span{color:#ffc233}
-.logo h1{position:relative;display:inline-flex;align-items:center}
-.puffs{display:inline-flex;align-items:center;gap:3px;margin-left:5px}
-.puffs b{display:block;border-radius:50%;background:rgba(255,255,255,.55)}
-.puffs b:nth-child(1){width:7px;height:7px;opacity:.9}.puffs b:nth-child(2){width:5px;height:5px;opacity:.6}.puffs b:nth-child(3){width:3.5px;height:3.5px;opacity:.35}
-#load .puffs b{animation:puf 1.2s infinite}#load .puffs b:nth-child(2){animation-delay:.2s}#load .puffs b:nth-child(3){animation-delay:.4s}
-@keyframes puf{50%{transform:translateX(4px);opacity:.1}}
+.mark{width:38px;height:38px;display:block;flex:none;border-radius:9px;box-shadow:0 0 0 1.5px rgba(255,255,255,.16),0 8px 18px rgba(0,0,0,.4)}
+.logo h1{font-family:Fredoka,Rubik,sans-serif;font-size:31px;font-weight:700;letter-spacing:-.01em;margin:0;line-height:1;position:relative;display:inline-flex;align-items:center;padding-bottom:6px}
+.wm{position:relative}.wm span{color:#ffc233}
+.wm::after{content:"";position:absolute;left:3px;right:3px;bottom:-6px;height:3px;border-radius:2px;background:repeating-linear-gradient(90deg,#ffc233 0 8px,transparent 8px 13px)}
+.puffs{display:inline-flex;align-items:center;gap:3px;margin-right:6px}
+.puffs b{display:block;border-radius:50%;background:#c3cadc}
+.puffs b:nth-child(1){width:4px;height:4px;opacity:.45}.puffs b:nth-child(2){width:6px;height:6px;opacity:.7}.puffs b:nth-child(3){width:8px;height:8px}
+#load .puffs b{animation:puf 1.2s infinite}#load .puffs b:nth-child(2){animation-delay:.2s}#load .puffs b:nth-child(1){animation-delay:.4s}
+@keyframes puf{50%{transform:translateX(-4px);opacity:.1}}
 .tag{font-size:13.5px;color:rgba(255,255,255,.72);margin-top:8px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mode{--a:#ffb020;position:relative;border:0;border-radius:18px;padding:0 0 11px;background:rgba(255,255,255,.06);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;text-align:center;overflow:hidden;font:inherit;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .12s,background .15s}
@@ -210,7 +208,7 @@ html,body{overscroll-behavior:none}
 <div class="panel" id="menu">
   <div class="sheet">
     <div class="brand">
-      <div class="logo"><div class="mark"></div><h1>Vutu<span>tu</span><i class="puffs"><b></b><b></b><b></b></i></h1></div>
+      <div class="logo"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="23" fill="#0e1220"/><path d="M12 100 L44 18 L56 18 L88 100 Z" fill="#232c47"/><path d="M48.8 24h2.4l.6 8h-3.6z M48 37h4l.8 10h-5.6z" fill="#ffc233"/><rect x="29" y="70" width="6" height="12" rx="2" fill="#05070d"/><rect x="65" y="70" width="6" height="12" rx="2" fill="#05070d"/><path d="M38 54h24c3 0 5 2 6 5l2 8v12c0 3-2 5-5 5h-30c-3 0-5-2-5-5v-12l2-8c1-3 3-5 6-5z" fill="#fff"/><rect x="38" y="58" width="24" height="9" rx="3" fill="#5d7bd9"/><rect x="34" y="72" width="7" height="4" rx="1.5" fill="#ff5a3c"/><rect x="59" y="72" width="7" height="4" rx="1.5" fill="#ff5a3c"/><circle cx="40" cy="91" r="4.5" fill="#c3cadc"/><circle cx="31" cy="95" r="3.4" fill="#c3cadc" opacity=".7"/><circle cx="23" cy="97" r="2.4" fill="#c3cadc" opacity=".45"/></svg><h1 aria-label="Vututu"><i class="puffs"><b></b><b></b><b></b></i><span class="wm">vu<span>tu</span>tu</span></h1></div>
       <div class="bright"><div class="coins" title="Paran"><i class="coin"></i><span id="coinV">0</span></div><button class="gear" id="gearB" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     </div>
     <div class="grid">
@@ -269,7 +267,7 @@ html,body{overscroll-behavior:none}
     <div class="row2"><button class="btn sec" id="toMenu">Menü</button><button class="btn sec" id="shareB">Paylaş</button></div>
   </div>
 </div>
-<div id="load"><div class="logo"><div class="mark"></div><h1>Vutu<span>tu</span><i class="puffs"><b></b><b></b><b></b></i></h1></div><div class="lbar"><i id="loadBar"></i></div><p id="loadTip">Şehir kuruluyor…</p></div>
+<div id="load"><div class="logo"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="23" fill="#0e1220"/><path d="M12 100 L44 18 L56 18 L88 100 Z" fill="#232c47"/><path d="M48.8 24h2.4l.6 8h-3.6z M48 37h4l.8 10h-5.6z" fill="#ffc233"/><rect x="29" y="70" width="6" height="12" rx="2" fill="#05070d"/><rect x="65" y="70" width="6" height="12" rx="2" fill="#05070d"/><path d="M38 54h24c3 0 5 2 6 5l2 8v12c0 3-2 5-5 5h-30c-3 0-5-2-5-5v-12l2-8c1-3 3-5 6-5z" fill="#fff"/><rect x="38" y="58" width="24" height="9" rx="3" fill="#5d7bd9"/><rect x="34" y="72" width="7" height="4" rx="1.5" fill="#ff5a3c"/><rect x="59" y="72" width="7" height="4" rx="1.5" fill="#ff5a3c"/><circle cx="40" cy="91" r="4.5" fill="#c3cadc"/><circle cx="31" cy="95" r="3.4" fill="#c3cadc" opacity=".7"/><circle cx="23" cy="97" r="2.4" fill="#c3cadc" opacity=".45"/></svg><h1 aria-label="Vututu"><i class="puffs"><b></b><b></b><b></b></i><span class="wm">vu<span>tu</span>tu</span></h1></div><div class="lbar"><i id="loadBar"></i></div><p id="loadTip">Şehir kuruluyor…</p></div>
 
 <script type="module">
 import * as THREE from 'three';
