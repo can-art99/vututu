@@ -1201,7 +1201,7 @@ function dozerDump(dir){
     for(let i=0;i<26;i++)emit({tex:PUFF,blend:THREE.NormalBlending,color:0xffffff,pos:tmp.set(carX+curb*1.6,1,carZ-1.5),vel:new THREE.Vector3(curb*(3+Math.random()*3),2+Math.random()*2,(Math.random()-.5)*2),g:-6,life:0.9,size:0.5,size1:1.4,alpha:0.9});
     const g=new THREE.Group();for(let i=0;i<3;i++){const b=new THREE.Mesh(pileG,snowM);b.scale.set(0.6,0.4,0.6);b.position.set((Math.random()-.5)*0.8,0.3,(Math.random()-.5)*0.8);g.add(b)}g.position.set(curb*(CURB+0.9),0.2,carZ-2);add(g);decor.push(g);
     msg('Kepçe boşaltıldı +'+p,true);floatText('+'+p,tmp.set(carX,3,carZ),'#bfe6ff');blade=0;updHud();return}
-  if(blade>=30)msg('Kaldırıma yanaş, kepçe boşalsın')}
+  if(blade>=30)msg('Önce kaldırıma yanaş')}
 function updDozer(dt){updSnowfall(dt);
   while(nextPileZ>carZ-130){spawnPile();nextPileZ-=26+Math.random()*26}
   while(nextStuckZ>carZ-130){spawnStuck();nextStuckZ-=70+Math.random()*50}
@@ -1217,11 +1217,7 @@ function updDozer(dt){updSnowfall(dt);
     if(distAcc>=2){distAcc-=2;score+=1;cleared++;if(cleared%3===0)stat('snow')}
     if(Math.random()<0.6)emit({tex:PUFF,blend:THREE.NormalBlending,color:0xffffff,pos:tmp.set(nx+(Math.random()-.5)*W,0.7,nz-0.4),vel:new THREE.Vector3((Math.random()-.5)*5,1.5+Math.random()*2,-v*0.5),g:-6,life:0.55,size:0.45,size1:1.1,alpha:0.9})}
   trailIM.instanceMatrix.needsUpdate=true;
-  const cs=Math.abs(carX)>laneLim()-0.35?Math.sign(carX):0;
-  if(cs&&blade>1&&v>0.5){const dr=Math.min(blade,60*dt);blade-=dr;const mul=cs<0?2:1;dumpAcc+=dr*0.6*mul;if(dumpAcc>=1){const k=Math.floor(dumpAcc);score+=k;dumpAcc-=k}
-    if(Math.random()<0.7)emit({tex:PUFF,blend:THREE.NormalBlending,color:0xffffff,pos:tmp.set(carX+cs*1.6,0.9,fz),vel:new THREE.Vector3(cs*(3+Math.random()*3),2+Math.random()*2,(Math.random()-.5)*2),g:-6,life:0.8,size:0.5,size1:1.3,alpha:0.9});
-    if(Math.random()<dr*0.4)putBerm(cs*(CURB+0.4+Math.random()*0.8),fz+(Math.random()-.5),0.5+Math.random()*0.3);
-    if(blade<=1){blade=0;msg('Kepçe boşaldı',true)}}
+  const cs=Math.abs(carX)>laneLim()-1.2?Math.sign(carX):0;
   if(mound){const k=0.25+blade/100*0.95;mound.scale.set(1,k,0.6+k*0.6);mound.position.z=player.userData.box.min.z-0.35-k*0.35}
   for(const p of piles){if(p.dead)continue;if(Math.abs(p.z-carZ)<1.4+ps.z/2&&Math.abs(p.x-carX)<1.2+hw*0.5&&invT<=0){
       if(blade>=100){p.dead=true;scene.remove(p.g);vib([60,30,60]);tmp.set(carX,1,carZ);burst(tmp,30,[0xffffff,0xbfe6ff],5);
@@ -1235,8 +1231,8 @@ function updDozer(dt){updSnowfall(dt);
   stuck=stuck.filter(c=>{if(c.dead){scene.remove(c.o,c.warn,c.wall);return false}return true});
   const ns=stuck.find(c=>!c.free&&c.z<carZ+5&&c.z>carZ-35);
   if(ns)hint(ns.sd>0?'Karda kalan araba! Sağ kaldırıma yanaş  →':'←  Karda kalan araba! Sol kaldırıma yanaş',Math.abs(ns.z-carZ)<12);
-  else if(cs&&blade>1)hint('Kepçe boşalıyor…',true);
-  else if(blade>=80)hint('Kepçe dolu! Kaldırıma yanaş, boşalt (sol ×2)',true);
+  else if(blade>=60&&cs)hint(cs>0?'Kaldırıma doğru kaydır, boşalt  →':'←  Kaldırıma doğru kaydır, boşalt (×2)',true);
+  else if(blade>=80)hint('Kepçe dolu! Kaldırıma yanaş, kaydırıp boşalt',true);
   else hint('Karı küre, yığınlara dal',false)}
 let lives=3,invT=0;
 const HEART='<svg viewBox="0 0 24 24"><path fill="#ff5a6a" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.4 1.1 4.1 2.3h3C14.2 6.1 15.6 5 17.6 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg>';
@@ -1387,7 +1383,7 @@ const INTRO={taksi:'Sarı alanda yola doğru kaydır, yolcuyu al. Yeşil bayrakt
   spor:'2 km\'yi en kısa sürede bitir. Mavi nitroları topla, butona bas. Her makas −0,5 sn, sürtmek +0,5 sn.',
   tank:'Kırmızı oklu araçlar hırsız. Şeridine geç, ATEŞ butonuna bas. Sivili vurursan can gider. Mermiyi yoldaki kutulardan topla.',
   kurye:'Restoranın hizasında yola doğru kaydır, paket al. Yeşil adreste kaldırıma doğru kaydır, teslim et. Paket soğumadan yetiş!',
-  buldozer:'Basılı tutup sağa sola sürükle, nereden geçersen kar kalkar ve arkanda yol açılır. Kar yığınlarına daldıkça kepçe dolar: kaldırıma yanaşınca kendiliğinden boşalır (sol kaldırım ×2). Karda kalan arabaya (!) yanaşıp kurtar.',
+  buldozer:'Basılı tutup sağa sola sürükle, nereden geçersen kar kalkar ve arkanda yol açılır. Kar yığınlarına daldıkça kepçe dolar: kaldırıma yanaşıp kaldırıma doğru kaydırınca boşalır (sol kaldırım ×2). Karda kalan arabaya (!) yanaşıp kurtar.',
   bisiklet:'Çukur ya da bariyer gelince yukarı kaydır, zıpla. Havadaki yıldızları topla, sarı rampa seni uçurur. Süre bitmeden en uzağa git.'};
 $('inGo').onclick=()=>{$('intro').classList.add('hide');state='count';countT=1.8;lastCnt=0;$('count').classList.add('go');last=performance.now()};
 const TUT3={taksi:['Sarı alana gelince diğer parmağınla hızlıca SOLA kaydır, yolcuyu al. Kaldırıma doğru kaydırmak indirir','swl'],
@@ -1395,7 +1391,7 @@ const TUT3={taksi:['Sarı alana gelince diğer parmağınla hızlıca SOLA kayd�
   tir:['Yoldaki kolileri topla. Turuncu dükkân gelince o tarafa hızlıca kaydır, koli fırlat','swr'],
   motor:['Polis arkanda! Bidonların üstünden geçerek benzin topla, arabaları kıl payı geç','drag'],
   dolmus:['Yol içine kaydır: yolcu al. Kaldırıma doğru kaydır: yolcu indir. Sol kaldırımda tersi, ×2 puan','swl'],
-  buldozer:['Basılı tutup sürükle, karı küre. Kepçe dolunca kaldırıma yanaş','drag'],
+  buldozer:['Basılı tutup sürükle, karı küre. Kepçe dolunca kaldırıma yanaş, kaydırıp boşalt','drag'],
   kurye:['Turuncu restoranın hizasında yola doğru kaydır, paketi al. Yeşil adreste kaldırıma doğru kaydır, sıcakken teslim et','swl'],
   bisiklet:['Çukur ya da bariyer gelince yukarı kaydır, zıpla. Havadaki yıldızları topla, süre bitmeden en uzağa git','drag'],
   tank:['Kırmızı oklu araçlar hırsız! Aynı şeride geç, ATEŞ butonuna bas. Mermin azalınca yoldaki sarı kutuları topla','drag'],
