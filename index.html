@@ -85,6 +85,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0e1220;font-family:Ru
 .mode.wide b{font-size:16px;padding:0}
 .mode.wide span{display:block;font-size:11.5px;line-height:1.35;color:rgba(255,255,255,.7);margin-top:2px}
 .mode.wide .wt{flex:1;min-width:0}
+.mode .price span,.mode.wide .price span{display:inline;font-size:inherit;color:inherit;margin:0;line-height:inherit}
 .mode em{position:absolute;top:6px;right:6px;font-style:normal;font-size:10px;font-weight:700;background:rgba(0,0,0,.4);padding:2px 7px;border-radius:999px;color:#ffd77a}
 .mode em:empty{display:none}
 .howl{text-align:center;font-size:12px;color:rgba(255,255,255,.55);margin:14px 0 2px}
@@ -537,7 +538,7 @@ const mixers=new Set();
 const best=k=>{try{return +localStorage.getItem('yol_best_'+k)||0}catch(e){return 0}};
 const setBest=(k,s)=>{try{localStorage.setItem('yol_best_'+k,s)}catch(e){}};
 const PRICE={taksi:0,otobus:250,dolmus:400,tir:500,itfaiye:700,motor:900,spor:1200};
-const TEST_ALL_OPEN=false; // test süresince tüm modlar açık; yayında false yap
+const TEST_ALL_OPEN=true; // test süresince tüm modlar açık; yayında false yap
 const NAMES={taksi:'Taksi',otobus:'Otobüs',tir:'Tır',motor:'Motor',itfaiye:'İtfaiye',dolmus:'Dolmuş',spor:'Spor'};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 if(['taksi','otobus','tir','motor'].some(m=>store.get('yol_tut_'+m,0)))store.set('yol_tut',1);

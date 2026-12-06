@@ -1,4 +1,4 @@
-const V='yol-v7';
+const V='yol-v8';
 const CORE=["./", "index.html", "manifest.webmanifest", "favicon.png", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "models/ambulance.glb", "models/bbrown.glb", "models/bkay.glb", "models/blarge.glb", "models/bred.glb", "models/bus.glb", "models/busstop.glb", "models/car1.glb", "models/car2.glb", "models/cone.glb", "models/firetruck.glb", "models/hydrant.glb", "models/light.glb", "models/path.glb", "models/person.glb", "models/police.glb", "models/pot.glb", "models/stop.glb", "models/taxi.glb", "models/townsign.glb", "models/trash.glb", "models/tree.glb", "models/truck.glb", "models/van.glb", "models/vespa.glb", "models/worker.glb", "models/sports.glb"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
