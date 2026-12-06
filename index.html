@@ -372,7 +372,7 @@ let usePost=!lowQ;let fovInit=55;
 const ROAD_W=12.8,HALF=6.4,LANE=4.8,INNER=1.6,ONC=[-1.6,-4.8],LANES=[-4.8,-1.6,1.6,4.8];
 const CURB=6.45,WALK_W=4,FRONT=10.75,PASS_X=7.7,PAD_X=8.8,STOP_X=7.0;
 const CFG={taksi:{acc:13,brake:20,max:26,time:60},tir:{acc:9,brake:11,max:22,time:60},otobus:{acc:8,brake:13,max:20,time:75},motor:{acc:15,brake:14,max:31,time:9999},itfaiye:{acc:9,brake:12,max:22,time:75},dolmus:{acc:11,brake:16,max:23,time:75},spor:{acc:17,brake:22,max:36,time:9999},tank:{acc:9,brake:14,max:21,time:75}};
-const HELM_ROT=0,SHELTER_ROT=0;
+const HELM_ROT=0,SHELTER_ROT=Math.PI,MOTO_ROT=0;
 const ROT={taxi:Math.PI,truck:Math.PI,bus:Math.PI,sports:Math.PI,tank:Math.PI,poodle:Math.PI};
 const CAP=12;
 const std=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:0.85,metalness:0,...o});
@@ -488,7 +488,7 @@ function addBrake(g){
   const sg=new THREE.Mesh(new THREE.BoxGeometry(sz.x*0.62,0.32,0.22),[bk,bk,bk,bk,fc,fc]);
   sg.position.set(0,bx.max.y+0.16,(bx.min.z+bx.max.z)/2-0.4);sg.castShadow=true;v.add(sg)}
 const VEH={taksi:'taxi',tir:'truck',otobus:'bus',motor:'vespa',itfaiye:'firetruck',dolmus:'van',spor:'sports',tank:'tank'};const players={};
-for(const [m,k] of Object.entries(VEH)){let p;if(m==='motor'){p=new THREE.Group();const c=M.vespa.clone();c.rotation.y=Math.PI;p.add(c);p.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(p);p.userData={box:bb,size:bb.getSize(new THREE.Vector3())}}else{p=M[k].clone();p.userData={box:M[k].userData.box,size:M[k].userData.size}}p.position.x=LANE;p.visible=false;addBrake(p);scene.add(p);players[m]=p}
+for(const [m,k] of Object.entries(VEH)){let p;if(m==='motor'){p=new THREE.Group();const c=M.poodle.clone();c.rotation.y=MOTO_ROT;p.add(c);p.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(p);p.userData={box:bb,size:bb.getSize(new THREE.Vector3())}}else{p=M[k].clone();p.userData={box:M[k].userData.box,size:M[k].userData.size}}p.position.x=LANE;p.visible=false;addBrake(p);scene.add(p);players[m]=p}
 
 /* ---------- menu thumbnails ---------- */
 function makeThumbs(){try{
@@ -635,7 +635,7 @@ function spawnDecor(){
 
 /* ---------- traffic ---------- */
 let TPOOL=null;
-function spawnTraffic(dt){if(!TPOOL)TPOOL=[M.car1,M.car2,M.police,M.car1,M.car2,M.vespa,M.ambulance,M.sportq,M.pickup,M.van2,M.scooter,M.sportq,M.pickup,M.van2,M.car1,M.car2,Math.random()<0.5?M.poodle:M.scooter];
+function spawnTraffic(dt){if(!TPOOL)TPOOL=[M.car1,M.car2,M.police,M.car1,M.car2,M.vespa,M.ambulance,M.sportq,M.pickup,M.van2,M.scooter,M.sportq,M.pickup,M.van2,M.car1,M.car2,M.scooter];
   nextCarT-=dt;nextSameT-=dt;const srcs=TPOOL;
   const mot=(mode==='motor'||mode==='spor')&&state==='play';
   const free=(x,z)=>!traffic.some(t=>t.o.position.x===x&&Math.abs(t.o.position.z-z)<14);
