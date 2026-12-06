@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Vututu — Şehir Sürüş Oyunu</title>
-<meta name="description" content="Taksi, otobüs, kamyon, itfaiye, motor, dolmuş, spor araba, tank, buldozer, scooter ve bisikletle şehirde işini bitir. Ücretsiz 3D mobil sürüş oyunu, tarayıcıda hemen oyna.">
+<meta name="description" content="Taksi, otobüs, kamyon, itfaiye, motor, dolmuş, spor araba, tank, buldozer, tır, planör, scooter ve bisikletle şehirde işini bitir. Ücretsiz 3D mobil sürüş oyunu, tarayıcıda hemen oyna.">
 <meta name="theme-color" content="#0e1220">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Vututu — Şehir Sürüş Oyunu">
-<meta property="og:description" content="Taksi, otobüs, kamyon, itfaiye, motor, dolmuş, spor araba, tank, buldozer, scooter ve bisikletle şehirde işini bitir. Ücretsiz, tarayıcıda hemen oyna.">
+<meta property="og:description" content="Taksi, otobüs, kamyon, itfaiye, motor, dolmuş, spor araba, tank, buldozer, tır, planör, scooter ve bisikletle şehirde işini bitir. Ücretsiz, tarayıcıda hemen oyna.">
 <meta property="og:image" content="https://can-art99.github.io/vututu/og.jpg">
 <meta property="og:url" content="https://can-art99.github.io/vututu/">
 <meta name="twitter:card" content="summary_large_image">
@@ -148,6 +148,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0e1220;font-family:Ru
 #fireB{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom) + 86px);width:76px;height:76px;border-radius:50%;border:0;padding:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;touch-action:none;
   --p:0%;background:conic-gradient(rgba(12,18,30,.75) var(--p),rgba(255,90,60,.5) var(--p));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 2px rgba(255,140,110,.75),0 0 24px rgba(255,80,50,.4),0 10px 26px rgba(0,0,0,.35);transition:transform .08s}
 #fireB:active{transform:scale(.9)}
+#actB{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom) + 86px);width:78px;height:78px;border-radius:50%;border:0;padding:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;touch-action:none;color:#fff;
+  --p:0%;--c:255,214,90;background:conic-gradient(rgba(12,18,30,.78) var(--p),rgba(var(--c),.42) var(--p));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 2px rgba(var(--c),.85),0 0 24px rgba(var(--c),.4),0 10px 26px rgba(0,0,0,.35);transition:transform .08s,opacity .2s}
+#actB:active{transform:scale(.9)}#actB svg{width:30px;height:30px;fill:none;stroke:rgb(var(--c));stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(var(--c),.8))}
+#actB small{font-size:9px;font-weight:900;letter-spacing:.12em}#actB.off{opacity:.55;filter:grayscale(.6)}#actB.ready{animation:actPulse .7s ease-in-out infinite}
+@keyframes actPulse{50%{transform:scale(1.08);box-shadow:inset 0 0 0 3px rgba(var(--c),1),0 0 34px rgba(var(--c),.8)}}
+body.actm #nitroB{bottom:calc(env(safe-area-inset-bottom) + 178px)}
 #fireB b{position:absolute;top:-4px;right:-4px;background:#ffc24a;color:#3a2200;font-size:12px;font-weight:900;border-radius:999px;min-width:22px;height:22px;line-height:22px;padding:0 4px;box-sizing:border-box;text-align:center;box-shadow:0 0 0 2px rgba(12,18,30,.9)}
 #fireB.empty{filter:grayscale(.8);opacity:.6}#fireB.empty b{background:#ff5a5a;color:#fff}
 #fireB svg{width:30px;height:30px;fill:none;stroke:#ffd2c4;stroke-width:2.2;stroke-linecap:round}
@@ -262,6 +268,7 @@ html,body{overscroll-behavior:none}
 <div id="speed" style="display:none"><b id="spd">0</b><small>km/sa</small><div id="bar"><i id="barI"></i></div></div>
 <div id="hint" style="display:none"><span id="hintT"></span></div>
 <button id="fireB" aria-label="Ateş"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><small>ATEŞ</small><b id="ammoN">8</b></button>
+<button id="actB" aria-label="Aksiyon"><svg viewBox="0 0 24 24"><path id="actP" d=""/></svg><small id="actL">SELEKTÖR</small></button>
 <button id="nitroB" aria-label="Nitro"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><small>NİTRO</small><b id="nitroN">1</b></button>
 
 <div class="panel" id="menu" data-v="home">
@@ -302,6 +309,8 @@ html,body{overscroll-behavior:none}
       <button class="mode" data-mode="buldozer" style="--a:#f0b429"><div class="thumb"><img id="th-buldozer" alt=""></div><b>Buldozer</b><span>Karı küre, yolu aç</span><em id="bestBuldozer"></em><i class="price"><i class="coin"></i><span id="pr-buldozer"></span></i></button>
       <button class="mode half" data-mode="spor" style="--a:#ff3b3b"><div class="thumb"><img id="th-spor" alt=""></div><b>Spor Araba</b><span>2 km, en hızlı sen bitir</span><em id="bestSpor"></em><i class="price"><i class="coin"></i><span id="pr-spor"></span></i></button>
       <button class="mode half" data-mode="tank" style="--a:#8fae3a"><div class="thumb"><img id="th-tank" alt=""></div><b>Tank</b><span>Hırsızları vur, sivilleri vurma</span><em id="bestTank"></em><i class="price"><i class="coin"></i><span id="pr-tank"></span></i></button>
+      <button class="mode half" data-mode="tirg" style="--a:#6c7bff"><div class="thumb"><img id="th-tirg" alt=""></div><b>Tır</b><span>Gece yolu, selektörle yol aç</span><em id="bestTirg"></em><i class="price"><i class="coin"></i><span id="pr-tirg"></span></i></button>
+      <button class="mode half" data-mode="planor" style="--a:#38c6e8"><div class="thumb"><img id="th-planor" alt=""></div><b>Planör</b><span>Yoldan kalk, uç, piste in</span><em id="bestPlanor"></em><i class="price"><i class="coin"></i><span id="pr-planor"></span></i></button>
     </div>
     <div class="howl">Basılı tut <b>gaz</b> · Sürükle <b>şerit</b> · Hızlı kaydır <b>iş</b></div>
   </div>
@@ -322,7 +331,7 @@ html,body{overscroll-behavior:none}
     <div class="set"><small>Grafik kalitesi</small><div class="seg" id="qSeg"><button data-q="auto">Otomatik</button><button data-q="high">Yüksek</button><button data-q="low">Düşük</button></div></div>
     <div class="set"><small>Titreşim</small><div class="seg" id="vSeg"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
     <button class="btn sec" id="tutReset">Öğreticiyi tekrar göster</button>
-    <details class="cr"><summary>Emeği geçenler</summary><div id="credits">3D modeller (Poly Pizza, CC-BY / CC0): Taxi (jeremy), Truck (Zsky), Bus (Poly by Google), Character Animated, Car, Police Car, Traffic Light, Path Straight, Traffic Cone (Quaternius), Car, Stop sign, Fire hydrant (Poly by Google), Bus stop sign (dook), Building Red Corner, Brown Building (J-Toastie), Large Building (Kenney), Building (Kay Lousberg), Trash Can, Flower Pot (Zsky), Tree (Marc Solà), SD Macross Factory Worker (Tipatat Chennavasin), Vespa (Jasmine Roberts), Fire Truck (Ivan Klus), Ambulance (Poly by Google), Town Sign (Quaternius), Van (jeremy), Spor araba (Ignition Labs), Tank (KolosStudios), Old Car (Attila Dobák), Sports Car, Pickup Truck, Big Building (Quaternius), Van, Football helmet (Poly by Google), Large Building (Kenney), Bench (Ev Amitay), Bus Stop (Zsky), poodle on motorcycle (Syl), VR-Mobil (Vladimir Ilic), Scooter, Bike (Poly by Google), Package (Quaternius), Bulldozer (Poly by Google).</div></details>
+    <details class="cr"><summary>Emeği geçenler</summary><div id="credits">3D modeller (Poly Pizza, CC-BY / CC0): Taxi (jeremy), Truck (Zsky), Bus (Poly by Google), Character Animated, Car, Police Car, Traffic Light, Path Straight, Traffic Cone (Quaternius), Car, Stop sign, Fire hydrant (Poly by Google), Bus stop sign (dook), Building Red Corner, Brown Building (J-Toastie), Large Building (Kenney), Building (Kay Lousberg), Trash Can, Flower Pot (Zsky), Tree (Marc Solà), SD Macross Factory Worker (Tipatat Chennavasin), Vespa (Jasmine Roberts), Fire Truck (Ivan Klus), Ambulance (Poly by Google), Town Sign (Quaternius), Van (jeremy), Spor araba (Ignition Labs), Tank (KolosStudios), Old Car (Attila Dobák), Sports Car, Pickup Truck, Big Building (Quaternius), Van, Football helmet (Poly by Google), Large Building (Kenney), Bench (Ev Amitay), Bus Stop (Zsky), poodle on motorcycle (Syl), VR-Mobil (Vladimir Ilic), Scooter, Bike (Poly by Google), Package (Quaternius), Bulldozer (Poly by Google), Cargo Truck (J-Toastie), Small Airplane (Vojtěch Balák).</div></details>
     <button class="btn" id="setClose">Kapat</button>
   </div>
 </div>
@@ -431,7 +440,7 @@ const cam=new THREE.PerspectiveCamera(50,1,0.1,400);
   var sky=new THREE.Mesh(g,m);sky.renderOrder=-1;scene.add(sky);
 }
 
-scene.add(new THREE.HemisphereLight(0xdff0ff,0x8a7f6a,0.9));
+const hemi=new THREE.HemisphereLight(0xdff0ff,0x8a7f6a,0.9);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff0d8,2.6);
 sun.castShadow=qset!=='low';sun.shadow.mapSize.set(lowQ?1024:2048,lowQ?1024:2048);
 sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.02;
@@ -449,9 +458,9 @@ let usePost=!lowQ;let fovInit=55;
 /* layout */
 const ROAD_W=12.8,HALF=6.4,LANE=4.8,INNER=1.6,ONC=[-1.6,-4.8],LANES=[-4.8,-1.6,1.6,4.8];
 const CURB=6.45,WALK_W=4,FRONT=10.75,PASS_X=7.7,PAD_X=8.8,STOP_X=7.0;
-const CFG={taksi:{acc:12,brake:20,max:24,time:75},tir:{acc:8,brake:11,max:20,time:75},otobus:{acc:7,brake:13,max:18,time:75},motor:{acc:15,brake:14,max:31,time:9999},itfaiye:{acc:8,brake:12,max:21,time:75},dolmus:{acc:10,brake:16,max:21,time:75},spor:{acc:17,brake:22,max:36,time:9999},tank:{acc:8,brake:14,max:19,time:75},kurye:{acc:8,brake:15,max:15.3,time:75},bisiklet:{acc:7,brake:12,max:13.9,time:75},buldozer:{acc:6,brake:12,max:10.5,time:75}};
+const CFG={taksi:{acc:12,brake:20,max:24,time:75},tir:{acc:8,brake:11,max:20,time:75},otobus:{acc:7,brake:13,max:18,time:75},motor:{acc:15,brake:14,max:31,time:9999},itfaiye:{acc:8,brake:12,max:21,time:75},dolmus:{acc:10,brake:16,max:21,time:75},spor:{acc:17,brake:22,max:36,time:9999},tank:{acc:8,brake:14,max:19,time:75},kurye:{acc:8,brake:15,max:15.3,time:75},bisiklet:{acc:7,brake:12,max:13.9,time:75},buldozer:{acc:6,brake:12,max:10.5,time:75},tirg:{acc:6,brake:9,max:21,time:75},planor:{acc:7,brake:7,max:26,time:90}};
 const KUR_Y=0.04,KUR_Z=-0.03,BIKE_Y=0.3,BIKE_Z=0.32,RIDER_Y=0.02,RIDER_Z=-0.18,HELM_ROT=0,SHELTER_ROT=Math.PI,MOTO_ROT=0;
-const ROT={taxi:Math.PI,truck:Math.PI,bus:Math.PI,sports:Math.PI,tank:Math.PI,poodle:Math.PI,moped:Math.PI,bike:Math.PI,bulldozer:Math.PI};
+const ROT={taxi:Math.PI,truck:Math.PI,bus:Math.PI,sports:Math.PI,tank:Math.PI,poodle:Math.PI,moped:Math.PI,bike:Math.PI,bulldozer:Math.PI,cargotruck:Math.PI};
 const CAP=12;
 const std=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:0.85,metalness:0,...o});
 
@@ -480,6 +489,8 @@ function zoneTex(rgb,dir,len){const zk=rgb+'|'+dir+'|'+len;if(ZCACHE.has(zk))ret
   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;ZCACHE.set(zk,t);return t;
 }
 const GLOW=glowTex(),PUFF=puffTex();
+const hlMat=new THREE.SpriteMaterial({map:GLOW,color:0xfff2cc,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}),tlMat=new THREE.SpriteMaterial({map:GLOW,color:0xff2a2a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false});
+const poolMat=new THREE.MeshBasicMaterial({map:GLOW,color:0xffc870,transparent:true,opacity:0.55,blending:THREE.AdditiveBlending,depthWrite:false});
 
 /* ---------- static world ---------- */
 const STRIP=420;
@@ -519,7 +530,7 @@ const list=[
   ['car1','car1',{len:4.2}],['car2','car2',{len:4.3}],['police','police',{len:4.4}],
   ['person','person',{height:1.75}],['busstop','busstop',{height:2.6}],['light','light',{height:4.4}],['stop','stop',{height:2.5}],
   ['bred','bred',{height:12}],['bbrown','bbrown',{height:14}],['blarge','blarge',{height:8.5}],['bkay','bkay',{height:9.5}],['path','path',{height:0.09}],
-  ['trash','trash',{height:1.0}],['pot','pot',{height:1.3}],['hydrant','hydrant',{height:0.85}],['cone','cone',{height:0.7}],['tree','tree',{height:5.5}],['worker','worker',{height:1.7}],['vespa','vespa',{len:1.9}],['firetruck','firetruck',{len:7.4}],['ambulance','ambulance',{len:5.6}],['van','van',{len:5.4}],['townsign','townsign',{height:7.2}],['sports','sports',{len:4.6}],['tank','tank',{len:7.0}],['oldcar','oldcar',{len:4.3}],['sportq','sportq',{len:4.3}],['pickup','pickup',{len:5.0}],['van2','van2',{len:4.9}],['scooter','scooter',{len:1.9}],['poodle','poodle',{len:2.0}],['helmet','helmet',{height:0.4}],['bench','bench',{len:1.7}],['shelter','shelter',{len:5.6}],['bbig','bbig',{height:13}],['blarge2','blarge2',{height:11}],['moped','moped',{len:1.95}],['bike','bike',{len:2.1}],['package','package',{height:0.55}],['bulldozer','bulldozer',{len:6.2}],
+  ['trash','trash',{height:1.0}],['pot','pot',{height:1.3}],['hydrant','hydrant',{height:0.85}],['cone','cone',{height:0.7}],['tree','tree',{height:5.5}],['worker','worker',{height:1.7}],['vespa','vespa',{len:1.9}],['firetruck','firetruck',{len:7.4}],['ambulance','ambulance',{len:5.6}],['van','van',{len:5.4}],['townsign','townsign',{height:7.2}],['sports','sports',{len:4.6}],['tank','tank',{len:7.0}],['oldcar','oldcar',{len:4.3}],['sportq','sportq',{len:4.3}],['pickup','pickup',{len:5.0}],['van2','van2',{len:4.9}],['scooter','scooter',{len:1.9}],['poodle','poodle',{len:2.0}],['helmet','helmet',{height:0.4}],['bench','bench',{len:1.7}],['shelter','shelter',{len:5.6}],['bbig','bbig',{height:13}],['blarge2','blarge2',{height:11}],['moped','moped',{len:1.95}],['bike','bike',{len:2.1}],['package','package',{height:0.55}],['bulldozer','bulldozer',{len:6.2}],['cargotruck','cargotruck',{len:9.4}],['smallplane','smallplane',{len:7.4}],
 ];
 let done=0;const TIPS=['Scooter ile paketleri soğumadan teslim et','Bisiklette çukur gelince yukarı kaydır, zıpla','Tankta sivilleri vurma: −50','Spor arabada her makas −0,5 saniye','Karşı şeritteki işler ×2 puan','Nitroyu doğru anda kullan','Sürtmek kaza değil ama puan götürür','Kaldırıma doğru kaydır: indir','Yolun içine kaydır: yolcu al'];$('loadTip').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
 await Promise.all(list.map(async([k,f,o])=>{
@@ -529,7 +540,7 @@ await Promise.all(list.map(async([k,f,o])=>{
   if(k==='person')personClips=g.animations;
   if(k==='sports')g.scene.traverse(o=>{if(o.isMesh){if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();const m=o.material;m.flatShading=false;if(!m.transparent){m.metalness=0.55;m.roughness=0.38}else{m.opacity=0.85;m.color.set(0x10141c)}m.needsUpdate=true}});
   M[k]=prep(g.scene,{...o,rot:ROT[k]||0});
-  const slim={bus:2.55,truck:2.5,firetruck:2.5,van:2.25,tank:2.95,oldcar:2.1,bulldozer:3.0,pickup:2.2,van2:2.15}[k];if(slim){const t=M[k],c=t.children[0];c.scale.x*=slim/t.userData.size.x;t.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(t);t.userData.box=bb;t.userData.size=bb.getSize(new THREE.Vector3())}
+  const slim={bus:2.55,truck:2.5,firetruck:2.5,van:2.25,tank:2.95,oldcar:2.1,bulldozer:3.0,cargotruck:2.5,pickup:2.2,van2:2.15}[k];if(slim){const t=M[k],c=t.children[0];c.scale.x*=slim/t.userData.size.x;t.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(t);t.userData.box=bb;t.userData.size=bb.getSize(new THREE.Vector3())}
   $('loadBar').style.width=Math.round(++done/list.length*100)+'%';
 }));
 
@@ -576,13 +587,13 @@ function makeRider(jc,hi){const r=new THREE.Group();const jacket=std(jc),pants=s
   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;const bk=std(0x1b1b1b),fc=new THREE.MeshStandardMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0.5});
   const sg=new THREE.Mesh(new THREE.BoxGeometry(sz.x*0.62,0.32,0.22),[bk,bk,bk,bk,fc,fc]);
   sg.position.set(0,bx.max.y+0.16,(bx.min.z+bx.max.z)/2-0.4);sg.castShadow=true;v.add(sg)}
-const VEH={taksi:'taxi',tir:'truck',otobus:'bus',motor:'vespa',itfaiye:'firetruck',dolmus:'van',spor:'sports',tank:'tank',kurye:'moped',bisiklet:'bike',buldozer:'bulldozer'};const players={};
+const VEH={taksi:'taxi',tir:'truck',otobus:'bus',motor:'vespa',itfaiye:'firetruck',dolmus:'van',spor:'sports',tank:'tank',kurye:'moped',bisiklet:'bike',buldozer:'bulldozer',tirg:'cargotruck',planor:'smallplane'};const players={};
 for(const [m,k] of Object.entries(VEH)){let p;if(m==='motor'){p=new THREE.Group();const c=M.scooter.clone();c.rotation.y=Math.PI;p.add(c);p.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(p);p.userData={box:bb,size:bb.getSize(new THREE.Vector3())}}else{p=M[k].clone();p.userData={box:M[k].userData.box,size:M[k].userData.size}}if(m==='kurye'||m==='bisiklet'){const sz=p.userData.size;const d=new THREE.Object3D();d.rotation.y=Math.PI;d.scale.setScalar(m==='kurye'?sz.y/1.39:sz.y/1.55);d.position.set(0,m==='kurye'?KUR_Y*sz.y:sz.y*BIKE_Y,m==='kurye'?KUR_Z:BIKE_Z);if(m==='bisiklet')d.rotation.x=-0.18;d.updateMatrix();
     const g=gripOf(p),dinv=d.matrix.clone().invert();let hi=null;if(g){const v=g.clone().applyMatrix4(dinv);hi={x:Math.abs(v.x),y:v.y,z:v.z}}
     if(hi&&m==='bisiklet'){const feet=[];p.updateMatrixWorld(true);const pinv=p.matrixWorld.clone().invert();p.traverse(o=>{if(o.isMesh&&/Pedal_[ab]/.test(o.name)){o.geometry.computeBoundingBox();const c=o.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(o.matrixWorld).applyMatrix4(pinv).applyMatrix4(dinv);feet.push(c)}});if(feet.length)hi.feet=feet}
     const r=makeRider(m==='kurye'?0xff7a1a:0xe0475b,hi);r.position.copy(d.position);r.rotation.copy(d.rotation);r.scale.copy(d.scale);p.add(r);
     if(m==='bisiklet'){p.userData.spin=[];p.traverse(o=>{if(o.isMesh&&/Wheel|Pedal_c/.test(o.name)){o.geometry=o.geometry.clone();o.geometry.computeBoundingBox();const c=o.geometry.boundingBox.getCenter(new THREE.Vector3());o.geometry.translate(-c.x,-c.y,-c.z);o.position.add(c.clone().multiply(o.scale).applyQuaternion(o.quaternion));p.userData.spin.push(o)}})}}
-  p.position.x=LANE;p.visible=false;addBrake(p,m==='motor'||m==='kurye'||m==='bisiklet');scene.add(p);players[m]=p}
+  p.position.x=LANE;p.visible=false;addBrake(p,m==='motor'||m==='kurye'||m==='bisiklet'||m==='planor');scene.add(p);players[m]=p}
 
 /* ---------- kozmetik hazırlık ---------- */
 for(const [m,p] of Object.entries(players)){const cnt=new Map();
@@ -599,7 +610,7 @@ function makeThumbs(){try{
   const rim=new THREE.DirectionalLight(0x9fc8ff,1.2);rim.position.set(6,3,6);sc.add(rim);
   const sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:GLOW,color:0x000000,transparent:true,opacity:0.55,depthWrite:false}));sh.rotation.x=-Math.PI/2;sc.add(sh);
   const cam2=new THREE.PerspectiveCamera(30,W/H,0.1,200);
-  for(const m of ['taksi','otobus','tir','itfaiye','motor','dolmus','spor','tank','kurye','bisiklet','buldozer']){
+  for(const m of ['taksi','otobus','tir','itfaiye','motor','dolmus','spor','tank','kurye','bisiklet','buldozer','tirg','planor']){
     const o=players[m].clone();o.visible=true;o.position.set(0,0,0);o.rotation.set(0,-2.45,0);sc.add(o);
     const b=new THREE.Box3().setFromObject(o),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());
     const R=Math.max(sz.x,sz.z,sz.y*1.4);sh.scale.set(R*1.25,R*0.8,1);sh.position.set(c.x,0.01,c.z);
@@ -653,10 +664,10 @@ let pass=null,rider=false,drop=null,stop=null,onboard=[],stopId=0,walkers=[],box
 const mixers=new Set();
 const best=k=>{try{return +localStorage.getItem('yol_best_'+k)||0}catch(e){return 0}};
 const setBest=(k,s)=>{try{localStorage.setItem('yol_best_'+k,s)}catch(e){}};
-const PRICE={bisiklet:0,kurye:200,motor:350,taksi:500,tir:650,dolmus:800,otobus:950,itfaiye:1100,buldozer:1200,spor:1350,tank:1500};
-const COINK={taksi:0.2,otobus:0.22,dolmus:0.2,tir:0.2,itfaiye:0.2,motor:0.2,tank:0.1,kurye:0.08,bisiklet:0.3};
+const PRICE={bisiklet:0,kurye:200,motor:350,taksi:500,tir:650,dolmus:800,otobus:950,itfaiye:1100,buldozer:1200,spor:1350,tank:1500,tirg:1700,planor:1900};
+const COINK={taksi:0.2,otobus:0.22,dolmus:0.2,tir:0.2,itfaiye:0.2,motor:0.2,tank:0.1,kurye:0.08,bisiklet:0.3,tirg:0.2,planor:0.15};
 const TEST_ALL_OPEN=true; // test süresince tüm modlar açık; yayında false yap
-const NAMES={taksi:'Taksi',otobus:'Otobüs',tir:'Kamyon',motor:'Motor',itfaiye:'İtfaiye',dolmus:'Dolmuş',spor:'Spor Araba',tank:'Tank',kurye:'Scooter',bisiklet:'Bisiklet',buldozer:'Buldozer'};
+const NAMES={taksi:'Taksi',otobus:'Otobüs',tir:'Kamyon',motor:'Motor',itfaiye:'İtfaiye',dolmus:'Dolmuş',spor:'Spor Araba',tank:'Tank',kurye:'Scooter',bisiklet:'Bisiklet',buldozer:'Buldozer',tirg:'Tır',planor:'Planör'};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 if(['taksi','otobus','tir','motor'].some(m=>store.get('yol_tut_'+m,0)))store.set('yol_tut',1);
 let coins=store.get('yol_coins',0),unlocked=store.get('yol_unlocked',['bisiklet']);
@@ -665,7 +676,7 @@ const showView=v=>{$('menu').dataset.v=v;if(v==='home'){const lm=store.get('yol_
 const isOpen=m=>TEST_ALL_OPEN||unlocked.includes(m);
 function renderMenu(){showBest();$('coinV').textContent=coins;
   for(const b of document.querySelectorAll('.mode[data-mode]')){const m=b.dataset.mode;const lk=!isOpen(m);b.classList.toggle('locked',lk);b.classList.toggle('can',lk&&coins>=PRICE[m]);$('pr-'+m).textContent=PRICE[m]}}
-function showBest(){for(const [m,id] of [['taksi','bestTaksi'],['tir','bestTir'],['otobus','bestOtobus'],['motor','bestMotor'],['itfaiye','bestItfaiye'],['dolmus','bestDolmus']])$(id).textContent=best(m)?'★ '+best(m):'';$('bestSpor').textContent=best('spor')?'★ '+fmtT(best('spor')/1000):'';$('bestTank').textContent=best('tank')?'★ '+best('tank'):'';$('bestKurye').textContent=best('kurye')?'★ '+best('kurye'):'';$('bestBisiklet').textContent=best('bisiklet')?'★ '+best('bisiklet'):'';$('bestBuldozer').textContent=best('buldozer')?'★ '+best('buldozer'):''}
+function showBest(){for(const [m,id] of [['taksi','bestTaksi'],['tir','bestTir'],['otobus','bestOtobus'],['motor','bestMotor'],['itfaiye','bestItfaiye'],['dolmus','bestDolmus'],['tirg','bestTirg'],['planor','bestPlanor']])$(id).textContent=best(m)?'★ '+best(m):'';$('bestSpor').textContent=best('spor')?'★ '+fmtT(best('spor')/1000):'';$('bestTank').textContent=best('tank')?'★ '+best('tank'):'';$('bestKurye').textContent=best('kurye')?'★ '+best('kurye'):'';$('bestBisiklet').textContent=best('bisiklet')?'★ '+best('bisiklet'):'';$('bestBuldozer').textContent=best('buldozer')?'★ '+best('buldozer'):''}
 function fmtT(t){const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)}
 renderMenu();makeThumbs();showView('home');$('playB').onclick=()=>{vib(10);showView('pick')};$('backB').onclick=()=>showView('home');$('quickB').onclick=()=>{const lm=store.get('yol_last',null);if(lm&&isOpen(lm))start(lm);else showView('pick')};
 {try{const g=new THREE.Group();let i=0;for(const k of Object.keys(M)){const o=M[k].clone();o.position.set((i%5-2)*3,0,-8-Math.floor(i/5)*6);i++;g.add(o)}for(const p of Object.values(players)){const o=p.clone();o.visible=true;o.position.set((i%5-2)*3,0,-8-Math.floor(i/5)*6);i++;g.add(o)}
@@ -749,7 +760,7 @@ const ACH=[['ilk','İlk sürüş','Bir oyun bitir','games',1,20],['g25','Müdavi
   ['pax','Şoför','Taksi, otobüs ve dolmuşta 50 yolcu indir','pax',50,150],['box','Nakliyeci','Kamyonla 30 koli teslim et','box',30,150],['fire','İtfaiyeci','20 yangın söndür','fire',20,150],
   ['mot','Kaçak','Motorla tek seferde 2 km git','motkm',2,200],['mak','Makasçı','100 kez kıl payı geç','makas',100,200],['spr','Dakikanın altı','Spor arabayla yarışı 1 dakikanın altında bitir','sub60',1,250],
   ['thf','Hırsız avcısı','Tankla 50 hırsız indir','thief',50,250],['hot','Sıcak servis','Scooter ile 30 sıcacık teslimat yap','hot',30,200],['jmp','Akrobat','Bisikletle 100 temiz atlayış yap','jump',100,200],['str','Yıldız toplayıcı','200 yıldız topla','star',200,200],
-  ['nit','Nitro bağımlısı','50 kez nitro kullan','nitro',50,100],['snw','Kar kahramanı','Buldozerle 500 parça kar temizle','snow',500,200],['all','Garaj dolu','11 modun hepsinde oyna','modes',11,500]];
+  ['nit','Nitro bağımlısı','50 kez nitro kullan','nitro',50,100],['snw','Kar kahramanı','Buldozerle 500 parça kar temizle','snow',500,200],['pil','Usta pilot','Planörle 10 mükemmel iniş yap','perfect',10,250],['all','Garaj dolu','13 modun hepsinde oyna','modes',13,500]];
 function stat(k,n=1,max){if(max)prog.st[k]=Math.max(prog.st[k]||0,n);else prog.st[k]=(prog.st[k]||0)+n;checkAch()}
 function checkAch(){let got=false;for(const [id,t,,k,tg,rw] of ACH){if(prog.ach[id])continue;const v=k==='modes'?prog.modes.length:(prog.st[k]||0);if(v>=tg){prog.ach[id]=1;coins+=rw;store.set('yol_coins',coins);got=true;achToast(t,rw)}}
   saveProg();if(got){$('achDot').classList.add('on')}}
@@ -809,7 +820,7 @@ function lamp(side,z){const g=new THREE.Group();
   const p=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.1,5.2,8),lampMat);p.position.y=2.6;g.add(p);
   const a=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.08,0.08),lampMat);a.position.set(-0.65,5.15,0);g.add(a);
   const h=new THREE.Mesh(new THREE.BoxGeometry(0.55,0.12,0.28),lampHead);h.position.set(-1.25,5.08,0);g.add(h);
-  g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.position.set(side*(CURB+0.45),0.2,z);if(side<0)g.rotation.y=Math.PI;add(g);decor.push(g)}
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});if(nightOn){const p=new THREE.Mesh(new THREE.PlaneGeometry(7,7).rotateX(-Math.PI/2),poolMat);p.position.set(-1.6,-0.12,0);g.add(p);const gl=new THREE.Sprite(hlMat);gl.scale.setScalar(2.2);gl.position.set(-1.25,4.95,0);g.add(gl)}g.position.set(side*(CURB+0.45),0.2,z);if(side<0)g.rotation.y=Math.PI;add(g);decor.push(g)}
 const trunkM=std(0x6b4a2f),leafMs=[0x5fa85a,0x4f9a55,0x74b65a,0x3f8a4f].map(c=>std(c,{flatShading:true,roughness:.9}));
 const leafG=new THREE.IcosahedronGeometry(1,0);
 function tree(side,z){const g=M.tree.clone();const k=0.8+Math.random()*0.45;g.scale.setScalar(k);g.rotation.y=Math.random()*Math.PI*2;
@@ -837,14 +848,15 @@ function spawnTraffic(dt){if(!TPOOL)TPOOL=[M.car1,M.car2,M.police,M.car1,M.car2,
   const mot=(mode==='motor'||mode==='spor')&&state==='play';
   const free=(x,z)=>!traffic.some(t=>t.o.position.x===x&&Math.abs(t.o.position.z-z)<14);
   if(nextCarT<=0){const x=ONC[Math.random()<0.5?0:1],z=carZ-140;if(free(x,z)){const o=srcs[Math.floor(Math.random()*srcs.length)].clone();o.position.set(x,0,z);add(o);
-    traffic.push({o,sp:x===ONC[0]?12:10,...hb(o)})}nextCarT=mot?0.8+Math.random()*1.1:1.6+Math.random()*2.4}
-  if(nextSameT<=0){const x=mot&&Math.random()<0.5?LANE:INNER,z=carZ-90-Math.random()*40;if(free(x,z)){const o=srcs[Math.floor(Math.random()*srcs.length)].clone();o.rotation.y=Math.PI;o.position.set(x,0,z);add(o);
-    traffic.push({o,sp:-8,...hb(o)})}nextSameT=mot?1.1+Math.random()*1.3:3+Math.random()*4}
-  for(const t of traffic){t.o.position.z+=t.sp*dt;if(t.knock){t.o.position.x+=t.kx*dt;t.kx*=Math.pow(0.1,dt);t.o.rotation.y+=t.ks*dt;t.ks*=Math.pow(0.2,dt)}}
+    if(nightOn)carLights(o,true);traffic.push({o,sp:x===ONC[0]?12:10,...hb(o)})}nextCarT=mot?0.8+Math.random()*1.1:1.6+Math.random()*2.4}
+  const busy=mot||(mode==='tirg'&&state==='play');
+  if(nextSameT<=0){const x=busy&&Math.random()<0.5?LANE:INNER,z=carZ-90-Math.random()*40;if(free(x,z)&&!(mode==='planor'&&pl.zone&&!pl.zone.done&&Math.abs(x-pl.zone.x)<1)){const o=srcs[Math.floor(Math.random()*srcs.length)].clone();o.rotation.y=Math.PI;o.position.set(x,0,z);add(o);
+    if(nightOn)carLights(o,false);traffic.push({o,sp:-8,...hb(o)})}nextSameT=mot?1.1+Math.random()*1.3:busy?1.6+Math.random()*1.6:3+Math.random()*4}
+  for(const t of traffic){t.o.position.z+=t.sp*dt;if(t.tx!==undefined)t.o.position.x+=(t.tx-t.o.position.x)*Math.min(1,dt*2.2);if(t.wob>0){t.wob-=dt;t.o.rotation.y=(t.sp>0?0:Math.PI)+Math.sin(t.wob*16)*0.18*t.wob}if(t.knock){t.o.position.x+=t.kx*dt;t.kx*=Math.pow(0.1,dt);t.o.rotation.y+=t.ks*dt;t.ks*=Math.pow(0.2,dt)}}
   traffic=traffic.filter(t=>{const z=t.o.position.z;if(z>carZ+35||z<carZ-170){scene.remove(t.o);return false}return true});
 }
 function hb(o){const sz=o.userData.size||{x:2,z:4.2};return{hw:sz.x/2-0.2,hl:sz.z/2-0.3}}
-function hitCar(){const ps=player.userData.size;const hw=ps.x/2-0.25,hl=ps.z/2-0.3;
+function hitCar(){const ps=player.userData.size;const hw=mode==='planor'?0.7:ps.x/2-0.25,hl=ps.z/2-0.3;
   for(const t of traffic){if(t.knock)continue;const o=t.o.position;const ox=hw+t.hw-Math.abs(o.x-carX),oz=hl+t.hl-Math.abs(o.z-carZ);if(ox>0&&oz>0)return{t,ox,oz}}return null}
 
 /* ---------- motor: police chase ---------- */
@@ -1171,7 +1183,7 @@ function putBerm(x,z,sc){_e.set(Math.random()*0.6,Math.random()*3,Math.random()*
 const snowOrig=new Map();let snowPts=null;
 function setSnow(on){if(on===snowOn)return;snowOn=on;
   world.traverse(o=>{if(!o.isMesh||o===road)return;const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){if(!m.color)continue;if(on){if(!snowOrig.has(m))snowOrig.set(m,m.color.clone());m.color.copy(snowOrig.get(m)).lerp(new THREE.Color(0xf2f5f9),0.8)}else if(snowOrig.has(m))m.color.copy(snowOrig.get(m))}});
-  sky.material.uniforms.top.value.set(on?0x9fb1c4:0x4f9fe0);HORIZON.set(on?0xe3e9ef:0xcfe6f3);sun.intensity=on?1.8:2.6;
+  sky.material.uniforms.top.value.set(on?0x9fb1c4:0x4f9fe0);HORIZON.set(on?0xe3e9ef:0xcfe6f3);scene.fog.color.set(on?0xe3e9ef:0xcfe6f3);sun.intensity=on?1.8:2.6;
   if(on&&!snowPts){const n=900,g=new THREE.BufferGeometry(),p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*40;p[i*3+1]=Math.random()*24;p[i*3+2]=(Math.random()-.5)*70}g.setAttribute('position',new THREE.BufferAttribute(p,3));
     snowPts=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:0.16,transparent:true,opacity:0.9,depthWrite:false}));snowPts.frustumCulled=false;scene.add(snowPts)}
   if(snowPts)snowPts.visible=on;trailIM.visible=bermIM.visible=snowRoad.visible=on}
@@ -1234,6 +1246,91 @@ function updDozer(dt){updSnowfall(dt);
   else if(blade>=60&&cs)hint(cs>0?'Kaldırıma doğru kaydır, boşalt  →':'←  Kaldırıma doğru kaydır, boşalt (×2)',true);
   else if(blade>=80)hint('Kepçe dolu! Kaldırıma yanaş, kaydırıp boşalt',true);
   else hint('Karı küre, yığınlara dal',false)}
+/* ---------- gece: tır ---------- */
+let nightOn=false,beamT=0,selCd=0,revealT=0,darkObs=[],nextDarkZ=-90,trailer=null,tYaw=0,headL=null,yields=0;
+function carLights(o,onc){const b=o.userData.box||new THREE.Box3(new THREE.Vector3(-1,0,-2),new THREE.Vector3(1,1.4,2));if(!b)return;const w=(b.max.x-b.min.x)*0.36,y=(b.max.y-b.min.y)*0.38+b.min.y;
+  for(const sx of [-1,1]){const sp=new THREE.Sprite(onc?hlMat:tlMat);sp.scale.setScalar(onc?1.5:0.9);sp.position.set(sx*w,y,onc?b.max.z+0.05:b.max.z+0.05);o.add(sp)}
+  if(onc){const p=new THREE.Mesh(new THREE.PlaneGeometry(3,7).rotateX(-Math.PI/2),poolMat);p.position.set(0,0.06,b.max.z+3.6);o.add(p)}}
+function setNight(on){if(on===nightOn)return;nightOn=on;
+  sky.material.uniforms.top.value.set(on?0x060b1c:0x4f9fe0);HORIZON.set(on?0x121a2e:0xcfe6f3);scene.fog.near=on?20:60;scene.fog.far=on?115:150;scene.fog.color.set(on?0x0c1222:0xcfe6f3);
+  sun.intensity=on?0.22:2.6;sun.color.set(on?0x8fa8ff:0xfff0d8);hemi.intensity=on?0.22:0.9;hemi.color.set(on?0x5a6c9c:0xdff0ff);scene.environmentIntensity=on?0.06:0.35;
+  lampHead.emissiveIntensity=on?5:2.2;if(headL)headL.intensity=on?1:0}
+function selektor(){if(state!=='play'||mode!=='tirg')return;if(selCd>0)return;selCd=1.1;beamT=0.45;revealT=2.4;vib(12);
+  let ahead=null;for(const t of traffic)if(t.sp<0&&!t.yld&&Math.abs(t.o.position.x-carX)<1.7&&t.o.position.z<carZ-4&&t.o.position.z>carZ-55&&(!ahead||t.o.position.z>ahead.o.position.z))ahead=t;
+  if(ahead){const nx=ahead.o.position.x>3.2?INNER:LANE;if(!traffic.some(q=>q!==ahead&&Math.abs(q.o.position.x-nx)<1&&Math.abs(q.o.position.z-ahead.o.position.z)<12)){ahead.tx=nx;ahead.yld=true;ahead.sp=-6;yields++;score+=10;stat('yield');floatText('+10',tmp.set(ahead.o.position.x,3,ahead.o.position.z),'#ffe08a');msg('Yol verdi!',true)}else msg('Yanında yer yok')}
+  const onc=traffic.find(t=>t.sp>0&&!t.dzl&&t.o.position.z<carZ&&t.o.position.z>carZ-38);
+  if(onc){onc.dzl=true;onc.wob=1.2;score=Math.max(0,score-20);shake=0.15;floatText('−20',tmp.set(onc.o.position.x,3,onc.o.position.z),'#ff7b6b');msg('Karşıdakinin gözünü aldın! −20')}}
+function spawnDark(){const x=Math.random()<0.5?INNER:LANE,z=nextDarkZ;if(traffic.some(t=>Math.abs(t.o.position.x-x)<1&&Math.abs(t.o.position.z-z)<16))return;let o;
+  if(Math.random()<0.55){o=M.oldcar.clone();o.rotation.y=Math.PI+(Math.random()-.5)*0.4;o.traverse(k=>{if(k.isMesh){k.material=k.material.clone();k.material.color.multiplyScalar(0.45)}});o.userData.hw=1;o.userData.hl=2}
+  else{o=new THREE.Group();for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.7,0.9),std(0x7a5a36));b.position.set((Math.random()-.5)*2,0.35+(i>2?0.7:0),(Math.random()-.5)*1.6);b.rotation.y=Math.random();b.castShadow=true;o.add(b)}o.userData.hw=1.3;o.userData.hl=1.1}
+  o.position.set(x,0,z);add(o);o.visible=false;darkObs.push({o,x,z,hw:o.userData.hw,hl:o.userData.hl})}
+function updTirg(dt){selCd=Math.max(0,selCd-dt);beamT=Math.max(0,beamT-dt);revealT=Math.max(0,revealT-dt);
+  if(headL){const k=beamT>0?1:0;headL.intensity=1;headL.userData.spot.intensity=400+k*900;headL.userData.beam.scale.set(1+k*0.3,1,1+k*1.6);headL.userData.beam.position.z=player.userData.box.min.z-7.5-k*11;headL.userData.beam.material.opacity=0.5+k*0.35;headL.userData.spot.distance=45+k*60;headL.userData.spot.angle=0.42+k*0.12;for(const g of headL.userData.glows)g.scale.setScalar(1.6+k*2.2)}
+  const d=Math.floor(-carZ/10);if(d>distPts){score+=d-distPts;distPts=d}
+  while(nextDarkZ>carZ-130){spawnDark();nextDarkZ-=55+Math.random()*50}
+  const ps=player.userData.size;
+  for(const o of darkObs){const dz=carZ-o.z;o.o.visible=dz<26||(revealT>0&&dz<95);
+    if(!o.hit&&invT<=0&&Math.abs(o.x-carX)<o.hw+ps.x/2-0.3&&Math.abs(o.z-carZ)<o.hl+ps.z/2-0.4){o.hit=true;vib([60,30,60]);burst(tmp.set(o.x,1,o.z),30,[0xffd45c,0xff7a2a,0xffffff],6);
+      if(lives>1){lives--;updLives(true);v*=0.3;invT=1.6;shake=0.5;msg('Karanlıkta çarptın! '+lives+' can')}else{lives=0;updLives(true);endReason='Karanlıkta çarptın!';state='crash';crashT=0;crashSpin=1.5;hold=false;ptrs.clear();$('hint').style.display='none'}}
+    if(o.z>carZ+30)o.dead=true}
+  darkObs=darkObs.filter(o=>{if(o.dead){scene.remove(o.o);return false}return true});
+  if(trailer){const ty=-latV*0.045;tYaw+=(ty-tYaw)*Math.min(1,dt*1.8);trailer.rotation.y=(tYaw-ty)*1.2}
+  const sb=$('actB');sb.style.setProperty('--p',(selCd/1.1*100)+'%');
+  const ahead=traffic.some(t=>t.sp<0&&!t.yld&&Math.abs(t.o.position.x-carX)<1.7&&t.o.position.z<carZ-4&&t.o.position.z>carZ-45),onc=traffic.some(t=>t.sp>0&&t.o.position.z<carZ&&t.o.position.z>carZ-38);
+  sb.classList.toggle('ready',ahead&&!onc&&selCd<=0);
+  hint(onc&&ahead?'Karşıdan araç var, selektör yapma!':ahead?'Selektör yap, öndeki kenara çeksin':'Selektörle karanlığı aydınlat',ahead&&!onc)}
+
+/* ---------- planör ---------- */
+const VR=21;let pl={ph:'ground',alt:0,fuel:100,zone:null,z0:0},hoops=[],nextRingZ=0,propM=null;
+const ringM=new THREE.MeshStandardMaterial({color:0xffc93c,emissive:0xffa800,emissiveIntensity:1.2,roughness:.4}),ringG=new THREE.TorusGeometry(1.7,0.18,8,24),balM=new THREE.MeshStandardMaterial({color:0xff5a5a,emissive:0x881010,emissiveIntensity:0.5,roughness:.5});
+const zoneM=new THREE.MeshBasicMaterial({color:0x3fe07a,transparent:true,opacity:0.45,depthWrite:false});
+function planeAct(){if(state!=='play'||mode!=='planor')return;if(pl.ph!=='ground')return;if(v<VR){msg('Hız yetersiz! '+Math.round(VR*3.6)+' km/sa lazım');return}
+  pl.ph='air';vib(25);msg('Kalkış!',true);nextRingZ=carZ-60;stat('takeoff')}
+function spawnRing(){const z=nextRingZ,r=Math.random();const x=(Math.random()-.5)*9;
+  if(r<0.18){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.SphereGeometry(0.9,14,10),balM);b.position.y=0.6;g.add(b);const c=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.45,0.45),std(0x8a6a3a));c.position.y=-0.75;g.add(c);g.position.set(x,11,z);add(g);hoops.push({g,x,z,k:'fuel'})}
+  else if(r<0.33){const g=new THREE.Group();for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.ConeGeometry(0.18,0.6,4).rotateX(Math.PI/2),std(0x222630));b.position.set((Math.random()-.5)*2,(Math.random()-.5)*1,(Math.random()-.5)*2);g.add(b)}g.position.set(x,11,z);add(g);hoops.push({g,x,z,k:'bird'})}
+  else{const g=new THREE.Mesh(ringG,ringM);g.position.set(x,11,z);add(g);hoops.push({g,x,z,k:'ring'})}}
+function startLand(){pl.ph='land';const x=Math.random()<0.5?INNER:LANE,z0=carZ-130;pl.z0=carZ;
+  for(const t of traffic)if(Math.abs(t.o.position.x-x)<1.7&&t.o.position.z<carZ+10&&t.o.position.z>z0-80){scene.remove(t.o);t.gone=true}traffic=traffic.filter(t=>!t.gone);
+  const g=new THREE.Group();const p=new THREE.Mesh(new THREE.PlaneGeometry(3,60).rotateX(-Math.PI/2),zoneM);p.position.set(0,0.07,-30);g.add(p);
+  for(let i=0;i<6;i++){const a=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.6).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.7,depthWrite:false}));a.position.set(0,0.08,-5-i*10);a.rotation.y=Math.PI/4;g.add(a)}
+  const lb=label('PİST','#3fe07a','#08311a',2.4,256,60);lb.position.set(0,2.4,-2);g.add(lb);g.position.set(x,0,z0);add(g);pl.zone={g,x,z:z0};msg('Yakıt bitti, alçalıyorsun!')}
+function touchDown(){const zn=pl.zone,dx=Math.abs(carX-zn.x);pl.alt=0;pl.ph='ground';v=Math.min(v,15);pl.fuel=100;shake=0.3;vib(30);
+  if(dx<0.9){score+=150;stat('perfect');msg('Mükemmel iniş! +150',true);floatText('+150',tmp.set(carX,3,carZ),'#7ee08a');burst(tmp.set(carX,0.5,carZ),36,[0x7ee08a,0xffffff,0xffd45c],6)}
+  else if(dx<1.8){score+=80;msg('İyi iniş +80',true);floatText('+80',tmp.set(carX,3,carZ),'#bfe6ff')}
+  else if(lives>1){lives--;updLives(true);invT=1.5;msg('Pistin dışına indin! '+lives+' can')}else{lives=0;updLives(true);endReason='Pistin dışına indin!';state='crash';crashT=0;crashSpin=1;hold=false;ptrs.clear()}
+  pl.zone.done=true}
+function updPlane(dt){const ab=$('actB');
+  if(propM)propM.rotation.z+=dt*(8+v*1.5);
+  if(pl.ph==='ground'){ab.style.display=state==='play'?'flex':'none';ab.style.setProperty('--p',Math.max(0,100-v/VR*100)+'%');ab.classList.toggle('off',v<VR);ab.classList.toggle('ready',v>=VR);
+    hint(v>=VR?'←  KALK butonuna bas!':'Basılı tut, kalkış hızına ulaş ('+Math.round(VR*3.6)+' km/sa)',v>=VR)}
+  else ab.style.display='none';
+  if(pl.ph==='air'){pl.alt+=(11-pl.alt)*Math.min(1,dt*1.1);v+=(30-v)*Math.min(1,dt*1.5);if(!tut)pl.fuel=Math.max(0,pl.fuel-5.2*dt);
+    const d=Math.floor(-carZ/10);if(d>distPts){score+=d-distPts;distPts=d}
+    while(nextRingZ>carZ-140){spawnRing();nextRingZ-=28+Math.random()*30}
+    hint(pl.fuel<30?'Yakıt azalıyor! Kırmızı balonları topla':'Halkalardan geç, kuşlardan kaç',false);
+    if(pl.fuel<=0)startLand()}
+  else if(pl.ph==='land'){const zn=pl.zone,k=Math.max(0,Math.min(1,(carZ-zn.z)/(pl.z0-zn.z)));pl.alt=11*k*k*(3-2*k);v+=(24-v)*Math.min(1,dt*1.5);
+    const off=zn.x-carX;hint(Math.abs(off)<0.9?'Hizalısın, in!':off>0?'Pist sağda  →':'←  Pist solda',Math.abs(off)<0.9);
+    if(carZ<=zn.z)touchDown()}
+  else if(pl.zone&&!pl.zone.gone&&pl.zone.z-60>carZ+40){pl.zone.gone=true}
+  for(const r of hoops){if(r.dead)continue;r.g.rotation.y+=r.k==='ring'?0:dt*(r.k==='bird'?0:1);if(r.k==='bird'){r.g.position.x+=Math.sin(performance.now()/400+r.z)*dt*2;r.x=r.g.position.x}
+    if(pl.ph!=='ground'&&Math.abs(r.z-carZ)<1.4&&Math.abs(r.x-carX)<(r.k==='ring'?1.5:1.6)&&pl.alt>8){r.dead=true;scene.remove(r.g);
+      if(r.k==='ring'){score+=20;pl.fuel=Math.min(100,pl.fuel+4);stat('ring');floatText('+20',tmp.set(carX,pl.alt+2,carZ),'#ffd45c');burst(tmp.set(r.x,11,r.z),18,[0xffd45c,0xffffff],5)}
+      else if(r.k==='fuel'){pl.fuel=Math.min(100,pl.fuel+35);msg('Yakıt +35',true);burst(tmp.set(r.x,11,r.z),20,[0xff5a5a,0xffffff],5)}
+      else{pl.fuel=Math.max(0,pl.fuel-20);shake=0.4;vib([40,20,40]);msg('Kuş çarptı! Yakıt −20');burst(tmp.set(r.x,11,r.z),16,[0x333333,0xffffff],4)}}
+    if(r.z>carZ+30)r.dead=true}
+  hoops=hoops.filter(r=>{if(r.dead){scene.remove(r.g);return false}return true});
+  if(pl.ph==='ground'&&hoops.length){for(const r of hoops)scene.remove(r.g);hoops=[]}
+  player.position.y=pl.alt;
+  const air=pl.alt>0.3;player.rotation.z=air?-latV*0.07:latV*0.01;player.rotation.x=pl.ph==='air'&&pl.alt<10?0.16:pl.ph==='land'?-0.07:player.rotation.x;
+  updHud()}
+{const p=players.tirg,b=p.userData.box;const sp=new THREE.SpotLight(0xfff0d0,400,50,0.42,0.6,1);sp.position.set(0,1.4,b.min.z+0.3);sp.target.position.set(0,0,b.min.z-30);p.add(sp,sp.target);
+  const hg=new THREE.Group();hg.userData={spot:sp,glows:[]};const bm=new THREE.Mesh(new THREE.PlaneGeometry(4.2,14).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:GLOW,color:0xfff1c8,transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false}));bm.position.set(0,0.08,b.min.z-7.5);hg.add(bm);hg.userData.beam=bm;for(const sx of [-1,1]){const g=new THREE.Sprite(hlMat);g.position.set(sx*0.85,1.0,b.min.z-0.05);g.scale.setScalar(1.6);hg.add(g);hg.userData.glows.push(g)}p.add(hg);
+  Object.defineProperty(hg,'intensity',{set(v){sp.visible=hg.visible=!!v},get(){return sp.visible?1:0}});headL=hg;headL.intensity=0;
+  p.updateMatrixWorld(true);const parts=[];p.traverse(o=>{if(/^(Cargo|CargoHoldThing|CargoTires0[12])$/.test(o.name))parts.push(o)});
+  if(parts.length){const bb=new THREE.Box3();for(const o of parts)bb.expandByObject(o);const pv=new THREE.Group();pv.position.set(0,0,bb.min.z+0.9);p.add(pv);pv.updateMatrixWorld(true);for(const o of parts)pv.attach(o);const br=[];p.traverse(o=>{if(o.isMesh&&o.material===p.userData.brake)br.push(o)});for(const o of br)pv.attach(o);trailer=pv}}
+{const p=players.planor,b=p.userData.box;const pr=new THREE.Mesh(new THREE.BoxGeometry(2.0,0.14,0.05),std(0x222222));pr.position.set(0,(b.min.y+b.max.y)*0.42,b.min.z-0.05);p.add(pr);propM=pr}
 let lives=3,invT=0;
 const HEART='<svg viewBox="0 0 24 24"><path fill="#ff5a6a" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.4 1.1 4.1 2.3h3C14.2 6.1 15.6 5 17.6 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg>';
 function updLives(flash){$('lives').innerHTML=[0,1,2].map(i=>HEART.replace('<svg','<svg class="'+(i<lives?'':'off')+'"')).join('');if(flash){const e=$('livesP');e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')}}
@@ -1314,7 +1411,7 @@ function resetWorld(){
   nextBZ=carZ+20;nextLeftZ=carZ+22;nextCarT=0.5;nextSameT=1;nextLampZ=carZ+10;nextTreeZ=carZ+8;nextPropZ=carZ+5;nextSignZ=carZ-25;nextGantryZ=carZ-90;
 }
 function start(m){
-  store.set('yol_last',m);mode=m;carZ=0;carX=tgtX=camX=INNER;latV=0;v=0;hold=false;score=0;time=CFG[m].time;camZ=0;ptrs.clear();
+  setNight(m==='tirg');store.set('yol_last',m);mode=m;carZ=0;carX=tgtX=camX=INNER;latV=0;v=0;hold=false;score=0;time=CFG[m].time;camZ=0;ptrs.clear();
   resetWorld();
   for(const p of Object.values(players))p.visible=false;
   applyCos(m);player=players[m];player.visible=true;if(m==='buldozer'&&!mound){const ps=player.userData.size;mound=new THREE.Group();for(let i=0;i<6;i++){const b=new THREE.Mesh(pileG,snowM);b.scale.set(0.55+Math.random()*0.2,0.6+Math.random()*0.3,0.5);b.position.set((i-2.5)*ps.x*0.17,0.15,(Math.random()-.5)*0.3);b.rotation.y=Math.random()*3;b.castShadow=true;mound.add(b)}player.add(mound)}player.position.set(INNER,0,0);player.rotation.set(0,0,0);
@@ -1325,18 +1422,18 @@ function start(m){
   if(m==='taksi')spawnPassenger();
   if(m==='otobus')spawnStop();
   lives=3;invT=0;updLives();nitroLeft=3;nitroCh=0;nextNitroZ=-220;crates=6;nextCrateZ=-40;
-  raceT=0;race.makas=0;race.hits=0;const sp_=m==='spor';$('loadP').className='chip';$('livesP').style.display='';$('heatP').style.display='none';document.body.classList.toggle('tankm',m==='tank');kills=0;fireCd=0;nextThiefT=0.5;ammo=8;nextAmmoZ=-50;nextRestZ=-45;setSnow(m==='buldozer');snowReset();blade=0;cleared=0;nextPileZ=-40;nextStuckZ=-60;jumpT=0;jumpY=0;nextObZ=-55;stars=0;distPts=0;if(m==='bisiklet')nextConeZ=-200;aim.visible=false;document.querySelector('#scoreBox small').textContent=sp_?'SÜRE':'PUAN';
+  raceT=0;race.makas=0;race.hits=0;const sp_=m==='spor';$('loadP').className='chip';$('livesP').style.display='';$('heatP').style.display='none';document.body.classList.toggle('tankm',m==='tank');kills=0;fireCd=0;nextThiefT=0.5;ammo=8;nextAmmoZ=-50;nextRestZ=-45;setSnow(m==='buldozer');snowReset();darkObs=[];nextDarkZ=-90;selCd=0;beamT=0;revealT=0;tYaw=0;yields=0;pl={ph:'ground',alt:0,fuel:100,zone:null,z0:0};hoops=[];document.body.classList.toggle('actm',m==='tirg'||m==='planor');{const ab=$('actB');ab.style.display=m==='tirg'?'flex':'none';ab.classList.remove('ready','off');ab.style.setProperty('--c',m==='planor'?'90,220,255':'255,214,90');$('actL').textContent=m==='planor'?'KALK':'SELEKTÖR';$('actP').setAttribute('d',m==='planor'?'M12 19V5M5 12l7-7 7 7':'M3 9h6M3 13h6M3 17h5M13 6c5 0 8 3 8 6s-3 6-8 6z');if(DESK)$('actL').textContent='F · '+$('actL').textContent}blade=0;cleared=0;nextPileZ=-40;nextStuckZ=-60;jumpT=0;jumpY=0;nextObZ=-55;stars=0;distPts=0;if(m==='bisiklet')nextConeZ=-200;aim.visible=false;document.querySelector('#scoreBox small').textContent=sp_?'SÜRE':'PUAN';
   water=100;nextWaterZ=-50;nextDStopZ=-60;$('req').style.display='none';fuel=100;gap=45;polV=21;boostT=0;distPts=0;nextCanZ=-60;nextConeZ=-150;endReason='';if(sp_){buildFinish();nitroLeft=99;nitroCh=1;nextNitroZ=-90;nextConeZ=-120}
-  if(m==='bisiklet'||m==='kurye'){nitroLeft=99;nitroCh=1;nextNitroZ=-60}chaser.visible=m==='motor';chaser.position.set(INNER,0,gap);$('siren').style.opacity=0;
-  $('loadP').style.display='';$('timeL').textContent=m==='motor'?'YAKIT':sp_?'REKOR':'SÜRE';$('loadL').textContent=m==='buldozer'?'KEPÇE':m==='motor'?'POLİS':sp_?'KALAN':m==='tank'?'HIRSIZ':m==='kurye'?'PAKET':m==='bisiklet'?'YILDIZ':m==='itfaiye'?'SU':m==='tir'?'KOLİ':'YOLCU';lastT=-1;
+  if(m==='bisiklet'||m==='kurye'){nitroLeft=99;nitroCh=1;nextNitroZ=-60}if(m==='tirg'||m==='planor')nitroLeft=0;chaser.visible=m==='motor';chaser.position.set(INNER,0,gap);$('siren').style.opacity=0;
+  $('loadP').style.display='';$('timeL').textContent=m==='motor'?'YAKIT':sp_?'REKOR':'SÜRE';$('loadL').textContent=m==='tirg'?'YOL':m==='planor'?'YAKIT':m==='buldozer'?'KEPÇE':m==='motor'?'POLİS':sp_?'KALAN':m==='tank'?'HIRSIZ':m==='kurye'?'PAKET':m==='bisiklet'?'YILDIZ':m==='itfaiye'?'SU':m==='tir'?'KOLİ':'YOLCU';lastT=-1;
   $('menu').classList.add('hide');$('over').classList.add('hide');$('shop').classList.add('hide');$('ach').classList.add('hide');
   for(const id of ['hud','speed','hint'])$(id).style.display='';lastScore=-1;
-  hint(m==='buldozer'?'Basılı tut, karı küre':m==='bisiklet'?'Basılı tut, pedal çevir. Engelde yukarı kaydır':m==='kurye'?'Turuncu restorandan paket al':m==='tank'?'Kırmızı oklu hırsızları vur':m==='spor'?'Basılı tut, bas gaza! Bitiş 2 km ileride':m==='tir'?'Dükkân gelince o tarafa kaydır, koliyi at':m==='motor'?'Basılı tut, kaç! Polis arkanda':m==='itfaiye'?'Basılı tut, sür. Yangınları söndür':'Basılı tut, sür');
+  hint(m==='tirg'?'Basılı tut, gece yoluna çık':m==='planor'?'Basılı tut, kalkış için hızlan':m==='buldozer'?'Basılı tut, karı küre':m==='bisiklet'?'Basılı tut, pedal çevir. Engelde yukarı kaydır':m==='kurye'?'Turuncu restorandan paket al':m==='tank'?'Kırmızı oklu hırsızları vur':m==='spor'?'Basılı tut, bas gaza! Bitiş 2 km ileride':m==='tir'?'Dükkân gelince o tarafa kaydır, koliyi at':m==='motor'?'Basılı tut, kaç! Polis arkanda':m==='itfaiye'?'Basılı tut, sür. Yangınları söndür':'Basılı tut, sür');
   tut=store.get('yol_tut',0)?null:{step:0,t:0,h:0};if(tut)store.set('yol_tut',1);showTut();
   updHud();updNitroB();updFireB();
 }
 function end(crashed){
-  $('req').style.display='none';$('heatP').style.display='none';$('nitroB').style.display='none';$('fireB').style.display='none';aim.visible=false;state='over';hold=false;ptrs.clear();$('siren').style.opacity=0;$('overTitle').textContent=endReason||(crashed?'Kaza yaptın!':'Süre bitti');
+  $('actB').style.display='none';$('req').style.display='none';$('heatP').style.display='none';$('nitroB').style.display='none';$('fireB').style.display='none';aim.visible=false;state='over';hold=false;ptrs.clear();$('siren').style.opacity=0;$('overTitle').textContent=endReason||(crashed?'Kaza yaptın!':'Süre bitti');
   const spr=mode==='spor',ms=Math.round(raceT*1000),dnf=spr&&crashed;
   if(!prog.modes.includes(mode))prog.modes.push(mode);stat('games');stat('km',Math.max(0,-carZ)/1000);if(mode==='motor')stat('motkm',-carZ/1000,true);if(spr&&!dnf&&raceT<60)stat('sub60',1,true);
   const b=best(mode),rec=spr?(!dnf&&(!b||ms<b)):score>b;if(rec)setBest(mode,spr?ms:score);
@@ -1354,6 +1451,7 @@ document.querySelectorAll('.mode[data-mode]').forEach(b=>b.onclick=()=>{const m=
   $('dlgT').textContent=NAMES[m]+' modunu '+PRICE[m]+' paraya açmak ister misin?';$('dlg').classList.remove('hide');
   $('dlgOk').onclick=()=>{coins-=PRICE[m];unlocked.push(m);store.set('yol_coins',coins);store.set('yol_unlocked',unlocked);$('dlg').classList.add('hide');renderMenu();msg(NAMES[m]+' açıldı!',true)};
   $('dlgNo').onclick=()=>$('dlg').classList.add('hide')});
+$('actB').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(mode==='tirg')selektor();else if(mode==='planor')planeAct()});
 $('tutReset').onclick=()=>{store.set('yol_tut',0);msg('Öğretici bir sonraki oyunda gösterilecek')};
 let vibOn=store.get('yol_vib',1);
 const vib=ms=>{if(vibOn&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
@@ -1372,7 +1470,7 @@ $('resumeB').onclick=()=>{$('pause').classList.add('hide');state='play';last=per
 $('restartB').onclick=()=>{$('pause').classList.add('hide');start(mode)};
 $('pMenuB').onclick=()=>{$('pause').classList.add('hide');$('tut').classList.add('hide');tut=null;$('toMenu').onclick()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-$('toMenu').onclick=()=>{showView('pick');setSnow(false);$('intro').classList.add('hide');document.body.classList.remove('tankm');aim.visible=false;$('over').classList.add('hide');$('menu').classList.remove('hide');for(const id of ['hud','speed','hint'])$(id).style.display='none';renderMenu();state='menu';hideZones();chaser.visible=false;$('siren').style.opacity=0;carX=camX=tgtX=INNER;latV=0;player.position.x=INNER;player.rotation.set(0,0,0)};
+$('toMenu').onclick=()=>{showView('pick');setSnow(false);setNight(false);$('actB').style.display='none';$('intro').classList.add('hide');document.body.classList.remove('tankm');aim.visible=false;$('over').classList.add('hide');$('menu').classList.remove('hide');for(const id of ['hud','speed','hint'])$(id).style.display='none';renderMenu();state='menu';hideZones();chaser.visible=false;$('siren').style.opacity=0;carX=camX=tgtX=INNER;latV=0;player.position.x=INNER;player.rotation.set(0,0,0)};
 let lastT=-1,tut=null;
 const INTRO={taksi:'Sarı alanda yola doğru kaydır, yolcuyu al. Yeşil bayrakta kaldırıma doğru kaydır, indir. Karşı şeritte ×2 puan.',
   otobus:'Mavi durak alanında yola doğru kaydır: yolcu biner. Kaldırıma doğru kaydır: inecek yolcu iner. Durağı boş geçme.',
@@ -1383,6 +1481,8 @@ const INTRO={taksi:'Sarı alanda yola doğru kaydır, yolcuyu al. Yeşil bayrakt
   spor:'2 km\'yi en kısa sürede bitir. Mavi nitroları topla, butona bas. Her makas −0,5 sn, sürtmek +0,5 sn.',
   tank:'Kırmızı oklu araçlar hırsız. Şeridine geç, ATEŞ butonuna bas. Sivili vurursan can gider. Mermiyi yoldaki kutulardan topla.',
   kurye:'Restoranın hizasında yola doğru kaydır, paket al. Yeşil adreste kaldırıma doğru kaydır, teslim et. Paket soğumadan yetiş!',
+  tirg:'Gece yolu karanlık, farların kadar görürsün. Sol alttaki SELEKTÖR öndeki aracı kenara çektirir ve karanlıktaki arızalı araçları, düşmüş kasaları gösterir. Ama karşıdan araç gelirken yaparsan gözünü alırsın: −20.',
+  planor:'Yolda basılı tutup hızlan. Kalkış hızına gelince sol alttaki KALK butonuna bas. Havada halkalardan geç, yakıt balonlarını topla. Yakıt bitince alçalırsın: yeşil piste hizalanıp in.',
   buldozer:'Basılı tutup sağa sola sürükle, nereden geçersen kar kalkar ve arkanda yol açılır. Kar yığınlarına daldıkça kepçe dolar: kaldırıma yanaşıp kaldırıma doğru kaydırınca boşalır (sol kaldırım ×2). Karda kalan arabaya (!) yanaşıp kurtar.',
   bisiklet:'Çukur ya da bariyer gelince yukarı kaydır, zıpla. Havadaki yıldızları topla, sarı rampa seni uçurur. Süre bitmeden en uzağa git.'};
 $('inGo').onclick=()=>{$('intro').classList.add('hide');state='count';countT=1.8;lastCnt=0;$('count').classList.add('go');last=performance.now()};
@@ -1391,6 +1491,8 @@ const TUT3={taksi:['Sarı alana gelince diğer parmağınla hızlıca SOLA kayd�
   tir:['Yoldaki kolileri topla. Turuncu dükkân gelince o tarafa hızlıca kaydır, koli fırlat','swr'],
   motor:['Polis arkanda! Bidonların üstünden geçerek benzin topla, arabaları kıl payı geç','drag'],
   dolmus:['Yol içine kaydır: yolcu al. Kaldırıma doğru kaydır: yolcu indir. Sol kaldırımda tersi, ×2 puan','swl'],
+  tirg:['Basılı tut, sür. Sol alttaki SELEKTÖR öndeki aracı kenara çeker, karanlıktaki engelleri gösterir','drag'],
+  planor:['Basılı tut, hızlan. Kalkış hızına gelince sol alttaki KALK butonuna bas','drag'],
   buldozer:['Basılı tutup sürükle, karı küre. Kepçe dolunca kaldırıma yanaş, kaydırıp boşalt','drag'],
   kurye:['Turuncu restoranın hizasında yola doğru kaydır, paketi al. Yeşil adreste kaldırıma doğru kaydır, sıcakken teslim et','swl'],
   bisiklet:['Çukur ya da bariyer gelince yukarı kaydır, zıpla. Havadaki yıldızları topla, süre bitmeden en uzağa git','drag'],
@@ -1405,7 +1507,7 @@ $('tutSkip').onclick=()=>tutDone();
 function updTut(dt){if(!tut)return;tut.t+=dt;const st=tut.step;
   if(st===0){if(hold)tut.h+=dt;if(tut.h>0.8)next()}
   else if(st===1){if(Math.abs(carX-INNER)>2.4)next()}
-  else if(st===2){if((mode==='taksi'&&rider)||(mode==='otobus'&&onboard.length)||(mode==='tir'&&score>0)||(mode==='motor'&&tut.t>7)||(mode==='spor'&&tut.t>6)||(mode==='tank'&&kills>0)||(mode==='kurye'&&orders.length>0)||(mode==='bisiklet'&&tut.t>7)||(mode==='buldozer'&&tut.t>7)||(mode==='itfaiye'&&score>0)||(mode==='dolmus'&&riders.length>0))next()}
+  else if(st===2){if((mode==='taksi'&&rider)||(mode==='otobus'&&onboard.length)||(mode==='tir'&&score>0)||(mode==='motor'&&tut.t>7)||(mode==='spor'&&tut.t>6)||(mode==='tank'&&kills>0)||(mode==='kurye'&&orders.length>0)||(mode==='bisiklet'&&tut.t>7)||(mode==='buldozer'&&tut.t>7)||(mode==='tirg'&&tut.t>7)||(mode==='planor'&&tut.t>7)||(mode==='itfaiye'&&score>0)||(mode==='dolmus'&&riders.length>0))next()}
   else if(tut.t>1.6)tutDone();
   function next(){tut.step++;tut.t=0;showTut();if(tut.step===3)msg('Harika!',true)}}
 let lastScore=-1;
@@ -1414,7 +1516,7 @@ function updHud(){const tb=$('tbarI');
     $('loadV').textContent=left>=1000?(left/1000).toFixed(1).replace('.',',')+' km':Math.ceil(left)+' m';$('loadP').className='chip'+(left<250?' warn':'');$('score').textContent=fmtT(raceT);$('spd').textContent=Math.round(v*3.6);$('barI').style.width=(v/CFG.spor.max*100)+'%';return}if(mode==='motor'){$('time').textContent=Math.ceil(fuel)+'%';$('timeP').className='chip'+(fuel<25?' warn':'');$('loadV').textContent=Math.max(0,Math.round(gap))+' m';tb.style.width=fuel+'%';tb.className=fuel<25?'warn':''}
   else{const t=Math.ceil(time);if(t!==lastT){$('time').textContent=t+'s';$('timeP').className='chip'+(t<=10?' warn':'');tb.style.width=(time/CFG[mode].time*100)+'%';tb.className=t<=10?'warn':'';lastT=t}}
   if(score!==lastScore){const el=$('score');if(score>lastScore&&lastScore>=0){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}lastScore=score}
-  $('score').textContent=score;if(mode==='otobus')$('loadV').textContent=onboard.length+'/'+CAP;else if(mode==='taksi')$('loadV').textContent=rider?'1/1':'0/1';else if(mode==='tir'){$('loadV').textContent=crates+'/'+CRMAX;$('loadP').className='chip'+(crates<=1?' warn':'')}else if(mode==='dolmus')$('loadV').textContent=riders.length+'/'+DCAP;else if(mode==='tank')$('loadV').textContent=kills;else if(mode==='kurye')$('loadV').textContent=orders.length+'/'+KCAP;else if(mode==='bisiklet')$('loadV').textContent=stars;else if(mode==='buldozer'){$('loadV').textContent=Math.round(blade)+'%';$('loadP').className='chip'+(blade>=80?' warn':'')}else if(mode==='itfaiye'){$('loadV').textContent=Math.round(water)+' L';$('loadP').className='chip'+(water<20?' warn':'')}$('spd').textContent=Math.round(v*3.6);$('barI').style.width=(v/CFG[mode].max*100)+'%'}
+  $('score').textContent=score;if(mode==='otobus')$('loadV').textContent=onboard.length+'/'+CAP;else if(mode==='taksi')$('loadV').textContent=rider?'1/1':'0/1';else if(mode==='tir'){$('loadV').textContent=crates+'/'+CRMAX;$('loadP').className='chip'+(crates<=1?' warn':'')}else if(mode==='dolmus')$('loadV').textContent=riders.length+'/'+DCAP;else if(mode==='tank')$('loadV').textContent=kills;else if(mode==='kurye')$('loadV').textContent=orders.length+'/'+KCAP;else if(mode==='bisiklet')$('loadV').textContent=stars;else if(mode==='tirg')$('loadV').textContent=(-carZ/1000).toFixed(1).replace('.',',')+' km';else if(mode==='planor'){$('loadV').textContent=Math.ceil(pl.fuel)+'%';$('loadP').className='chip'+(pl.fuel<30&&pl.ph==='air'?' warn':'')}else if(mode==='buldozer'){$('loadV').textContent=Math.round(blade)+'%';$('loadP').className='chip'+(blade>=80?' warn':'')}else if(mode==='itfaiye'){$('loadV').textContent=Math.round(water)+' L';$('loadP').className='chip'+(water<20?' warn':'')}$('spd').textContent=Math.round(v*3.6);$('barI').style.width=(v/CFG[mode].max*100)+'%'}
 
 /* ---------- actions ---------- */
 const tmp=new THREE.Vector3();
@@ -1484,7 +1586,7 @@ function swipeAction(dir){
 /* ---------- input (multi-touch) ---------- */
 const ptrs=new Map();
 const steerK=()=>(mode==='motor'?12:18)/Math.min(innerWidth,520);
-const laneLim=()=>HALF-player.userData.size.x/2-0.1;
+const laneLim=()=>mode==='planor'?(pl.alt>3?6.2:HALF-1.5):HALF-player.userData.size.x/2-0.1;
 const snapLane=()=>{if(mode==='buldozer')return;let b=LANES[0];for(const l of LANES)if(Math.abs(l-tgtX)<Math.abs(b-tgtX))b=l;tgtX=b};
 const recalc=()=>{hold=[...ptrs.values()].some(p=>p.gas)||(typeof kGas!=='undefined'&&kGas)};
 canvas.addEventListener('pointerdown',e=>{
@@ -1515,6 +1617,7 @@ addEventListener('keydown',e=>{const c=e.code;
   if(state==='over'){if(c==='Enter'||c==='KeyR')start(mode);if(c==='Escape')$('toMenu').onclick();return}
   if(state==='paused'){if(c==='KeyP'||c==='Escape'||c==='Enter')$('resumeB').onclick();return}
   if(c==='KeyP'||c==='Escape'){pause();return}
+  if(c==='KeyF'&&!e.repeat){if(mode==='tirg')selektor();else if(mode==='planor')planeAct()}
   if(KEYS_GAS.includes(c)){kGas=true;recalc()}
   if(KEYS_BRK.includes(c))kBrake=true;
   if(e.repeat)return;
@@ -1554,12 +1657,12 @@ function update(dt){
   carZ-=v*dt;if(!mot&&!tut)time-=dt;updTut(dt);
   for(const q of ptrs.values())if(q.gas){const e=mot?6:10;if(q.lx<innerWidth*0.12)tgtX-=dt*e;else if(q.lx>innerWidth*0.88)tgtX+=dt*e}
   const a=(v-pv)/Math.max(dt,1e-3);pitch+=((-a*0.004)-pitch)*Math.min(1,dt*8);
-  const lim=HALF-player.userData.size.x/2-0.1;tgtX=Math.max(-lim,Math.min(lim,tgtX));
+  const lim=laneLim();tgtX=Math.max(-lim,Math.min(lim,tgtX));
   const maxS=(mot?6:7)+v*(mot?0.18:0.3),want=Math.max(-maxS,Math.min(maxS,(tgtX-carX)*(mot?4:5.2)));latV+=(want-latV)*Math.min(1,dt*(mot?5:6));carX+=latV*dt;
   player.position.set(carX,jumpY,carZ);player.rotation.set(pitch-(jumpT>0?Math.sin(Math.min(1,jumpT)*Math.PI)*0.35:0),-latV*0.045*(v>1?1:0.3),latV*0.014);
   spawnBuildings();spawnDecor();spawnTraffic(dt);vehicleFx(dt,true);
   invT=Math.max(0,invT-dt);player.visible=invT>0?Math.floor(invT*12)%2===0:true;
-  const hit=(tut||invT>0)?null:hitCar();if(hit&&handleHit(hit)){player.visible=true;crash(hit.t);return}
+  const hit=(tut||invT>0||(mode==='planor'&&pl.alt>1.2))?null:hitCar();if(hit&&handleHit(hit)){player.visible=true;crash(hit.t);return}
   updPickups(dt);
   if(mot){const ps=player.userData.size;
     for(const t of traffic){if(!t.passed&&t.o.position.z>carZ+t.hl+ps.z/2){t.passed=true;const dx=Math.abs(t.o.position.x-carX);if(dx<ps.x/2+t.hw+1.1&&v>12){score+=15;stat('makas');msg('Kıl payı! +15',true);floatText('+15',tmp.set(carX,2.5,carZ),'#5ec8ff')}}}
@@ -1595,7 +1698,9 @@ function update(dt){
   if(mode==='kurye')updKurye(dt);
   if(mode==='bisiklet')updBike(dt);
   if(mode==='buldozer')updDozer(dt);
-  if(mot||mode==='spor'||mode==='tank'||mode==='kurye'||mode==='bisiklet'||mode==='buldozer'){}
+  if(mode==='tirg')updTirg(dt);
+  if(mode==='planor'){updPlane(dt);if(state!=='play')return}
+  if(mot||mode==='spor'||mode==='tank'||mode==='kurye'||mode==='bisiklet'||mode==='buldozer'||mode==='tirg'||mode==='planor'){}
   else if(mode==='itfaiye'){updFire(dt)}
   else if(mode==='dolmus'){updDolmus(dt)}
   else if(mode==='taksi'){
@@ -1670,12 +1775,13 @@ function place(dt){
   const snap=Math.round(carZ/30)*30;world.position.z=snap-140;
   road.material.map.offset.y=0;
   camZ+=(carZ-camZ)*Math.min(1,dt*12);
-  const asp=innerWidth/innerHeight,far=(asp<0.75?1.42:1.1)*(state!=='menu'?(mode==='otobus'?1.12:mode==='motor'?0.82:mode==='spor'?0.95:mode==='tank'?1.05:mode==='bisiklet'||mode==='kurye'?0.85:mode==='buldozer'?1.05:1):1);
+  const asp=innerWidth/innerHeight,far=(asp<0.75?1.42:1.1)*(state!=='menu'?(mode==='otobus'?1.12:mode==='motor'?0.82:mode==='spor'?0.95:mode==='tank'?1.05:mode==='bisiklet'||mode==='kurye'?0.85:mode==='buldozer'?1.05:mode==='tirg'?1.15:mode==='planor'?1.2+Math.min(pl.alt,11)*0.02:1):1);
   const sp=v/(CFG[mode]?.max||16);
   shake=Math.max(0,shake-dt);const sx=(Math.random()-.5)*shake*0.6,sy=(Math.random()-.5)*shake*0.6;
   camX+=(carX-camX)*Math.min(1,dt*5);
-  cam.position.set(camX-0.8+sx,13*far+sy,camZ+10.5*far+sp*1.5);
-  cam.lookAt(camX*1.25+0.4,0,camZ-13);
+  const pa=mode==='planor'&&state!=='menu'?pl.alt:0;
+  cam.position.set(camX-0.8+sx,13*far+sy+pa*0.9,camZ+10.5*far+sp*1.5+pa*0.3);
+  cam.lookAt(camX*1.25+0.4,pa*0.55,camZ-13);
   const tf=55+sp*8;fov+=(tf-fov)*Math.min(1,dt*4);if(Math.abs(cam.fov-fov)>0.01){cam.fov=fov;cam.updateProjectionMatrix()}
   sun.position.set(-14,28,camZ+10);sun.target.position.set(2,0,camZ-8);
   sky.position.set(cam.position.x,0,cam.position.z);
@@ -1704,7 +1810,7 @@ function loop(t){
 }
 requestAnimationFrame(loop);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__game={dz:()=>({blade,cleared,piles:piles.length,stuck:stuck.map(c=>[c.x,+(c.z-carZ).toFixed(1),c.free]),lives}),setBlade:b=>{blade=b},start,swipeAction,get s(){return{carZ,carX:+carX.toFixed(2),v,score,mode,state,pass:!!pass,side:pass?pass.side:(drop?drop.side:(stop?stop.side:0))}},steer:x=>{tgtX=x;snapLane()},sizes:()=>Object.fromEntries(Object.entries(players).map(([k,p])=>[k,p.userData.size])),lim:()=>HALF-player.userData.size.x/2-0.1,setHold:h=>hold=h,warp:z=>{carZ=z;nextBZ=nextLeftZ=nextLampZ=nextTreeZ=nextPropZ=nextSignZ=nextGantryZ=z+20;nextConeZ=nextNitroZ=z-60},thief:()=>{spawnThief();const t=thieves[thieves.length-1];if(t){t.tx=carX;t.o.position.set(carX,0,carZ-28);t.nextLc=9}},kills:()=>kills,kt:()=>{const r=rests.find(x=>x.n>0);if(r){carZ=r.z;carX=tgtX=r.side*LANE;return r.side}return 0},kd:()=>{const o=orders[0];if(o){carZ=o.z;carX=tgtX=o.side*LANE;return o.side}return 0},ko:()=>orders.length,race:()=>({raceT,makas:race.makas,hits:race.hits,nitroCh,state})};
+window.__game={pls:()=>({ph:pl.ph,alt:+pl.alt.toFixed(2),fuel:Math.round(pl.fuel),zx:pl.zone?pl.zone.x:null,zz:pl.zone?pl.zone.z:null,carZ,score,lives,v}),plset:(k,val)=>{if(k==='v')v=val;else pl[k]=val},tr:()=>traffic.map(t=>[t.o.position.x,+(t.o.position.z-carZ).toFixed(1),t.sp,!!t.yld]),dz:()=>({blade,cleared,piles:piles.length,stuck:stuck.map(c=>[c.x,+(c.z-carZ).toFixed(1),c.free]),lives}),setBlade:b=>{blade=b},start,swipeAction,get s(){return{carZ,carX:+carX.toFixed(2),v,score,mode,state,pass:!!pass,side:pass?pass.side:(drop?drop.side:(stop?stop.side:0))}},steer:x=>{tgtX=x;snapLane()},sizes:()=>Object.fromEntries(Object.entries(players).map(([k,p])=>[k,p.userData.size])),lim:()=>HALF-player.userData.size.x/2-0.1,setHold:h=>hold=h,warp:z=>{carZ=z;nextBZ=nextLeftZ=nextLampZ=nextTreeZ=nextPropZ=nextSignZ=nextGantryZ=z+20;nextConeZ=nextNitroZ=z-60},thief:()=>{spawnThief();const t=thieves[thieves.length-1];if(t){t.tx=carX;t.o.position.set(carX,0,carZ-28);t.nextLc=9}},kills:()=>kills,kt:()=>{const r=rests.find(x=>x.n>0);if(r){carZ=r.z;carX=tgtX=r.side*LANE;return r.side}return 0},kd:()=>{const o=orders[0];if(o){carZ=o.z;carX=tgtX=o.side*LANE;return o.side}return 0},ko:()=>orders.length,race:()=>({raceT,makas:race.makas,hits:race.hits,nitroCh,state})};
 </script>
 </body>
 </html>
