@@ -269,7 +269,7 @@ html,body{overscroll-behavior:none}
     <div class="set"><small>Grafik kalitesi</small><div class="seg" id="qSeg"><button data-q="auto">Otomatik</button><button data-q="high">Yüksek</button><button data-q="low">Düşük</button></div></div>
     <div class="set"><small>Titreşim</small><div class="seg" id="vSeg"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
     <button class="btn sec" id="tutReset">Öğreticiyi tekrar göster</button>
-    <details class="cr"><summary>Emeği geçenler</summary><div id="credits">3D modeller (Poly Pizza, CC-BY / CC0): Taxi (jeremy), Truck (Zsky), Bus (Poly by Google), Character Animated, Car, Police Car, Traffic Light, Path Straight, Traffic Cone (Quaternius), Car, Stop sign, Fire hydrant (Poly by Google), Bus stop sign (dook), Building Red Corner, Brown Building (J-Toastie), Large Building (Kenney), Building (Kay Lousberg), Trash Can, Flower Pot (Zsky), Tree (Marc Solà), SD Macross Factory Worker (Tipatat Chennavasin), Vespa (Jasmine Roberts), Fire Truck (Ivan Klus), Ambulance (Poly by Google), Town Sign (Quaternius), Van (jeremy), Spor araba (Ignition Labs), Tank (KolosStudios), Old Car (Attila Dobák).</div></details>
+    <details class="cr"><summary>Emeği geçenler</summary><div id="credits">3D modeller (Poly Pizza, CC-BY / CC0): Taxi (jeremy), Truck (Zsky), Bus (Poly by Google), Character Animated, Car, Police Car, Traffic Light, Path Straight, Traffic Cone (Quaternius), Car, Stop sign, Fire hydrant (Poly by Google), Bus stop sign (dook), Building Red Corner, Brown Building (J-Toastie), Large Building (Kenney), Building (Kay Lousberg), Trash Can, Flower Pot (Zsky), Tree (Marc Solà), SD Macross Factory Worker (Tipatat Chennavasin), Vespa (Jasmine Roberts), Fire Truck (Ivan Klus), Ambulance (Poly by Google), Town Sign (Quaternius), Van (jeremy), Spor araba (Ignition Labs), Tank (KolosStudios), Old Car (Attila Dobák), Sports Car, Pickup Truck, Big Building (Quaternius), Van, Football helmet (Poly by Google), Large Building (Kenney), Bench (Ev Amitay), Bus Stop (Zsky), poodle on motorcycle (Syl), VR-Mobil (Vladimir Ilic).</div></details>
     <button class="btn" id="setClose">Kapat</button>
   </div>
 </div>
@@ -372,7 +372,8 @@ let usePost=!lowQ;let fovInit=55;
 const ROAD_W=12.8,HALF=6.4,LANE=4.8,INNER=1.6,ONC=[-1.6,-4.8],LANES=[-4.8,-1.6,1.6,4.8];
 const CURB=6.45,WALK_W=4,FRONT=10.75,PASS_X=7.7,PAD_X=8.8,STOP_X=7.0;
 const CFG={taksi:{acc:13,brake:20,max:26,time:60},tir:{acc:9,brake:11,max:22,time:60},otobus:{acc:8,brake:13,max:20,time:75},motor:{acc:15,brake:14,max:31,time:9999},itfaiye:{acc:9,brake:12,max:22,time:75},dolmus:{acc:11,brake:16,max:23,time:75},spor:{acc:17,brake:22,max:36,time:9999},tank:{acc:9,brake:14,max:21,time:75}};
-const ROT={taxi:Math.PI,truck:Math.PI,bus:Math.PI,sports:Math.PI,tank:Math.PI};
+const HELM_ROT=0,SHELTER_ROT=0;
+const ROT={taxi:Math.PI,truck:Math.PI,bus:Math.PI,sports:Math.PI,tank:Math.PI,poodle:Math.PI};
 const CAP=12;
 const std=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:0.85,metalness:0,...o});
 
@@ -439,7 +440,7 @@ const list=[
   ['car1','car1',{len:4.2}],['car2','car2',{len:4.3}],['police','police',{len:4.4}],
   ['person','person',{height:1.75}],['busstop','busstop',{height:2.6}],['light','light',{height:4.4}],['stop','stop',{height:2.5}],
   ['bred','bred',{height:12}],['bbrown','bbrown',{height:14}],['blarge','blarge',{height:8.5}],['bkay','bkay',{height:9.5}],['path','path',{height:0.09}],
-  ['trash','trash',{height:1.0}],['pot','pot',{height:1.3}],['hydrant','hydrant',{height:0.85}],['cone','cone',{height:0.7}],['tree','tree',{height:5.5}],['worker','worker',{height:1.7}],['vespa','vespa',{len:1.9}],['firetruck','firetruck',{len:7.4}],['ambulance','ambulance',{len:5.6}],['van','van',{len:5.4}],['townsign','townsign',{height:7.2}],['sports','sports',{len:4.6}],['tank','tank',{len:7.0}],['oldcar','oldcar',{len:4.3}],
+  ['trash','trash',{height:1.0}],['pot','pot',{height:1.3}],['hydrant','hydrant',{height:0.85}],['cone','cone',{height:0.7}],['tree','tree',{height:5.5}],['worker','worker',{height:1.7}],['vespa','vespa',{len:1.9}],['firetruck','firetruck',{len:7.4}],['ambulance','ambulance',{len:5.6}],['van','van',{len:5.4}],['townsign','townsign',{height:7.2}],['sports','sports',{len:4.6}],['tank','tank',{len:7.0}],['oldcar','oldcar',{len:4.3}],['sportq','sportq',{len:4.3}],['pickup','pickup',{len:5.0}],['van2','van2',{len:4.9}],['scooter','scooter',{len:1.9}],['poodle','poodle',{len:2.0}],['helmet','helmet',{height:0.4}],['bench','bench',{len:1.7}],['shelter','shelter',{len:5.6}],['bbig','bbig',{height:13}],['blarge2','blarge2',{height:11}],
 ];
 let done=0;const TIPS=['Karşı şeritteki işler ×2 puan','Nitroyu doğru anda kullan','Sürtmek kaza değil ama puan götürür','Kaldırıma doğru kaydır: indir','Yolun içine kaydır: yolcu al'];$('loadTip').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
 await Promise.all(list.map(async([k,f,o])=>{
@@ -449,7 +450,7 @@ await Promise.all(list.map(async([k,f,o])=>{
   if(k==='person')personClips=g.animations;
   if(k==='sports')g.scene.traverse(o=>{if(o.isMesh){if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();const m=o.material;m.flatShading=false;if(!m.transparent){m.metalness=0.55;m.roughness=0.38}else{m.opacity=0.85;m.color.set(0x10141c)}m.needsUpdate=true}});
   M[k]=prep(g.scene,{...o,rot:ROT[k]||0});
-  const slim={bus:2.55,truck:2.5,firetruck:2.5,van:2.25,tank:2.95,oldcar:2.1}[k];if(slim){const t=M[k],c=t.children[0];c.scale.x*=slim/t.userData.size.x;t.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(t);t.userData.box=bb;t.userData.size=bb.getSize(new THREE.Vector3())}
+  const slim={bus:2.55,truck:2.5,firetruck:2.5,van:2.25,tank:2.95,oldcar:2.1,pickup:2.2,van2:2.15}[k];if(slim){const t=M[k],c=t.children[0];c.scale.x*=slim/t.userData.size.x;t.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(t);t.userData.box=bb;t.userData.size=bb.getSize(new THREE.Vector3())}
   $('loadBar').style.width=Math.round(++done/list.length*100)+'%';
 }));
 
@@ -479,8 +480,7 @@ function addBrake(g){
   bx(0.38,0.5,0.24,jacket,0,1.02,-0.28,0.3);
   for(const sx of [-1,1]){bx(0.14,0.14,0.42,pants,sx*0.12,0.78,-0.1);bx(0.12,0.4,0.12,pants,sx*0.14,0.56,0.12,-0.15);bx(0.13,0.08,0.22,std(0x222222),sx*0.14,0.38,0.18);
     bx(0.1,0.1,0.46,jacket,sx*0.22,1.12,0.02,0.35);bx(0.08,0.08,0.08,skin,sx*0.24,1.02,0.24)}
-  const h=new THREE.Mesh(new THREE.SphereGeometry(0.17,14,10),helm);h.position.set(0,1.42,-0.18);h.castShadow=true;r.add(h);
-  const vz=new THREE.Mesh(new THREE.SphereGeometry(0.175,14,10,-0.9,1.8,1.1,0.8),visor);vz.position.copy(h.position);r.add(vz);
+  const h=M.helmet.clone();h.position.set(0,1.25,-0.18);h.rotation.y=HELM_ROT;r.add(h);
   const sz=M.vespa.userData.size;r.scale.setScalar(sz.y/1.39);M.vespa.add(r);}
 {const v=M.van;v.traverse(o=>{if(o.isMesh&&o.material&&o.material.color){const c=o.material.color,l=(c.r+c.g+c.b)/3;if(l>0.45&&Math.abs(c.r-c.b)<0.12){o.material=o.material.clone();o.material.color.set(0xf5c518)}}});
   const sz=v.userData.size,bx=v.userData.box,cv=document.createElement('canvas');cv.width=256;cv.height=64;const x=cv.getContext('2d');x.fillStyle='#1b1b1b';x.fillRect(0,0,256,64);x.fillStyle='#ffd21f';x.font='900 40px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('DOLMUŞ',128,34);
@@ -578,7 +578,7 @@ function clearDyn(){for(const o of dyn)scene.remove(o);dyn.length=0;buildings=[]
 /* ---------- buildings ---------- */
 const TINTS=[[0,0],[0.02,0.06],[-0.02,-0.05],[0.01,-0.1]];const tintCache=new Map();
 function tintMat(mat,vi){const k=mat.uuid+vi;let m=tintCache.get(k);if(!m){m=mat.clone();m.color.offsetHSL(TINTS[vi][0],0,TINTS[vi][1]);tintCache.set(k,m)}return m}
-const BT=['bred','bbrown','blarge','bkay'];
+const BT=['bred','bbrown','blarge','bkay','bbig','blarge2'];
 function building(side,zStart,target){
   const t=M[target&&Math.random()<0.75?'bkay':BT[Math.floor(Math.random()*BT.length)]];const k=0.85+Math.random()*0.3;
   const o=t.clone();o.scale.setScalar(k);o.rotation.y=side>0?-Math.PI/2:Math.PI/2;
@@ -619,9 +619,11 @@ const leafG=new THREE.IcosahedronGeometry(1,0);
 function tree(side,z){const g=M.tree.clone();const k=0.8+Math.random()*0.45;g.scale.setScalar(k);g.rotation.y=Math.random()*Math.PI*2;
   const pit=new THREE.Mesh(new THREE.BoxGeometry(1.4/k,0.06,1.4/k),std(0x6a5a44));pit.position.y=0.03;g.add(pit);
   g.position.set(side*(CURB+3.0),0.2,z);add(g);decor.push(g)}
-const PROPS=[['trash',0.28,1],['pot',0.28,1],['hydrant',0.22,0],['cone',0.22,0]];
+const BENCH_ROT=0;
+const PROPS=[['trash',0.22,1],['pot',0.2,1],['hydrant',0.18,0],['cone',0.18,0],['bench',0.22,1]];
 function prop(side,z){let r=Math.random(),k='trash',near=1;for(const [n,w,nr] of PROPS){if(r<w){k=n;near=nr;break}r-=w}
   const n=k==='cone'?2+Math.floor(Math.random()*2):1;
+  if(k==='bench'){const o=M.bench.clone();o.rotation.y=side>0?BENCH_ROT:BENCH_ROT+Math.PI;o.position.set(side*(FRONT-1.0),0.2,z);add(o);decor.push(o);return}
   for(let i=0;i<n;i++){const o=M[k].clone();o.traverse(q=>{if(q.isMesh)q.castShadow=false});o.rotation.y=Math.random()*6.3;o.position.set(side*(near?FRONT-0.7:CURB+0.75+i*0.15),0.2,z+i*0.9);add(o);decor.push(o)}}
 function spawnDecor(){
   while(nextLampZ>carZ-140){lamp(1,nextLampZ);lamp(-1,nextLampZ-11);nextLampZ-=22}
@@ -632,8 +634,9 @@ function spawnDecor(){
 }
 
 /* ---------- traffic ---------- */
-function spawnTraffic(dt){
-  nextCarT-=dt;nextSameT-=dt;const srcs=[M.car1,M.car2,M.police,M.car1,M.car2,M.vespa,M.car1,M.ambulance];
+let TPOOL=null;
+function spawnTraffic(dt){if(!TPOOL)TPOOL=[M.car1,M.car2,M.police,M.car1,M.car2,M.vespa,M.ambulance,M.sportq,M.pickup,M.van2,M.scooter,M.sportq,M.pickup,M.van2,M.car1,M.car2,Math.random()<0.5?M.poodle:M.scooter];
+  nextCarT-=dt;nextSameT-=dt;const srcs=TPOOL;
   const mot=(mode==='motor'||mode==='spor')&&state==='play';
   const free=(x,z)=>!traffic.some(t=>t.o.position.x===x&&Math.abs(t.o.position.z-z)<14);
   if(nextCarT<=0){const x=ONC[Math.random()<0.5?0:1],z=carZ-140;if(free(x,z)){const o=srcs[Math.floor(Math.random()*srcs.length)].clone();o.position.set(x,0,z);add(o);
@@ -948,12 +951,7 @@ function spawnStop(){
   stopId++;const z=carZ-(110+Math.random()*60),side=rndSide(0.25);
   const n=2+Math.floor(Math.random()*4);const people=[];
   for(let i=0;i<n;i++){const p=makePerson();p.o.position.set(side*(PASS_X+(i%2)*0.9),0.2,z-3+i*1.4);p.o.rotation.y=face(side)+(Math.random()-.5)*0.6;add(p.o);p.play('Idle');people.push(p)}
-  const sh=new THREE.Group();
-  const roof=new THREE.Mesh(new THREE.BoxGeometry(1.8,0.12,6),std(0x2b5f8f,{roughness:.5}));roof.position.y=2.6;sh.add(roof);
-  const back=new THREE.Mesh(new THREE.BoxGeometry(0.06,2.2,5.6),shelterGlass);back.position.set(0.85,1.3,0);sh.add(back);
-  for(const zz of [-2.9,2.9]){const post=new THREE.Mesh(new THREE.BoxGeometry(0.1,2.6,0.1),lampMat);post.position.set(0.85,1.3,zz);sh.add(post)}
-  const bench=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.1,3),std(0x8a6a4a));bench.position.set(0.5,0.5,0);sh.add(bench);
-  sh.traverse(o=>{if(o.isMesh)o.castShadow=true});sh.position.set(side*(PASS_X+1.9),0.2,z);if(side<0)sh.rotation.y=Math.PI;add(sh);
+  const sh=M.shelter.clone();sh.position.set(side*(PASS_X+1.7),0.2,z);sh.rotation.y=(side<0?Math.PI:0)+SHELTER_ROT;add(sh);
   const sign=M.busstop.clone();sign.position.set(side*STOP_X,0.2,z+4.2);if(side<0)sign.rotation.y=Math.PI;add(sign);
   const lab=label('',"#3d9bff",'#fff',5,560,40);lab.position.set(side*(PASS_X+0.6),4.6,z);add(lab);
   zStop.position.set(side*LANE,0.03,z);zStop.visible=true;
