@@ -373,7 +373,7 @@ let usePost=!lowQ;let fovInit=55;
 /* layout */
 const ROAD_W=12.8,HALF=6.4,LANE=4.8,INNER=1.6,ONC=[-1.6,-4.8],LANES=[-4.8,-1.6,1.6,4.8];
 const CURB=6.45,WALK_W=4,FRONT=10.75,PASS_X=7.7,PAD_X=8.8,STOP_X=7.0;
-const CFG={taksi:{acc:12,brake:20,max:24,time:60},tir:{acc:8,brake:11,max:20,time:60},otobus:{acc:7,brake:13,max:18,time:75},motor:{acc:15,brake:14,max:31,time:9999},itfaiye:{acc:8,brake:12,max:21,time:75},dolmus:{acc:10,brake:16,max:21,time:75},spor:{acc:17,brake:22,max:36,time:9999},tank:{acc:8,brake:14,max:19,time:75},kurye:{acc:8,brake:15,max:15.3,time:90},bisiklet:{acc:6,brake:12,max:11.1,time:9999}};
+const CFG={taksi:{acc:12,brake:20,max:24,time:60},tir:{acc:8,brake:11,max:20,time:60},otobus:{acc:7,brake:13,max:18,time:75},motor:{acc:15,brake:14,max:31,time:9999},itfaiye:{acc:8,brake:12,max:21,time:75},dolmus:{acc:10,brake:16,max:21,time:75},spor:{acc:17,brake:22,max:36,time:9999},tank:{acc:8,brake:14,max:19,time:75},kurye:{acc:8,brake:15,max:15.3,time:90},bisiklet:{acc:7,brake:12,max:13.9,time:75}};
 const RIDER_Y=0.02,RIDER_Z=-0.18,HELM_ROT=0,SHELTER_ROT=Math.PI,MOTO_ROT=0;
 const ROT={taxi:Math.PI,truck:Math.PI,bus:Math.PI,sports:Math.PI,tank:Math.PI,poodle:Math.PI,moped:Math.PI,bike:Math.PI};
 const CAP=12;
@@ -1059,7 +1059,7 @@ function start(m){
   lives=3;invT=0;updLives();nitroLeft=3;nitroCh=0;nextNitroZ=-220;crates=6;nextCrateZ=-40;
   raceT=0;race.makas=0;race.hits=0;const sp_=m==='spor';$('loadP').className='chip';$('livesP').style.display=m==='tank'?'none':'';document.body.classList.toggle('tankm',m==='tank');kills=0;fireCd=0;nextThiefT=0.5;ammo=8;nextAmmoZ=-50;nextRestZ=-45;jumpT=0;jumpY=0;nextObZ=-55;stars=0;distPts=0;if(m==='bisiklet')nextConeZ=-200;aim.visible=false;document.querySelector('#scoreBox small').textContent=sp_?'SÜRE':'PUAN';
   water=100;nextWaterZ=-50;nextDStopZ=-60;$('req').style.display='none';fuel=100;gap=45;polV=21;boostT=0;distPts=0;nextCanZ=-60;nextConeZ=-150;endReason='';if(sp_){buildFinish();nitroLeft=99;nitroCh=1;nextNitroZ=-90;nextConeZ=-120}chaser.visible=m==='motor';chaser.position.set(INNER,0,gap);$('siren').style.opacity=0;
-  $('loadP').style.display='';$('timeL').textContent=m==='motor'?'YAKIT':sp_?'REKOR':m==='bisiklet'?'YOL':'SÜRE';$('loadL').textContent=m==='motor'?'POLİS':sp_?'KALAN':m==='tank'?'HIRSIZ':m==='kurye'?'PAKET':m==='bisiklet'?'YILDIZ':m==='itfaiye'?'SU':m==='tir'?'KOLİ':'YOLCU';lastT=-1;
+  $('loadP').style.display='';$('timeL').textContent=m==='motor'?'YAKIT':sp_?'REKOR':'SÜRE';$('loadL').textContent=m==='motor'?'POLİS':sp_?'KALAN':m==='tank'?'HIRSIZ':m==='kurye'?'PAKET':m==='bisiklet'?'YILDIZ':m==='itfaiye'?'SU':m==='tir'?'KOLİ':'YOLCU';lastT=-1;
   $('menu').classList.add('hide');$('over').classList.add('hide');
   for(const id of ['hud','speed','hint'])$(id).style.display='';lastScore=-1;
   hint(m==='bisiklet'?'Basılı tut, pedal çevir. Engelde yukarı kaydır':m==='kurye'?'Turuncu restorandan paket al':m==='tank'?'Kırmızı oklu hırsızları vur':m==='spor'?'Basılı tut, bas gaza! Bitiş 2 km ileride':m==='tir'?'Dükkân gelince o tarafa kaydır, koliyi at':m==='motor'?'Basılı tut, kaç! Polis arkanda':m==='itfaiye'?'Basılı tut, sür. Yangınları söndür':'Basılı tut, sür');
@@ -1110,7 +1110,7 @@ const TUT3={taksi:['Sarı alana gelince diğer parmağınla hızlıca SOLA kayd�
   motor:['Polis arkanda! Bidonların üstünden geçerek benzin topla, arabaları kıl payı geç','drag'],
   dolmus:['Yol içine kaydır: yolcu al. Kaldırıma doğru kaydır: yolcu indir. Sol kaldırımda tersi, ×2 puan','swl'],
   kurye:['Turuncu restoranın hizasında yola doğru kaydır, paketi al. Yeşil adreste kaldırıma doğru kaydır, sıcakken teslim et','swl'],
-  bisiklet:['Çukur ya da bariyer gelince yukarı kaydır, zıpla. Havadaki yıldızları topla','drag'],
+  bisiklet:['Çukur ya da bariyer gelince yukarı kaydır, zıpla. Havadaki yıldızları topla, süre bitmeden en uzağa git','drag'],
   tank:['Kırmızı oklu araçlar hırsız! Aynı şeride geç, ATEŞ butonuna bas. Mermin azalınca yoldaki sarı kutuları topla','drag'],
   spor:['Mavi nitroları topla, sol alttaki butona bas. Arabaları kıl payı geç: her makas −0,5 sn','drag'],
   itfaiye:['Yoldaki yangın musluklarının üstünden geç, su topla. Yanan binanın hizasında o tarafa kaydır, söndür','swr']};
@@ -1129,7 +1129,6 @@ let lastScore=-1;
 function updHud(){const tb=$('tbarI');
   if(mode==='spor'){const left=Math.max(0,race.dist+carZ),bs=best('spor');tb.style.width=((1-left/race.dist)*100)+'%';tb.className='';$('time').textContent=bs?fmtT(bs/1000):'—';$('timeP').className='chip';
     $('loadV').textContent=left>=1000?(left/1000).toFixed(1).replace('.',',')+' km':Math.ceil(left)+' m';$('loadP').className='chip'+(left<250?' warn':'');$('score').textContent=fmtT(raceT);$('spd').textContent=Math.round(v*3.6);$('barI').style.width=(v/CFG.spor.max*100)+'%';return}if(mode==='motor'){$('time').textContent=Math.ceil(fuel)+'%';$('timeP').className='chip'+(fuel<25?' warn':'');$('loadV').textContent=Math.max(0,Math.round(gap))+' m';tb.style.width=fuel+'%';tb.className=fuel<25?'warn':''}
-  else if(mode==='bisiklet'){const dm=Math.round(-carZ);$('time').textContent=dm>=1000?(dm/1000).toFixed(1).replace('.',',')+' km':dm+' m';$('timeP').className='chip';tb.style.width='0%'}
   else{const t=Math.ceil(time);if(t!==lastT){$('time').textContent=t+'s';$('timeP').className='chip'+(t<=10?' warn':'');tb.style.width=(time/CFG[mode].time*100)+'%';tb.className=t<=10?'warn':'';lastT=t}}
   if(score!==lastScore){const el=$('score');if(score>lastScore&&lastScore>=0){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}lastScore=score}
   $('score').textContent=score;if(mode==='otobus')$('loadV').textContent=onboard.length+'/'+CAP;else if(mode==='taksi')$('loadV').textContent=rider?'1/1':'0/1';else if(mode==='tir'){$('loadV').textContent=crates+'/'+CRMAX;$('loadP').className='chip'+(crates<=1?' warn':'')}else if(mode==='dolmus')$('loadV').textContent=riders.length+'/'+DCAP;else if(mode==='tank')$('loadV').textContent=kills;else if(mode==='kurye')$('loadV').textContent=orders.length+'/'+KCAP;else if(mode==='bisiklet')$('loadV').textContent=stars;else if(mode==='itfaiye'){$('loadV').textContent=Math.round(water)+' L';$('loadP').className='chip'+(water<20?' warn':'')}$('spd').textContent=Math.round(v*3.6);$('barI').style.width=(v/CFG[mode].max*100)+'%'}
@@ -1265,7 +1264,7 @@ function update(dt){
   if(H)v=v<mx?Math.min(mx,v+C.acc*dt*(boostT>0?2.2:1)):Math.max(mx,v-6*dt);else v=Math.max(0,v-(mot&&hold?3:C.brake)*dt);
   if(kBrake&&!H)v=Math.max(0,v-C.brake*1.3*dt);
   if(mot&&hold&&fuel>0&&!tut)fuel=Math.max(0,fuel-Math.min(8,4.5+(-carZ)*0.0015)*dt);
-  carZ-=v*dt;if(!mot&&mode!=='bisiklet'&&!tut)time-=dt;updTut(dt);
+  carZ-=v*dt;if(!mot&&!tut)time-=dt;updTut(dt);
   for(const q of ptrs.values())if(q.gas){const e=mot?6:10;if(q.lx<innerWidth*0.12)tgtX-=dt*e;else if(q.lx>innerWidth*0.88)tgtX+=dt*e}
   const a=(v-pv)/Math.max(dt,1e-3);pitch+=((-a*0.004)-pitch)*Math.min(1,dt*8);
   const lim=HALF-player.userData.size.x/2-0.1;tgtX=Math.max(-lim,Math.min(lim,tgtX));
