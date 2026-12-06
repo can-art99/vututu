@@ -490,7 +490,7 @@ function zoneTex(rgb,dir,len){const zk=rgb+'|'+dir+'|'+len;if(ZCACHE.has(zk))ret
 }
 const GLOW=glowTex(),PUFF=puffTex();
 const hlMat=new THREE.SpriteMaterial({map:GLOW,color:0xfff2cc,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}),tlMat=new THREE.SpriteMaterial({map:GLOW,color:0xff2a2a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false});
-const poolMat=new THREE.MeshBasicMaterial({map:GLOW,color:0xffc870,transparent:true,opacity:0.55,blending:THREE.AdditiveBlending,depthWrite:false});
+const poolMat=new THREE.MeshBasicMaterial({map:GLOW,color:0xffd9a0,transparent:true,opacity:0.22,depthWrite:false});
 
 /* ---------- static world ---------- */
 const STRIP=420;
@@ -1265,20 +1265,20 @@ function spawnDark(){const x=Math.random()<0.5?INNER:LANE,z=nextDarkZ;if(traffic
   else{o=new THREE.Group();for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.7,0.9),std(0x7a5a36));b.position.set((Math.random()-.5)*2,0.35+(i>2?0.7:0),(Math.random()-.5)*1.6);b.rotation.y=Math.random();b.castShadow=true;o.add(b)}o.userData.hw=1.3;o.userData.hl=1.1}
   o.position.set(x,0,z);add(o);o.visible=false;darkObs.push({o,x,z,hw:o.userData.hw,hl:o.userData.hl})}
 function updTirg(dt){selCd=Math.max(0,selCd-dt);beamT=Math.max(0,beamT-dt);revealT=Math.max(0,revealT-dt);
-  if(headL){const k=beamT>0?1:0;headL.intensity=1;headL.userData.spot.intensity=400+k*900;headL.userData.beam.scale.set(1+k*0.3,1,1+k*1.6);headL.userData.beam.position.z=player.userData.box.min.z-7.5-k*11;headL.userData.beam.material.opacity=0.5+k*0.35;headL.userData.spot.distance=45+k*60;headL.userData.spot.angle=0.42+k*0.12;for(const g of headL.userData.glows)g.scale.setScalar(1.6+k*2.2)}
+  if(headL){const k=beamT>0?1:0;headL.intensity=1;headL.userData.spot.intensity=400+k*900;headL.userData.spot.distance=45+k*60;headL.userData.spot.angle=0.42+k*0.12;for(const g of headL.userData.glows)g.scale.setScalar(1.6+k*2.2)}
   const d=Math.floor(-carZ/10);if(d>distPts){score+=d-distPts;distPts=d}
-  while(nextDarkZ>carZ-130){spawnDark();nextDarkZ-=55+Math.random()*50}
   const ps=player.userData.size;
   for(const o of darkObs){const dz=carZ-o.z;o.o.visible=dz<26||(revealT>0&&dz<95);
     if(!o.hit&&invT<=0&&Math.abs(o.x-carX)<o.hw+ps.x/2-0.3&&Math.abs(o.z-carZ)<o.hl+ps.z/2-0.4){o.hit=true;vib([60,30,60]);burst(tmp.set(o.x,1,o.z),30,[0xffd45c,0xff7a2a,0xffffff],6);
       if(lives>1){lives--;updLives(true);v*=0.3;invT=1.6;shake=0.5;msg('Karanlıkta çarptın! '+lives+' can')}else{lives=0;updLives(true);endReason='Karanlıkta çarptın!';state='crash';crashT=0;crashSpin=1.5;hold=false;ptrs.clear();$('hint').style.display='none'}}
     if(o.z>carZ+30)o.dead=true}
   darkObs=darkObs.filter(o=>{if(o.dead){scene.remove(o.o);return false}return true});
-  if(trailer){const ty=-latV*0.045;tYaw+=(ty-tYaw)*Math.min(1,dt*1.8);trailer.rotation.y=(tYaw-ty)*1.2}
+  if(trailer){const a=player.rotation.y,hz=trailer.position.z,hx=carX+hz*Math.sin(a),L=trailer.userData.L;
+    tYaw+=(hx-tYaw)*Math.min(1,Math.max(v,2)*dt/L);const tw=-Math.atan2(hx-tYaw,L);trailer.rotation.y=tw-a}
   const sb=$('actB');sb.style.setProperty('--p',(selCd/1.1*100)+'%');
   const ahead=traffic.some(t=>t.sp<0&&!t.yld&&Math.abs(t.o.position.x-carX)<1.7&&t.o.position.z<carZ-4&&t.o.position.z>carZ-45),onc=traffic.some(t=>t.sp>0&&t.o.position.z<carZ&&t.o.position.z>carZ-38);
   sb.classList.toggle('ready',ahead&&!onc&&selCd<=0);
-  hint(onc&&ahead?'Karşıdan araç var, selektör yapma!':ahead?'Selektör yap, öndeki kenara çeksin':'Selektörle karanlığı aydınlat',ahead&&!onc)}
+  hint(onc&&ahead?'Karşıdan araç var, selektör yapma!':ahead?'Selektör yap, öndeki kenara çeksin':'Basılı tut, sür. Önüne araç gelince selektör yap',ahead&&!onc)}
 
 /* ---------- planör ---------- */
 const VR=21;let pl={ph:'ground',alt:0,fuel:100,zone:null,z0:0},hoops=[],nextRingZ=0,propM=null;
@@ -1326,10 +1326,10 @@ function updPlane(dt){const ab=$('actB');
   const air=pl.alt>0.3;player.rotation.z=air?-latV*0.07:latV*0.01;player.rotation.x=pl.ph==='air'&&pl.alt<10?0.16:pl.ph==='land'?-0.07:player.rotation.x;
   updHud()}
 {const p=players.tirg,b=p.userData.box;const sp=new THREE.SpotLight(0xfff0d0,400,50,0.42,0.6,1);sp.position.set(0,1.4,b.min.z+0.3);sp.target.position.set(0,0,b.min.z-30);p.add(sp,sp.target);
-  const hg=new THREE.Group();hg.userData={spot:sp,glows:[]};const bm=new THREE.Mesh(new THREE.PlaneGeometry(4.2,14).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:GLOW,color:0xfff1c8,transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false}));bm.position.set(0,0.08,b.min.z-7.5);hg.add(bm);hg.userData.beam=bm;for(const sx of [-1,1]){const g=new THREE.Sprite(hlMat);g.position.set(sx*0.85,1.0,b.min.z-0.05);g.scale.setScalar(1.6);hg.add(g);hg.userData.glows.push(g)}p.add(hg);
+  const hg=new THREE.Group();hg.userData={spot:sp,glows:[]};for(const sx of [-1,1]){const g=new THREE.Sprite(hlMat);g.position.set(sx*0.85,1.0,b.min.z-0.05);g.scale.setScalar(1.6);hg.add(g);hg.userData.glows.push(g)}p.add(hg);
   Object.defineProperty(hg,'intensity',{set(v){sp.visible=hg.visible=!!v},get(){return sp.visible?1:0}});headL=hg;headL.intensity=0;
   p.updateMatrixWorld(true);const parts=[];p.traverse(o=>{if(/^(Cargo|CargoHoldThing|CargoTires0[12])$/.test(o.name))parts.push(o)});
-  if(parts.length){const bb=new THREE.Box3();for(const o of parts)bb.expandByObject(o);const pv=new THREE.Group();pv.position.set(0,0,bb.min.z+0.9);p.add(pv);pv.updateMatrixWorld(true);for(const o of parts)pv.attach(o);const br=[];p.traverse(o=>{if(o.isMesh&&o.material===p.userData.brake)br.push(o)});for(const o of br)pv.attach(o);trailer=pv}}
+  if(parts.length){const bb=new THREE.Box3();for(const o of parts)bb.expandByObject(o);const pv=new THREE.Group();pv.position.set(0,0,bb.min.z+0.9);p.add(pv);pv.updateMatrixWorld(true);for(const o of parts)pv.attach(o);const br=[];p.traverse(o=>{if(o.isMesh&&o.material===p.userData.brake)br.push(o)});for(const o of br)pv.attach(o);pv.userData.L=Math.max(3,bb.max.z-pv.position.z-1.2);trailer=pv}}
 {const p=players.planor,b=p.userData.box;const pr=new THREE.Mesh(new THREE.BoxGeometry(2.0,0.14,0.05),std(0x222222));pr.position.set(0,(b.min.y+b.max.y)*0.42,b.min.z-0.05);p.add(pr);propM=pr}
 let lives=3,invT=0;
 const HEART='<svg viewBox="0 0 24 24"><path fill="#ff5a6a" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.4 1.1 4.1 2.3h3C14.2 6.1 15.6 5 17.6 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg>';
@@ -1422,7 +1422,7 @@ function start(m){
   if(m==='taksi')spawnPassenger();
   if(m==='otobus')spawnStop();
   lives=3;invT=0;updLives();nitroLeft=3;nitroCh=0;nextNitroZ=-220;crates=6;nextCrateZ=-40;
-  raceT=0;race.makas=0;race.hits=0;const sp_=m==='spor';$('loadP').className='chip';$('livesP').style.display='';$('heatP').style.display='none';document.body.classList.toggle('tankm',m==='tank');kills=0;fireCd=0;nextThiefT=0.5;ammo=8;nextAmmoZ=-50;nextRestZ=-45;setSnow(m==='buldozer');snowReset();darkObs=[];nextDarkZ=-90;selCd=0;beamT=0;revealT=0;tYaw=0;yields=0;pl={ph:'ground',alt:0,fuel:100,zone:null,z0:0};hoops=[];document.body.classList.toggle('actm',m==='tirg'||m==='planor');{const ab=$('actB');ab.style.display=m==='tirg'?'flex':'none';ab.classList.remove('ready','off');ab.style.setProperty('--c',m==='planor'?'90,220,255':'255,214,90');$('actL').textContent=m==='planor'?'KALK':'SELEKTÖR';$('actP').setAttribute('d',m==='planor'?'M12 19V5M5 12l7-7 7 7':'M3 9h6M3 13h6M3 17h5M13 6c5 0 8 3 8 6s-3 6-8 6z');if(DESK)$('actL').textContent='F · '+$('actL').textContent}blade=0;cleared=0;nextPileZ=-40;nextStuckZ=-60;jumpT=0;jumpY=0;nextObZ=-55;stars=0;distPts=0;if(m==='bisiklet')nextConeZ=-200;aim.visible=false;document.querySelector('#scoreBox small').textContent=sp_?'SÜRE':'PUAN';
+  raceT=0;race.makas=0;race.hits=0;const sp_=m==='spor';$('loadP').className='chip';$('livesP').style.display='';$('heatP').style.display='none';document.body.classList.toggle('tankm',m==='tank');kills=0;fireCd=0;nextThiefT=0.5;ammo=8;nextAmmoZ=-50;nextRestZ=-45;setSnow(m==='buldozer');snowReset();darkObs=[];nextDarkZ=-90;selCd=0;beamT=0;revealT=0;tYaw=INNER;yields=0;pl={ph:'ground',alt:0,fuel:100,zone:null,z0:0};hoops=[];document.body.classList.toggle('actm',m==='tirg'||m==='planor');{const ab=$('actB');ab.style.display=m==='tirg'?'flex':'none';ab.classList.remove('ready','off');ab.style.setProperty('--c',m==='planor'?'90,220,255':'255,214,90');$('actL').textContent=m==='planor'?'KALK':'SELEKTÖR';$('actP').setAttribute('d',m==='planor'?'M12 19V5M5 12l7-7 7 7':'M3 9h6M3 13h6M3 17h5M13 6c5 0 8 3 8 6s-3 6-8 6z');if(DESK)$('actL').textContent='F · '+$('actL').textContent}blade=0;cleared=0;nextPileZ=-40;nextStuckZ=-60;jumpT=0;jumpY=0;nextObZ=-55;stars=0;distPts=0;if(m==='bisiklet')nextConeZ=-200;aim.visible=false;document.querySelector('#scoreBox small').textContent=sp_?'SÜRE':'PUAN';
   water=100;nextWaterZ=-50;nextDStopZ=-60;$('req').style.display='none';fuel=100;gap=45;polV=21;boostT=0;distPts=0;nextCanZ=-60;nextConeZ=-150;endReason='';if(sp_){buildFinish();nitroLeft=99;nitroCh=1;nextNitroZ=-90;nextConeZ=-120}
   if(m==='bisiklet'||m==='kurye'){nitroLeft=99;nitroCh=1;nextNitroZ=-60}if(m==='tirg'||m==='planor')nitroLeft=0;chaser.visible=m==='motor';chaser.position.set(INNER,0,gap);$('siren').style.opacity=0;
   $('loadP').style.display='';$('timeL').textContent=m==='motor'?'YAKIT':sp_?'REKOR':'SÜRE';$('loadL').textContent=m==='tirg'?'YOL':m==='planor'?'YAKIT':m==='buldozer'?'KEPÇE':m==='motor'?'POLİS':sp_?'KALAN':m==='tank'?'HIRSIZ':m==='kurye'?'PAKET':m==='bisiklet'?'YILDIZ':m==='itfaiye'?'SU':m==='tir'?'KOLİ':'YOLCU';lastT=-1;
@@ -1481,7 +1481,7 @@ const INTRO={taksi:'Sarı alanda yola doğru kaydır, yolcuyu al. Yeşil bayrakt
   spor:'2 km\'yi en kısa sürede bitir. Mavi nitroları topla, butona bas. Her makas −0,5 sn, sürtmek +0,5 sn.',
   tank:'Kırmızı oklu araçlar hırsız. Şeridine geç, ATEŞ butonuna bas. Sivili vurursan can gider. Mermiyi yoldaki kutulardan topla.',
   kurye:'Restoranın hizasında yola doğru kaydır, paket al. Yeşil adreste kaldırıma doğru kaydır, teslim et. Paket soğumadan yetiş!',
-  tirg:'Gece yolu karanlık, farların kadar görürsün. Sol alttaki SELEKTÖR öndeki aracı kenara çektirir ve karanlıktaki arızalı araçları, düşmüş kasaları gösterir. Ama karşıdan araç gelirken yaparsan gözünü alırsın: −20.',
+  tirg:'Gece yolu karanlık, farların kadar görürsün. Sol alttaki SELEKTÖR farları uzağa vurdurur ve öndeki yavaş aracı yan şeride çektirir. Ama karşıdan araç gelirken yaparsan gözünü alırsın: −20.',
   planor:'Yolda basılı tutup hızlan. Kalkış hızına gelince sol alttaki KALK butonuna bas. Havada halkalardan geç, yakıt balonlarını topla. Yakıt bitince alçalırsın: yeşil piste hizalanıp in.',
   buldozer:'Basılı tutup sağa sola sürükle, nereden geçersen kar kalkar ve arkanda yol açılır. Kar yığınlarına daldıkça kepçe dolar: kaldırıma yanaşıp kaldırıma doğru kaydırınca boşalır (sol kaldırım ×2). Karda kalan arabaya (!) yanaşıp kurtar.',
   bisiklet:'Çukur ya da bariyer gelince yukarı kaydır, zıpla. Havadaki yıldızları topla, sarı rampa seni uçurur. Süre bitmeden en uzağa git.'};
@@ -1491,7 +1491,7 @@ const TUT3={taksi:['Sarı alana gelince diğer parmağınla hızlıca SOLA kayd�
   tir:['Yoldaki kolileri topla. Turuncu dükkân gelince o tarafa hızlıca kaydır, koli fırlat','swr'],
   motor:['Polis arkanda! Bidonların üstünden geçerek benzin topla, arabaları kıl payı geç','drag'],
   dolmus:['Yol içine kaydır: yolcu al. Kaldırıma doğru kaydır: yolcu indir. Sol kaldırımda tersi, ×2 puan','swl'],
-  tirg:['Basılı tut, sür. Sol alttaki SELEKTÖR öndeki aracı kenara çeker, karanlıktaki engelleri gösterir','drag'],
+  tirg:['Basılı tut, sür. Sol alttaki SELEKTÖR öndeki aracı kenara çektirir','drag'],
   planor:['Basılı tut, hızlan. Kalkış hızına gelince sol alttaki KALK butonuna bas','drag'],
   buldozer:['Basılı tutup sürükle, karı küre. Kepçe dolunca kaldırıma yanaş, kaydırıp boşalt','drag'],
   kurye:['Turuncu restoranın hizasında yola doğru kaydır, paketi al. Yeşil adreste kaldırıma doğru kaydır, sıcakken teslim et','swl'],
@@ -1658,7 +1658,7 @@ function update(dt){
   for(const q of ptrs.values())if(q.gas){const e=mot?6:10;if(q.lx<innerWidth*0.12)tgtX-=dt*e;else if(q.lx>innerWidth*0.88)tgtX+=dt*e}
   const a=(v-pv)/Math.max(dt,1e-3);pitch+=((-a*0.004)-pitch)*Math.min(1,dt*8);
   const lim=laneLim();tgtX=Math.max(-lim,Math.min(lim,tgtX));
-  const maxS=(mot?6:7)+v*(mot?0.18:0.3),want=Math.max(-maxS,Math.min(maxS,(tgtX-carX)*(mot?4:5.2)));latV+=(want-latV)*Math.min(1,dt*(mot?5:6));carX+=latV*dt;
+  const maxS=((mot?6:7)+v*(mot?0.18:0.3))*(mode==='tirg'?0.6:1),want=Math.max(-maxS,Math.min(maxS,(tgtX-carX)*(mot?4:5.2)));latV+=(want-latV)*Math.min(1,dt*(mot?5:6));carX+=latV*dt;
   player.position.set(carX,jumpY,carZ);player.rotation.set(pitch-(jumpT>0?Math.sin(Math.min(1,jumpT)*Math.PI)*0.35:0),-latV*0.045*(v>1?1:0.3),latV*0.014);
   spawnBuildings();spawnDecor();spawnTraffic(dt);vehicleFx(dt,true);
   invT=Math.max(0,invT-dt);player.visible=invT>0?Math.floor(invT*12)%2===0:true;
@@ -1698,7 +1698,7 @@ function update(dt){
   if(mode==='kurye')updKurye(dt);
   if(mode==='bisiklet')updBike(dt);
   if(mode==='buldozer')updDozer(dt);
-  if(mode==='tirg')updTirg(dt);
+  if(mode==='tirg'){player.rotation.y=Math.max(-0.3,Math.min(0.3,-Math.atan2(latV,Math.max(v,8))*0.6));updTirg(dt)}
   if(mode==='planor'){updPlane(dt);if(state!=='play')return}
   if(mot||mode==='spor'||mode==='tank'||mode==='kurye'||mode==='bisiklet'||mode==='buldozer'||mode==='tirg'||mode==='planor'){}
   else if(mode==='itfaiye'){updFire(dt)}
