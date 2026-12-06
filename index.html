@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Vututu — Şehir Sürüş Oyunu</title>
-<meta name="description" content="Taksi, otobüs, tır, itfaiye, motor, dolmuş, spor araba, tank, kurye ve bisikletle şehirde işini bitir. Ücretsiz 3D mobil sürüş oyunu, tarayıcıda hemen oyna.">
+<meta name="description" content="Taksi, otobüs, tır, itfaiye, motor, dolmuş, spor araba, tank, scooter ve bisikletle şehirde işini bitir. Ücretsiz 3D mobil sürüş oyunu, tarayıcıda hemen oyna.">
 <meta name="theme-color" content="#0e1220">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Vututu — Şehir Sürüş Oyunu">
-<meta property="og:description" content="Taksi, otobüs, tır, itfaiye, motor, dolmuş, spor araba, tank, kurye ve bisikletle şehirde işini bitir. Ücretsiz, tarayıcıda hemen oyna.">
+<meta property="og:description" content="Taksi, otobüs, tır, itfaiye, motor, dolmuş, spor araba, tank, scooter ve bisikletle şehirde işini bitir. Ücretsiz, tarayıcıda hemen oyna.">
 <meta property="og:image" content="https://can-art99.github.io/vututu/og.jpg">
 <meta property="og:url" content="https://can-art99.github.io/vututu/">
 <meta name="twitter:card" content="summary_large_image">
@@ -277,9 +277,9 @@ html,body{overscroll-behavior:none}
       <button class="mode" data-mode="itfaiye" style="--a:#ff4f2e"><div class="thumb"><img id="th-itfaiye" alt=""></div><b>İtfaiye</b><span>Su topla, yanan binaları söndür</span><em id="bestItfaiye"></em><i class="price"><i class="coin"></i><span id="pr-itfaiye"></span></i></button>
       <button class="mode" data-mode="motor" style="--a:#e5484d"><div class="thumb"><img id="th-motor" alt=""></div><b>Motor</b><span>Polisten kaç, yoldan benzin topla</span><em id="bestMotor"></em><i class="price"><i class="coin"></i><span id="pr-motor"></span></i></button>
       <button class="mode" data-mode="dolmus" style="--a:#f5c518"><div class="thumb"><img id="th-dolmus" alt=""></div><b>Dolmuş</b><span>Yolcu topla, "inecek var" deyince indir</span><em id="bestDolmus"></em><i class="price"><i class="coin"></i><span id="pr-dolmus"></span></i></button>
-      <button class="mode half" data-mode="spor" style="--a:#ff3b3b"><div class="thumb"><img id="th-spor" alt=""></div><b>Spor</b><span>2 km, en hızlı sen bitir</span><em id="bestSpor"></em><i class="price"><i class="coin"></i><span id="pr-spor"></span></i></button>
+      <button class="mode half" data-mode="spor" style="--a:#ff3b3b"><div class="thumb"><img id="th-spor" alt=""></div><b>Spor Araba</b><span>2 km, en hızlı sen bitir</span><em id="bestSpor"></em><i class="price"><i class="coin"></i><span id="pr-spor"></span></i></button>
       <button class="mode half" data-mode="tank" style="--a:#8fae3a"><div class="thumb"><img id="th-tank" alt=""></div><b>Tank</b><span>Hırsızları vur, sivilleri vurma</span><em id="bestTank"></em><i class="price"><i class="coin"></i><span id="pr-tank"></span></i></button>
-      <button class="mode half" data-mode="kurye" style="--a:#ff8a3d"><div class="thumb"><img id="th-kurye" alt=""></div><b>Kurye</b><span>Paketi soğumadan teslim et</span><em id="bestKurye"></em><i class="price"><i class="coin"></i><span id="pr-kurye"></span></i></button>
+      <button class="mode half" data-mode="kurye" style="--a:#ff8a3d"><div class="thumb"><img id="th-kurye" alt=""></div><b>Scooter</b><span>Paketi soğumadan teslim et</span><em id="bestKurye"></em><i class="price"><i class="coin"></i><span id="pr-kurye"></span></i></button>
       <button class="mode half" data-mode="bisiklet" style="--a:#e0475b"><div class="thumb"><img id="th-bisiklet" alt=""></div><b>Bisiklet</b><span>Zıpla, engelleri aş</span><em id="bestBisiklet"></em><i class="price"><i class="coin"></i><span id="pr-bisiklet"></span></i></button>
     </div>
     <div class="howl">Basılı tut <b>gaz</b> · Sürükle <b>şerit</b> · Hızlı kaydır <b>iş</b></div>
@@ -500,7 +500,7 @@ const list=[
   ['bred','bred',{height:12}],['bbrown','bbrown',{height:14}],['blarge','blarge',{height:8.5}],['bkay','bkay',{height:9.5}],['path','path',{height:0.09}],
   ['trash','trash',{height:1.0}],['pot','pot',{height:1.3}],['hydrant','hydrant',{height:0.85}],['cone','cone',{height:0.7}],['tree','tree',{height:5.5}],['worker','worker',{height:1.7}],['vespa','vespa',{len:1.9}],['firetruck','firetruck',{len:7.4}],['ambulance','ambulance',{len:5.6}],['van','van',{len:5.4}],['townsign','townsign',{height:7.2}],['sports','sports',{len:4.6}],['tank','tank',{len:7.0}],['oldcar','oldcar',{len:4.3}],['sportq','sportq',{len:4.3}],['pickup','pickup',{len:5.0}],['van2','van2',{len:4.9}],['scooter','scooter',{len:1.9}],['poodle','poodle',{len:2.0}],['helmet','helmet',{height:0.4}],['bench','bench',{len:1.7}],['shelter','shelter',{len:5.6}],['bbig','bbig',{height:13}],['blarge2','blarge2',{height:11}],['moped','moped',{len:1.95}],['bike','bike',{len:2.1}],
 ];
-let done=0;const TIPS=['Kuryede paketler soğumadan teslim et','Bisiklette çukur gelince yukarı kaydır, zıpla','Tankta sivilleri vurma: −50','Sporda her makas −0,5 saniye','Karşı şeritteki işler ×2 puan','Nitroyu doğru anda kullan','Sürtmek kaza değil ama puan götürür','Kaldırıma doğru kaydır: indir','Yolun içine kaydır: yolcu al'];$('loadTip').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
+let done=0;const TIPS=['Scooter ile paketleri soğumadan teslim et','Bisiklette çukur gelince yukarı kaydır, zıpla','Tankta sivilleri vurma: −50','Spor arabada her makas −0,5 saniye','Karşı şeritteki işler ×2 puan','Nitroyu doğru anda kullan','Sürtmek kaza değil ama puan götürür','Kaldırıma doğru kaydır: indir','Yolun içine kaydır: yolcu al'];$('loadTip').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
 await Promise.all(list.map(async([k,f,o])=>{
   let buf;if(GLB)buf=await (await fetch('models/'+f+'.glb')).arrayBuffer();
   else{const t=await (await fetch('models/'+f+'.txt')).text();buf=Uint8Array.from(atob(t.trim()),ch=>ch.charCodeAt(0)).buffer}
@@ -632,7 +632,7 @@ const setBest=(k,s)=>{try{localStorage.setItem('yol_best_'+k,s)}catch(e){}};
 const PRICE={taksi:0,otobus:250,dolmus:350,kurye:450,tir:550,itfaiye:700,bisiklet:800,motor:950,spor:1200,tank:1500};
 const COINK={taksi:0.2,otobus:0.22,dolmus:0.2,tir:0.2,itfaiye:0.2,motor:0.2,tank:0.1,kurye:0.08,bisiklet:0.3};
 const TEST_ALL_OPEN=true; // test süresince tüm modlar açık; yayında false yap
-const NAMES={taksi:'Taksi',otobus:'Otobüs',tir:'Tır',motor:'Motor',itfaiye:'İtfaiye',dolmus:'Dolmuş',spor:'Spor',tank:'Tank',kurye:'Kurye',bisiklet:'Bisiklet'};
+const NAMES={taksi:'Taksi',otobus:'Otobüs',tir:'Tır',motor:'Motor',itfaiye:'İtfaiye',dolmus:'Dolmuş',spor:'Spor Araba',tank:'Tank',kurye:'Scooter',bisiklet:'Bisiklet'};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 if(['taksi','otobus','tir','motor'].some(m=>store.get('yol_tut_'+m,0)))store.set('yol_tut',1);
 let coins=store.get('yol_coins',0),unlocked=store.get('yol_unlocked',['taksi']);
@@ -688,7 +688,7 @@ function renderShop(){$('shopCoins').textContent=coins;document.querySelectorAll
   $('shopModes').innerHTML=ms.map(m=>'<button data-m="'+m+'" class="'+(m===shopMode?'on':'')+'">'+NAMES[m]+'</button>').join('');{const on=$('shopModes').querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'})}
   const list=shopList();if(!shopSel||!list.some(x=>x.id===shopSel))shopSel=(list.find(x=>x.eq)||list[0]).id;
   $('shopItems').innerHTML=list.map(it=>'<button class="item'+(it.eq?' eq':it.own?' own':'')+(it.id===shopSel&&!it.eq?' sel':'')+'" data-id="'+it.id+'"><i class="sw" style="background:'+it.sw+'"></i><b>'+it.name+'</b><small>'+(it.eq?'Kullanılıyor':it.own?'Sende':'<i class="coin"></i>'+it.price)+'</small></button>').join('');
-  $('shopNote').textContent=shopTab==='paint'?'Bir boyayı bir kez alınca bütün araçlarda kullanabilirsin.':shopTab==='fx'?'Nitro alevi ve egzoz dumanı, tüm araçlarda.':'Motor, Kurye ve Bisiklet sürücüsünün montu.';
+  $('shopNote').textContent=shopTab==='paint'?'Bir boyayı bir kez alınca bütün araçlarda kullanabilirsin.':shopTab==='fx'?'Nitro alevi ve egzoz dumanı, tüm araçlarda.':'Motor, Scooter ve Bisiklet sürücüsünün montu.';
   const it=list.find(x=>x.id===shopSel),a=$('shopAct');a.disabled=it.eq;a.innerHTML=it.eq?'Kullanılıyor':it.own?'Kullan':'Satın al · <i class="coin" style="width:15px;height:15px;vertical-align:-2px"></i> '+it.price;
   $('pvName').textContent=NAMES[shopMode]+' · '+it.name;prevApply()}
 function prevApply(){for(const m of Object.keys(NAMES))applyCos(m);if(shopTab==='paint')paintTo(shopMode,shopSel);else if(shopTab==='rider')riderTo(shopMode,shopSel);prevShow(shopMode)}
@@ -722,8 +722,8 @@ $('shopB').onclick=()=>{shopMode=Object.keys(NAMES).includes(mode)?mode:'taksi';
 $('shopClose').onclick=()=>{$('shop').classList.add('hide');for(const m of Object.keys(NAMES))applyCos(m)};
 const ACH=[['ilk','İlk sürüş','Bir oyun bitir','games',1,20],['g25','Müdavim','25 oyun bitir','games',25,100],['km10','Yol kurdu','Toplam 10 km yol yap','km',10,150],['km50','Uzun yol','Toplam 50 km yol yap','km',50,400],
   ['pax','Şoför','Taksi, otobüs ve dolmuşta 50 yolcu indir','pax',50,150],['box','Nakliyeci','Tırla 30 koli teslim et','box',30,150],['fire','İtfaiyeci','20 yangın söndür','fire',20,150],
-  ['mot','Kaçak','Motorla tek seferde 2 km git','motkm',2,200],['mak','Makasçı','100 kez kıl payı geç','makas',100,200],['spr','Dakikanın altı','Spor modunu 1 dakikanın altında bitir','sub60',1,250],
-  ['thf','Hırsız avcısı','Tankla 50 hırsız indir','thief',50,250],['hot','Sıcak servis','Kuryede 30 sıcacık teslimat yap','hot',30,200],['jmp','Akrobat','Bisikletle 100 temiz atlayış yap','jump',100,200],['str','Yıldız toplayıcı','200 yıldız topla','star',200,200],
+  ['mot','Kaçak','Motorla tek seferde 2 km git','motkm',2,200],['mak','Makasçı','100 kez kıl payı geç','makas',100,200],['spr','Dakikanın altı','Spor arabayla yarışı 1 dakikanın altında bitir','sub60',1,250],
+  ['thf','Hırsız avcısı','Tankla 50 hırsız indir','thief',50,250],['hot','Sıcak servis','Scooter ile 30 sıcacık teslimat yap','hot',30,200],['jmp','Akrobat','Bisikletle 100 temiz atlayış yap','jump',100,200],['str','Yıldız toplayıcı','200 yıldız topla','star',200,200],
   ['nit','Nitro bağımlısı','50 kez nitro kullan','nitro',50,100],['all','Garaj dolu','10 modun hepsinde oyna','modes',10,500]];
 function stat(k,n=1,max){if(max)prog.st[k]=Math.max(prog.st[k]||0,n);else prog.st[k]=(prog.st[k]||0)+n;checkAch()}
 function checkAch(){let got=false;for(const [id,t,,k,tg,rw] of ACH){if(prog.ach[id])continue;const v=k==='modes'?prog.modes.length:(prog.st[k]||0);if(v>=tg){prog.ach[id]=1;coins+=rw;store.set('yol_coins',coins);got=true;achToast(t,rw)}}
@@ -1256,7 +1256,7 @@ $('gearB').onclick=()=>{drawSet();$('settings').classList.remove('hide')};
 $('setClose').onclick=()=>$('settings').classList.add('hide');
 document.querySelectorAll('#qSeg button').forEach(b=>b.onclick=()=>{if(b.dataset.q===qset)return;try{localStorage.setItem('yol_q',b.dataset.q);localStorage.removeItem('yol_lowq')}catch(e){}location.reload()});
 document.querySelectorAll('#vSeg button').forEach(b=>b.onclick=()=>{vibOn=+b.dataset.v;store.set('yol_vib',vibOn);drawSet();vib(30)});
-$('shareB').onclick=async()=>{const txt=mode==='spor'&&endReason==='Bitiş!'?'Vututu\'da Spor modunda 2 km\'yi '+fmtT(raceT)+' sürede bitirdim! Sen kaçta bitirirsin?':'Vututu\'da '+NAMES[mode]+' modunda '+score+' puan yaptım! Sen kaç yaparsın?';const url=location.href.split('#')[0];
+$('shareB').onclick=async()=>{const txt=mode==='spor'&&endReason==='Bitiş!'?'Vututu\'da Spor Araba modunda 2 km\'yi '+fmtT(raceT)+' sürede bitirdim! Sen kaçta bitirirsin?':'Vututu\'da '+NAMES[mode]+' modunda '+score+' puan yaptım! Sen kaç yaparsın?';const url=location.href.split('#')[0];
   try{if(navigator.share){await navigator.share({title:'Vututu',text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(txt+' '+url);msg('Bağlantı kopyalandı',true)}catch(e){msg('Paylaşım bu ekranda desteklenmiyor')}};
 $('again').onclick=()=>start(mode);

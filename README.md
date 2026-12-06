@@ -2,7 +2,7 @@
 
 🎮 Oyna: https://can-art99.github.io/vututu/
 
-Tarayıcıda çalışan 3D mobil sürüş oyunu (three.js). Modlar: Taksi, Otobüs, Tır, İtfaiye, Motor, Dolmuş, Spor, Tank, Kurye, Bisiklet.
+Tarayıcıda çalışan 3D mobil sürüş oyunu (three.js). Modlar: Taksi, Otobüs, Tır, İtfaiye, Motor, Dolmuş, Spor Araba, Tank, Scooter, Bisiklet.
 
 ## Yayınlama (GitHub Pages)
 1. Bu klasördeki tüm dosyaları reponun köküne koy.
