@@ -979,9 +979,9 @@ function spawnCratePick(){const x=LANES[Math.floor(Math.random()*4)],z=nextCrate
   const a=boxMesh();a.position.y=0.31;g.add(a);const b2=boxMesh();b2.position.set(0.1,0.92,0.05);b2.rotation.y=0.5;g.add(b2);
   g.position.set(x,0,z);add(g);const gl=pinGlow(0xffb347,1,z);gl.position.set(x,0.6,z);gl.scale.set(2.2,2.2,1);crPick.push({g,gl,x,z,side:x<0?-1:1})}
 function updPickups(dt){
-  if(!tut)while(nitroLeft>0&&nextNitroZ>carZ-130&&(mode!=='spor'||nextNitroZ>-race.dist+60)){spawnNitro();nextNitroZ-=mode==='spor'?120+Math.random()*80:260+Math.random()*180}
+  if(!tut)while(nitroLeft>0&&nextNitroZ>carZ-130&&(mode!=='spor'||nextNitroZ>-race.dist+60)){spawnNitro();nextNitroZ-=mode==='spor'?120+Math.random()*80:(mode==='bisiklet'||mode==='kurye')?85+Math.random()*55:260+Math.random()*180}
   for(const n of nitros){n.g.rotation.y+=dt*2.5;n.g.position.y=Math.sin(performance.now()/250)*0.15;
-    if(!n.dead&&Math.abs(n.z-carZ)<1.9&&Math.abs(n.x-carX)<1.3){n.dead=true;scene.remove(n.g,n.gl);nitroCh=mode==='spor'?Math.min(3,nitroCh+1):nitroCh+1;vib(30);msg('Nitro alındı! Butona bas',true);burst(tmp.set(n.x,0.8,n.z),24,[0x4fc8ff,0xffffff],5);updNitroB()}
+    if(!n.dead&&Math.abs(n.z-carZ)<1.9&&Math.abs(n.x-carX)<1.3){n.dead=true;scene.remove(n.g,n.gl);nitroCh=(mode==='spor'||mode==='bisiklet'||mode==='kurye')?Math.min(3,nitroCh+1):nitroCh+1;vib(30);msg('Nitro alındı! Butona bas',true);burst(tmp.set(n.x,0.8,n.z),24,[0x4fc8ff,0xffffff],5);updNitroB()}
     if(n.z>carZ+30)n.dead=true}
   nitros=nitros.filter(n=>!n.dead);
   if(mode==='tir'){while(nextCrateZ>carZ-130){spawnCratePick();nextCrateZ-=40+Math.random()*35}
@@ -1242,7 +1242,8 @@ function start(m){
   if(m==='otobus')spawnStop();
   lives=3;invT=0;updLives();nitroLeft=3;nitroCh=0;nextNitroZ=-220;crates=6;nextCrateZ=-40;
   raceT=0;race.makas=0;race.hits=0;const sp_=m==='spor';$('loadP').className='chip';$('livesP').style.display='';document.body.classList.toggle('tankm',m==='tank');kills=0;fireCd=0;nextThiefT=0.5;ammo=8;nextAmmoZ=-50;nextRestZ=-45;jumpT=0;jumpY=0;nextObZ=-55;stars=0;distPts=0;if(m==='bisiklet')nextConeZ=-200;aim.visible=false;document.querySelector('#scoreBox small').textContent=sp_?'SÜRE':'PUAN';
-  water=100;nextWaterZ=-50;nextDStopZ=-60;$('req').style.display='none';fuel=100;gap=45;polV=21;boostT=0;distPts=0;nextCanZ=-60;nextConeZ=-150;endReason='';if(sp_){buildFinish();nitroLeft=99;nitroCh=1;nextNitroZ=-90;nextConeZ=-120}chaser.visible=m==='motor';chaser.position.set(INNER,0,gap);$('siren').style.opacity=0;
+  water=100;nextWaterZ=-50;nextDStopZ=-60;$('req').style.display='none';fuel=100;gap=45;polV=21;boostT=0;distPts=0;nextCanZ=-60;nextConeZ=-150;endReason='';if(sp_){buildFinish();nitroLeft=99;nitroCh=1;nextNitroZ=-90;nextConeZ=-120}
+  if(m==='bisiklet'||m==='kurye'){nitroLeft=99;nitroCh=1;nextNitroZ=-60}chaser.visible=m==='motor';chaser.position.set(INNER,0,gap);$('siren').style.opacity=0;
   $('loadP').style.display='';$('timeL').textContent=m==='motor'?'YAKIT':sp_?'REKOR':'SÜRE';$('loadL').textContent=m==='motor'?'POLİS':sp_?'KALAN':m==='tank'?'HIRSIZ':m==='kurye'?'PAKET':m==='bisiklet'?'YILDIZ':m==='itfaiye'?'SU':m==='tir'?'KOLİ':'YOLCU';lastT=-1;
   $('menu').classList.add('hide');$('over').classList.add('hide');$('shop').classList.add('hide');$('ach').classList.add('hide');
   for(const id of ['hud','speed','hint'])$(id).style.display='';lastScore=-1;
