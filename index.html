@@ -478,15 +478,16 @@ function addBrake(g,two){if(two){g.userData.brake=std(0x550000);return}
   const lights=[-1,1].map(s=>{const l=new THREE.Mesh(new THREE.BoxGeometry(sz.x*0.18,sz.y*0.06,0.06),m);l.position.set(s*sz.x*0.32,sz.y*0.32,b.max.z+0.02);g.add(l);return l});
   g.userData.brake=m;
 }
-function makeRider(jc,seat){const r=new THREE.Group();const jacket=std(jc),pants=std(0x2b2d36),skin=std(0xe0b08a),helm=std(0xf4f4f4,{roughness:.35}),visor=std(0x1b2430,{roughness:.2,metalness:.3});
+function makeRider(jc,hi){const r=new THREE.Group();const jacket=std(jc),pants=std(0x2b2d36),skin=std(0xe0b08a),helm=std(0xf4f4f4,{roughness:.35}),visor=std(0x1b2430,{roughness:.2,metalness:.3});
   const bx=(w,h,d,m,x,y,z,rx=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.x=rx;o.castShadow=true;r.add(o);return o};
   bx(0.38,0.5,0.24,jacket,0,1.02,-0.28,0.3);
   for(const sx of [-1,1]){bx(0.14,0.14,0.42,pants,sx*0.12,0.78,-0.1);bx(0.12,0.4,0.12,pants,sx*0.14,0.56,0.12,-0.15);bx(0.13,0.08,0.22,std(0x222222),sx*0.14,0.38,0.18);
-    bx(0.1,0.1,0.46,jacket,sx*0.22,1.12,0.02,0.35);bx(0.08,0.08,0.08,skin,sx*0.24,1.02,0.24)}
+    if(hi){const a=new THREE.Vector3(sx*0.21,1.18,-0.2),b=new THREE.Vector3(sx*hi.x,hi.y,hi.z);const arm=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.1,a.distanceTo(b)),jacket);arm.position.copy(a).lerp(b,0.5);arm.lookAt(b);arm.castShadow=true;r.add(arm);bx(0.09,0.09,0.09,skin,sx*hi.x,hi.y,hi.z)}
+    else{bx(0.1,0.1,0.46,jacket,sx*0.22,1.12,0.02,0.35);bx(0.08,0.08,0.08,skin,sx*0.24,1.02,0.24)}}
   const h=M.helmet.clone();h.position.set(0,1.25,-0.18);h.rotation.y=HELM_ROT;r.add(h);
   return r}
 {const r=makeRider(0x2e6fd1);const sz=M.vespa.userData.size;r.scale.setScalar(sz.y/1.39);M.vespa.add(r);}
-{const r=makeRider(0xd8452e);const sz=M.scooter.userData.size;r.scale.setScalar(sz.y/1.39);r.position.set(0,RIDER_Y,RIDER_Z);M.scooter.add(r);}
+{const r=makeRider(0xd8452e,{x:0.56,y:1.2,z:0.4});const sz=M.scooter.userData.size;r.scale.setScalar(sz.y/1.39);r.position.set(0,RIDER_Y,RIDER_Z);M.scooter.add(r);}
 {const v=M.van;v.traverse(o=>{if(o.isMesh&&o.material&&o.material.color){const c=o.material.color,l=(c.r+c.g+c.b)/3;if(l>0.45&&Math.abs(c.r-c.b)<0.12){o.material=o.material.clone();o.material.color.set(0xf5c518)}}});
   const sz=v.userData.size,bx=v.userData.box,cv=document.createElement('canvas');cv.width=256;cv.height=64;const x=cv.getContext('2d');x.fillStyle='#1b1b1b';x.fillRect(0,0,256,64);x.fillStyle='#ffd21f';x.font='900 40px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('DOLMUŞ',128,34);
   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;const bk=std(0x1b1b1b),fc=new THREE.MeshStandardMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0.5});
