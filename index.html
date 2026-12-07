@@ -1258,7 +1258,7 @@ function setNight(on){if(on===nightOn)return;nightOn=on;
 function selektor(){if(state!=='play'||mode!=='tirg')return;if(selCd>0)return;selCd=1.1;beamT=0.45;revealT=2.4;vib(12);
   let ahead=null;for(const t of traffic)if(t.sp<0&&!t.yld&&Math.abs(t.o.position.x-carX)<1.7&&t.o.position.z<carZ-4&&t.o.position.z>carZ-55&&(!ahead||t.o.position.z>ahead.o.position.z))ahead=t;
   if(ahead){const nx=ahead.o.position.x>3.2?INNER:LANE;if(!traffic.some(q=>q!==ahead&&Math.abs(q.o.position.x-nx)<1&&Math.abs(q.o.position.z-ahead.o.position.z)<12)){ahead.tx=nx;ahead.yld=true;ahead.sp=-6;yields++;score+=10;stat('yield');floatText('+10',tmp.set(ahead.o.position.x,3,ahead.o.position.z),'#ffe08a');msg('Yol verdi!',true)}else msg('Yanında yer yok')}
-  const onc=traffic.find(t=>t.sp>0&&!t.dzl&&t.o.position.z<carZ&&t.o.position.z>carZ-38);
+  const onc=carX<0?traffic.find(t=>t.sp>0&&!t.dzl&&Math.abs(t.o.position.x-carX)<2.4&&t.o.position.z<carZ&&t.o.position.z>carZ-38):null;
   if(onc){onc.dzl=true;onc.wob=1.2;score=Math.max(0,score-20);shake=0.15;floatText('−20',tmp.set(onc.o.position.x,3,onc.o.position.z),'#ff7b6b');msg('Karşıdakinin gözünü aldın! −20')}}
 function spawnDark(){const x=Math.random()<0.5?INNER:LANE,z=nextDarkZ;if(traffic.some(t=>Math.abs(t.o.position.x-x)<1&&Math.abs(t.o.position.z-z)<16))return;let o;
   if(Math.random()<0.55){o=M.oldcar.clone();o.rotation.y=Math.PI+(Math.random()-.5)*0.4;o.traverse(k=>{if(k.isMesh){k.material=k.material.clone();k.material.color.multiplyScalar(0.45)}});o.userData.hw=1;o.userData.hl=2}
@@ -1276,7 +1276,7 @@ function updTirg(dt){selCd=Math.max(0,selCd-dt);beamT=Math.max(0,beamT-dt);revea
   if(trailer){const a=player.rotation.y,hz=trailer.position.z,hx=carX+hz*Math.sin(a),L=trailer.userData.L;
     tYaw+=(hx-tYaw)*Math.min(1,Math.max(v,2)*dt/L);const tw=-Math.atan2(hx-tYaw,L);trailer.rotation.y=tw-a}
   const sb=$('actB');sb.style.setProperty('--p',(selCd/1.1*100)+'%');
-  const ahead=traffic.some(t=>t.sp<0&&!t.yld&&Math.abs(t.o.position.x-carX)<1.7&&t.o.position.z<carZ-4&&t.o.position.z>carZ-45),onc=traffic.some(t=>t.sp>0&&t.o.position.z<carZ&&t.o.position.z>carZ-38);
+  const ahead=traffic.some(t=>t.sp<0&&!t.yld&&Math.abs(t.o.position.x-carX)<1.7&&t.o.position.z<carZ-4&&t.o.position.z>carZ-45),onc=carX<0&&traffic.some(t=>t.sp>0&&Math.abs(t.o.position.x-carX)<2.4&&t.o.position.z<carZ&&t.o.position.z>carZ-38);
   sb.classList.toggle('ready',ahead&&!onc&&selCd<=0);
   hint(onc&&ahead?'Karşıdan araç var, selektör yapma!':ahead?'Selektör yap, öndeki kenara çeksin':'Basılı tut, sür. Önüne araç gelince selektör yap',ahead&&!onc)}
 
@@ -1481,7 +1481,7 @@ const INTRO={taksi:'Sarı alanda yola doğru kaydır, yolcuyu al. Yeşil bayrakt
   spor:'2 km\'yi en kısa sürede bitir. Mavi nitroları topla, butona bas. Her makas −0,5 sn, sürtmek +0,5 sn.',
   tank:'Kırmızı oklu araçlar hırsız. Şeridine geç, ATEŞ butonuna bas. Sivili vurursan can gider. Mermiyi yoldaki kutulardan topla.',
   kurye:'Restoranın hizasında yola doğru kaydır, paket al. Yeşil adreste kaldırıma doğru kaydır, teslim et. Paket soğumadan yetiş!',
-  tirg:'Gece yolu karanlık, farların kadar görürsün. Sol alttaki SELEKTÖR farları uzağa vurdurur ve öndeki yavaş aracı yan şeride çektirir. Ama karşıdan araç gelirken yaparsan gözünü alırsın: −20.',
+  tirg:'Gece yolu karanlık, farların kadar görürsün. Sol alttaki SELEKTÖR farları uzağa vurdurur ve öndeki yavaş aracı yan şeride çektirir. Karşı şeritteyken önünden gelen araca selektör yaparsan gözünü alırsın: −20.',
   planor:'Yolda basılı tutup hızlan. Kalkış hızına gelince sol alttaki KALK butonuna bas. Havada halkalardan geç, yakıt balonlarını topla. Yakıt bitince alçalırsın: yeşil piste hizalanıp in.',
   buldozer:'Basılı tutup sağa sola sürükle, nereden geçersen kar kalkar ve arkanda yol açılır. Kar yığınlarına daldıkça kepçe dolar: kaldırıma yanaşıp kaldırıma doğru kaydırınca boşalır (sol kaldırım ×2). Karda kalan arabaya (!) yanaşıp kurtar.',
   bisiklet:'Çukur ya da bariyer gelince yukarı kaydır, zıpla. Havadaki yıldızları topla, sarı rampa seni uçurur. Süre bitmeden en uzağa git.'};
@@ -1804,7 +1804,7 @@ function loop(t){
   for(const m of mixers)m.update(dt);
   updFx(dt);updRings(dt);updFloats(dt);
   place(dt);
-  if(usePost)composer.render(dt);else renderer.render(scene,cam);
+  if(usePost&&!nightOn)composer.render(dt);else renderer.render(scene,cam);
   if(qset==='auto'&&state==='play'&&usePost&&perfN<180){perfN++;perfSum+=dt;if(perfN===180&&perfSum/180>0.03){usePost=false;renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));resize();try{localStorage.setItem('yol_lowq','1')}catch(e){}}}
   requestAnimationFrame(loop);
 }
