@@ -1429,7 +1429,10 @@ function updTrain(dt){
   while(nextMkZ>carZ-170){if(Math.abs(nextMkZ-nextStnZ)<130||(stn&&!stn.done&&Math.abs(nextMkZ-stn.z)<130)){nextMkZ-=60;continue}spawnMakas();nextMkZ-=MK_S*MK_N+70+Math.random()*60}
   if(!stn&&nextStnZ>carZ-170){spawnStation()}
   // obstacles after makas, away from station
-  for(const m of mks)if(!m.ob){m.ob=true;const oz=m.z-m.zl-30-Math.random()*25;if(Math.random()<0.65&&!(stn&&Math.abs(oz-stn.z)<70)&&Math.abs(oz-nextStnZ)>70)spawnTObs(oz,Math.floor(Math.random()*3))}
+  for(const m of mks)if(!m.ob){m.ob=true;const oz=m.z-m.zl-30-Math.random()*25;
+    const sz=stn&&!stn.done?stn.z:nextStnZ,sTk=stn&&!stn.done?stn.tk:(nextStnSide<0?0:2);
+    let opts=[0,1,2];if(sz<oz+60&&sz>oz-450)opts=opts.filter(k=>k!==sTk);
+    if(Math.random()<0.65&&Math.abs(oz-sz)>70)spawnTObs(oz,opts[Math.floor(Math.random()*opts.length)])}
   const pz=player.userData.box.min.z;
   hornCd=Math.max(0,hornCd-dt);
   for(const o of tobs){if(o.gone){const sd=o.tk===0?-1:o.tk===2?1:(o.o.position.x<0.01?-1:1);o.o.position.x+=sd*dt*1.6;if(Math.abs(o.o.position.x-TRK[o.tk])>2.2)o.tk=-9}
