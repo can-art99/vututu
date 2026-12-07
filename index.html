@@ -1497,7 +1497,7 @@ function spawnMakas(){buildTpls();const z=nextMkZ,ZL=MK_S*MK_N,g=new THREE.Group
   const lb=label(txt,sAhead?'#ffc93c':'#3fe07a',sAhead?'#3a2600':'#08311a',sAhead?6:2.2,sAhead?700:256,56);lb.position.set(sAhead?sSide*1.7:TRK[2]+1.9,sAhead?4.2:2.8,2);in_.add(lb);
   g.position.z=z-ZL;add(g);mks.push({g,z,zl:ZL})}
 let hornHold=false,hornT=0;
-function horn(first){if(state!=='play'||mode!=='tren')return;if(first){vib(20);SND.play('trainHorn');horn.lt=performance.now()}else if(performance.now()-(horn.lt||0)>2600){SND.play('trainHorn');horn.lt=performance.now()}
+function horn(first){if(state!=='play'||mode!=='tren')return;if(first){vib(20);SND.hornOn()}
   const pz=player.userData.box.min.z;for(let i=0;i<(first?8:2);i++)emit({tex:PUFF,blend:THREE.NormalBlending,color:0xffffff,pos:tmp.set(carX,4,carZ+pz+1),vel:new THREE.Vector3((Math.random()-.5)*2,2+Math.random()*2,-v*0.3-2),g:0,life:0.7,size:0.4,size1:1.4,alpha:0.7});
   let n=0;for(const o of tobs)if(o.wk&&!o.gone&&o.tk===trk&&o.z<carZ+pz&&o.z>carZ+pz-90){o.gone=true;n++;score+=10;floatText('+10',tmp.set(o.o.position.x,3,o.z),'#ffe08a')}
   n+=xingHorn();if(n)msg('Yol açıldı',true);else if(first)msg('Düüüt!')}
@@ -1593,6 +1593,14 @@ const SND=(()=>{let ctx=null,mst,sfxG,musG,ambG,eng=null,amb=null,musT=null,step
       src.onended=()=>{if(rad.src===src){rad.src=null;playTrack()}};rad.src=src;rad.i=i;rad.fail=false}catch(e){rad.fail=true}rad.busy=false}
   function nextTrack(){if(!ctx||!musOn)return;if(station>0){station=station%NTR+1;store.set('yol_st',station)}playTrack()}
   function setStation(n){station=n;store.set('yol_st',n);if(ctx&&musOn)playTrack()}
+  let HB=null,hv=null;
+  function hornBuf(){if(HB||!SM.trainhorn)return HB;const b=SM.trainhorn,sr=b.sampleRate,a=b.getChannelData(0),LS=Math.floor(0.6*sr),LE=Math.min(a.length,Math.floor(2.9*sr)),X=Math.floor(0.15*sr);
+    const o=ctx.createBuffer(1,a.length,sr),d=o.getChannelData(0);d.set(a);for(let i=0;i<X;i++){const t=i/X,j=LE-X+i;d[j]=a[j]*(1-t)+a[LS-X+i]*t}HB={b:o,ls:LS/sr,le:LE/sr};return HB}
+  function hornOn(){if(!ctx||!sfxOn)return;hornOff(0.03);const g=ctx.createGain(),t=ctx.currentTime;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.6,t+0.04);g.connect(sfxG);const h=hornBuf();let srcs=[];
+    if(h){const s=ctx.createBufferSource();s.buffer=h.b;s.loop=true;s.loopStart=h.ls;s.loopEnd=h.le;s.connect(g);s.start();srcs=[s]}
+    else for(const f of [233,294,349]){const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f;const og=ctx.createGain();og.gain.value=0.12;o.connect(og);og.connect(g);o.start();srcs.push(o)}
+    hv={g,srcs}}
+  function hornOff(fd=0.12){if(!hv||!ctx)return;const {g,srcs}=hv,t=ctx.currentTime;hv=null;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(Math.max(0.0001,g.gain.value),t);g.gain.exponentialRampToValueAtTime(0.0001,t+fd);for(const s of srcs)try{s.stop(t+fd+0.02)}catch(e){}}
   function xfade(b){const X=Math.floor(b.sampleRate*0.3),L=b.length-X;if(L<X*2)return b;const o=ctx.createBuffer(1,L,b.sampleRate),a=b.getChannelData(0),d=o.getChannelData(0);
     for(let i=0;i<L;i++)d[i]=a[i];for(let i=0;i<X;i++){const t=i/X;d[i]=a[i]*t+a[L+i]*(1-t)}return o}
   function mkLoop(k){const src=ctx.createBufferSource();src.buffer=SM[k];src.loop=true;const g=ctx.createGain();g.gain.value=0;src.connect(g);g.connect(ambG);src.start();LP[k]={src,g,v:0}}
@@ -1625,7 +1633,7 @@ const SND=(()=>{let ctx=null,mst,sfxG,musG,ambG,eng=null,amb=null,musT=null,step
   const PROF={bisiklet:[0,0],kurye:[70,0.6],motor:[95,1.1],spor:[80,1.4],taksi:[55,0.8],tir:[42,0.6],dolmus:[50,0.7],otobus:[40,0.55],itfaiye:[42,0.6],tank:[32,0.45],buldozer:[36,0.5],tirg:[38,0.55],planor:[110,1.3],tren:[30,0.35]};
   let clack=0;const CITYX=['buldozer','tren','tirg','planor'];
   const ENG={taksi:'car',dolmus:'car',kurye:'moto',motor:'moto',spor:'race',tir:'truck',otobus:'truck',itfaiye:'truck',tirg:'truck',buldozer:'truck',tank:'tank',tren:'rail',planor:'plane'};
-  function update(dt,st,md,v,hold,air,ex){if(!ctx)return;const t=ctx.currentTime,p=PROF[md]||[50,0.7];const live=(st==='play'||st==='count');const ek=ENG[md],mx=ex.max||20,r=Math.min(1.4,v/mx);
+  function update(dt,st,md,v,hold,air,ex){if(!ctx)return;const t=ctx.currentTime,p=PROF[md]||[50,0.7];const live=(st==='play'||st==='count');if(st!=='play'&&hv)hornOff();const ek=ENG[md],mx=ex.max||20,r=Math.min(1.4,v/mx);
     let sampled=false;for(const k of ['car','moto','race','truck','tank','rail','plane']){const on=live&&k===ek;if(LP[k]){loopSet(k,on?(k==='rail'?0.12+r*0.35:k==='plane'?(air?0.2+r*0.12:0.08+r*0.15)+(hold?0.06:0):0.16+r*0.12+(hold?0.1:0)):0,k==='rail'?0.6+r*0.6:k==='plane'?0.7+r*0.45+(hold?0.08:0):0.75+r*0.7);if(on)sampled=true}}
     loopSet('snow',live&&md==='buldozer'&&v>1?0.15+r*0.25:0,0.9+r*0.3);
     loopSet('police',live&&md==='motor'&&ex.gap!=null?Math.max(0,Math.min(0.35,(70-ex.gap)/120)):0);
@@ -1646,7 +1654,7 @@ const SND=(()=>{let ctx=null,mst,sfxG,musG,ambG,eng=null,amb=null,musT=null,step
   function setMus(on){musOn=on;store.set('yol_mus',on?1:0);if(ctx){musG.gain.setTargetAtTime(on?0.16:0,ctx.currentTime,0.2);radG.gain.setTargetAtTime(on?radLv:0,ctx.currentTime,0.2);if(on){if(!rad.src)playTrack()}else stopTrack()}}
   function musLevel(inGame){radLv=inGame?0.3:0.5;if(ctx&&musOn){musG.gain.setTargetAtTime(inGame?0.08:0.16,ctx.currentTime,0.5);radG.gain.setTargetAtTime(radLv,ctx.currentTime,0.5)}}
   function setCity(on){cityOn=on;store.set('yol_city',on?1:0)}
-  return {loaded:()=>Object.keys(SM).join(','),ctxState:()=>ctx?ctx.state:'none',play,update,setSfx,setMus,musLevel,setCity,setStation,nextTrack,get city(){return cityOn},get station(){return station},radio:()=>({i:rad.i,on:!!rad.src,fail:rad.fail}),get sfx(){return sfxOn},get mus(){return musOn}}})();
+  return {loaded:()=>Object.keys(SM).join(','),ctxState:()=>ctx?ctx.state:'none',play,update,hornOn,hornOff,setSfx,setMus,musLevel,setCity,setStation,nextTrack,get city(){return cityOn},get station(){return station},radio:()=>({i:rad.i,on:!!rad.src,fail:rad.fail}),get sfx(){return sfxOn},get mus(){return musOn}}})();
 let coastT=0;
 let lives=3,invT=0;
 const HEART='<svg viewBox="0 0 24 24"><path fill="#ff5a6a" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.4 1.1 4.1 2.3h3C14.2 6.1 15.6 5 17.6 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg>';
@@ -1750,7 +1758,7 @@ function start(m){
   updHud();updNitroB();updFireB();
 }
 function end(crashed){
-  SND.musLevel(false);  $('actB').style.display='none';$('hornB').style.display='none';tBrk=false;hornHold=false;$('hornB').classList.remove('on');$('req').style.display='none';$('heatP').style.display='none';$('nitroB').style.display='none';$('fireB').style.display='none';aim.visible=false;state='over';hold=false;ptrs.clear();$('siren').style.opacity=0;$('overTitle').textContent=endReason||(crashed?'Kaza yaptın!':'Süre bitti');
+  SND.musLevel(false);  $('actB').style.display='none';$('hornB').style.display='none';tBrk=false;hornHold=false;SND.hornOff();$('hornB').classList.remove('on');$('req').style.display='none';$('heatP').style.display='none';$('nitroB').style.display='none';$('fireB').style.display='none';aim.visible=false;state='over';hold=false;ptrs.clear();$('siren').style.opacity=0;$('overTitle').textContent=endReason||(crashed?'Kaza yaptın!':'Süre bitti');
   const spr=mode==='spor',ms=Math.round(raceT*1000),dnf=spr&&crashed;
   if(!prog.modes.includes(mode))prog.modes.push(mode);stat('games');stat('km',Math.max(0,-carZ)/1000);if(mode==='motor')stat('motkm',-carZ/1000,true);if(spr&&!dnf&&raceT<60)stat('sub60',1,true);
   const b=best(mode),rec=spr?(!dnf&&(!b||ms<b)):score>b;if(rec)setBest(mode,spr?ms:score);
@@ -1770,7 +1778,7 @@ document.querySelectorAll('.mode[data-mode]').forEach(b=>b.onclick=()=>{const m=
   $('dlgNo').onclick=()=>$('dlg').classList.add('hide')});
 const brkUp=()=>{tBrk=false;$('actB').classList.remove('hold')};$('actB').addEventListener('pointerup',brkUp);$('actB').addEventListener('pointercancel',brkUp);$('actB').addEventListener('lostpointercapture',brkUp);
 $('hornB').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{$('hornB').setPointerCapture(e.pointerId)}catch(_){}hornHold=true;hornT=0;$('hornB').classList.add('on');horn(true)});
-const hornUp=()=>{hornHold=false;$('hornB').classList.remove('on')};for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('hornB').addEventListener(ev,hornUp);
+const hornUp=()=>{hornHold=false;SND.hornOff();$('hornB').classList.remove('on')};for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('hornB').addEventListener(ev,hornUp);
 $('actB').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(mode==='tren'){try{$('actB').setPointerCapture(e.pointerId)}catch(_){}if(v>6)SND.play('brake');tBrk=true;$('actB').classList.add('hold');return}if(mode==='tirg')selektor();else if(mode==='planor')planeAct()});
 $('tutReset').onclick=()=>{store.set('yol_tut',0);msg('Öğretici bir sonraki oyunda gösterilecek')};
 let vibOn=store.get('yol_vib',1);
