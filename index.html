@@ -1366,7 +1366,7 @@ function makeTrain(){wg=[];const pb=player.userData.box;let off=pb.max.z;const u
     o.position.set(TRK[trk],0,carZ+zc);add(o);wg.push({o,off:zc,ci,c})}}
 function recolor(w){let ci;do{ci=Math.floor(Math.random()*4)}while(wg.some(q=>q!==w&&q.ci===ci)||ci===w.ci);w.ci=ci;w.c.material.color.set(TCOL[ci][1]);w.c.material.emissive.set(TCOL[ci][1])}
 function histX(z){for(let i=hist.length-1;i>0;i--){const a=hist[i],b=hist[i-1];if(z<=b.z&&z>=a.z){const t=(z-a.z)/Math.max(1e-4,b.z-a.z);return a.x+(b.x-a.x)*t}}return hist.length?hist[0].x:carX}
-const SW_L=24,MK_N=4,MK_S=26,swRailM=std(0xb8bec7,{roughness:.35,metalness:.8}),swSlM=std(0x4a3322,{roughness:.9}),swRailG=new THREE.BoxGeometry(0.12,0.16,1),swSlG=new THREE.BoxGeometry(1,0.14,0.34);
+const SW_L=20,MK_N=4,MK_S=26,swRailM=std(0xb8bec7,{roughness:.35,metalness:.8}),swSlM=std(0x4a3322,{roughness:.9}),swRailG=new THREE.BoxGeometry(0.12,0.16,1),swSlG=new THREE.BoxGeometry(1,0.14,0.34);
 const sstep=t=>t*t*(3-2*t);
 function swCurve(g,x0,x1){const N=16;for(const off of [-0.72,0.72])for(let i=0;i<N;i++){const t0=i/N,t1=(i+1)/N,ax=x0+(x1-x0)*sstep(t0)+off,az=-SW_L*t0,bx=x0+(x1-x0)*sstep(t1)+off,bz=-SW_L*t1;
     const r=new THREE.Mesh(swRailG,swRailM);r.scale.z=Math.hypot(bx-ax,bz-az)+0.04;r.position.set((ax+bx)/2,0.24,(az+bz)/2);r.rotation.y=Math.atan2(-(bx-ax),-(bz-az))+Math.PI;r.castShadow=true;g.add(r)}
@@ -1374,35 +1374,50 @@ function swCurve(g,x0,x1){const N=16;for(const off of [-0.72,0.72])for(let i=0;i
 const _mq=new THREE.Quaternion(),_mv=new THREE.Vector3(),_ms=new THREE.Vector3(),_me=new THREE.Euler();
 function swMats(out,x0,x1,zo){const N=12;for(const off of [-0.72,0.72])for(let i=0;i<N;i++){const t0=i/N,t1=(i+1)/N,ax=x0+(x1-x0)*sstep(t0)+off,az=zo-SW_L*t0,bx=x0+(x1-x0)*sstep(t1)+off,bz=zo-SW_L*t1;
   _me.set(0,Math.atan2(-(bx-ax),-(bz-az))+Math.PI,0);_mq.setFromEuler(_me);out.push(new THREE.Matrix4().compose(_mv.set((ax+bx)/2,0.24,(az+bz)/2),_mq,_ms.set(1,1,Math.hypot(bx-ax,bz-az)+0.04)))}}
-function spawnMakas(){const z=nextMkZ,ZL=MK_S*MK_N,g=new THREE.Group(),in_=new THREE.Group();g.add(in_);in_.position.z=ZL;
+const PADG=new THREE.PlaneGeometry(3.1,2.6).rotateX(-Math.PI/2);let zoneTpl=null,stnTpl=null,obTpl=null,wkTpl=null;const padMats={};
+function buildTpls(){if(zoneTpl)return;const ZL=MK_S*MK_N,in_=new THREE.Group();zoneTpl=in_;
   const mats=[];for(let j=0;j<MK_N;j++)for(let i=0;i<2;i++){swMats(mats,TRK[i],TRK[i+1],-j*MK_S);swMats(mats,TRK[i+1],TRK[i],-j*MK_S)}
   const rl=new THREE.InstancedMesh(swRailG,swRailM,mats.length);mats.forEach((m,i)=>rl.setMatrixAt(i,m));rl.castShadow=true;in_.add(rl);
   const n=Math.round(ZL/0.9);const sl=new THREE.InstancedMesh(swSlG,swSlM,n+1),m4=new THREE.Matrix4();for(let i=0;i<=n;i++)sl.setMatrixAt(i,m4.compose(_mv.set(0,0.1,-i*0.9),_mq.identity(),_ms.set(TRK[2]-TRK[0]+2.6,1,1)));sl.receiveShadow=true;in_.add(sl);
   for(const zz of [2,-ZL+2])for(const x of [TRK[0]-1.9,TRK[2]+1.9]){const st=new THREE.Group();const bx=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.5,0.4),std(0x2f3a45));bx.position.y=0.35;st.add(bx);
     const lp=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.3,0.3),new THREE.MeshStandardMaterial({color:zz>0?0x3fe07a:0xff5a3c,emissive:zz>0?0x2fd060:0xff3a1a,emissiveIntensity:1.5}));lp.position.y=0.85;st.add(lp);st.position.set(x,0,zz);in_.add(st)}
   for(const x of TRK){const d=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x3fe07a,transparent:true,opacity:0.85,depthWrite:false}));d.rotation.y=Math.PI/4;d.position.set(x,0.32,2.5);in_.add(d)}
-  const sAhead=nextStnZ<z&&nextStnZ>z-ZL-420,txt=sAhead?(nextStnSide<0?'← İSTASYON SOLDA':'İSTASYON SAĞDA →'):'MAKAS';
+  in_.position.z=ZL;
+  // station template (right side)
+  const sg=new THREE.Group();stnTpl=sg;const plat=new THREE.Mesh(new THREE.BoxGeometry(2.4,0.9,64),std(0x9aa0a8));plat.position.set(3.4+2.7,0.45,-6);plat.castShadow=plat.receiveShadow=true;sg.add(plat);
+  const ed=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.02,64),std(0xffd000));ed.position.set(3.4+1.65,0.91,-6);sg.add(ed);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(2.6,0.15,30),std(0x3a4a5c));roof.position.set(3.4+2.9,3.4,-6);roof.castShadow=true;sg.add(roof);
+  const pg=new THREE.BoxGeometry(0.15,2.5,0.15),pm=std(0x3a4a5c);for(let i=0;i<4;i++){const p=new THREE.Mesh(pg,pm);p.position.set(3.4+3.6,2.15,-18+i*8);sg.add(p)}
+  const post=new THREE.Mesh(new THREE.BoxGeometry(0.12,3,0.12),std(0x333333));post.position.set(3.4+1.9,1.5,0);sg.add(post);
+  for(let i=0;i<4;i++)padMats[i]=new THREE.MeshBasicMaterial({color:TCOL[i][1],transparent:true,opacity:0.75,depthWrite:false});
+  // barrier template
+  const o=new THREE.Group();obTpl=o;const b=new THREE.Mesh(new THREE.BoxGeometry(2.4,1.3,0.5),std(0xffffff));b.position.y=0.9;o.add(b);const stG=new THREE.BoxGeometry(0.5,1.32,0.52),stM=std(0xe63946);
+  for(let i=0;i<3;i++){const st=new THREE.Mesh(stG,stM);st.position.set(-0.8+i*0.8,0.9,0);o.add(st)}const lgG=new THREE.BoxGeometry(0.15,0.9,0.15),lgM=std(0x333333);for(const sx of [-1,1]){const p=new THREE.Mesh(lgG,lgM);p.position.set(sx*1,0.45,0);o.add(p)}
+  // workers template
+  const w=new THREE.Group();wkTpl=w;const om=new Map();for(let i=0;i<2;i++){const p=M.person.clone();p.position.set(-0.6+i*1.2,0.25,0);p.rotation.y=i*2.2;
+    p.traverse(k=>{if(k.isMesh){if(!om.has(k.material)){const m=k.material.clone();m.color.lerp(new THREE.Color(0xff7a00),0.55);om.set(k.material,m)}k.material=om.get(k.material)}});w.add(p)}
+  const warm=new THREE.Group();for(const t of [zoneTpl,stnTpl,obTpl,wkTpl])warm.add(t.clone());warm.position.set(0,0,carZ-30);scene.add(warm);try{renderer.compile(scene,cam)}catch(e){}scene.remove(warm)}
+function spawnMakas(){buildTpls();const z=nextMkZ,ZL=MK_S*MK_N,g=new THREE.Group(),in_=zoneTpl.clone();g.add(in_);  const sAhead=nextStnZ<z&&nextStnZ>z-ZL-420,txt=sAhead?(nextStnSide<0?'← İSTASYON SOLDA':'İSTASYON SAĞDA →'):'MAKAS';
   const lb=label(txt,sAhead?'#ffc93c':'#3fe07a',sAhead?'#3a2600':'#08311a',sAhead?6:2.2,sAhead?700:256,56);lb.position.set(sAhead?nextStnSide*1.7:TRK[2]+1.9,sAhead?4.2:2.8,2);in_.add(lb);
   g.position.z=z-ZL;add(g);mks.push({g,z,zl:ZL})}
-function spawnTObs(z,tk){if(Math.random()<0.45)return spawnWorkers(z,tk);const o=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(2.4,1.3,0.5),std(0xffffff));b.position.y=0.9;o.add(b);
-  for(let i=0;i<3;i++){const st=new THREE.Mesh(new THREE.BoxGeometry(0.5,1.32,0.52),std(0xe63946));st.position.set(-0.8+i*0.8,0.9,0);o.add(st)}
-  for(const sx of [-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.9,0.15),std(0x333333));p.position.set(sx*1,0.45,0);o.add(p)}
+function horn(){if(state!=='play'||mode!=='tren'||hornCd>0)return;hornCd=0.8;vib(20);$('hornB').classList.add('on');setTimeout(()=>$('hornB').classList.remove('on'),250);
+  const pz=player.userData.box.min.z;for(let i=0;i<10;i++)emit({tex:PUFF,blend:THREE.NormalBlending,color:0xffffff,pos:tmp.set(carX,4,carZ+pz+1),vel:new THREE.Vector3((Math.random()-.5)*2,2+Math.random()*2,-v*0.3-2),g:0,life:0.7,size:0.4,size1:1.4,alpha:0.7});
+  let n=0;for(const o of tobs)if(o.wk&&!o.gone&&o.tk===trk&&o.z<carZ+pz&&o.z>carZ+pz-90){o.gone=true;n++;score+=10;floatText('+10',tmp.set(o.o.position.x,3,o.z),'#ffe08a')}
+  msg(n?'Düüüt! İşçiler çekildi':'Düüüt!',!!n)}
+function spawnWorkers(z,tk){const o=wkTpl.clone();
+  const lb=label('!','#ff9a1f','#fff',1,128,96);lb.position.y=2.6;o.add(lb);o.position.set(TRK[tk],0,z);add(o);tobs.push({o,z,tk,wk:true})}
+function spawnTObs(z,tk){buildTpls();if(Math.random()<0.45)return spawnWorkers(z,tk);const o=obTpl.clone();
   const lb=label('!','#ff5a3c','#fff',1,128,96);lb.position.y=2.6;o.add(lb);o.position.set(TRK[tk],0,z);add(o);tobs.push({o,z,tk})}
-function spawnStation(){const z=nextStnZ,side=nextStnSide,tk=side<0?0:2,g=new THREE.Group();
-  const plat=new THREE.Mesh(new THREE.BoxGeometry(2.4,0.9,64),std(0x9aa0a8));plat.position.set(side*(3.4+2.7),0.45,-6);plat.castShadow=plat.receiveShadow=true;g.add(plat);
-  const ed=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.02,64),std(0xffd000));ed.position.set(side*(3.4+1.65),0.91,-6);g.add(ed);
-  const roof=new THREE.Mesh(new THREE.BoxGeometry(2.6,0.15,30),std(0x3a4a5c));roof.position.set(side*(3.4+2.9),3.4,-6);roof.castShadow=true;g.add(roof);
-  for(let i=0;i<4;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(0.15,2.5,0.15),std(0x3a4a5c));p.position.set(side*(3.4+3.6),2.15,-18+i*8);g.add(p)}
+function spawnStation(){buildTpls();const z=nextStnZ,side=nextStnSide,tk=side<0?0:2,g=new THREE.Group();const t=stnTpl.clone();t.scale.x=side;g.add(t);
   const ci=wg.length?wg[Math.floor(Math.random()*wg.length)].ci:0,col=TCOL[ci];
-  const pad=new THREE.Mesh(new THREE.PlaneGeometry(3.1,2.6).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:col[1],transparent:true,opacity:0.75,depthWrite:false}));pad.position.set(TRK[tk],0.32,0);g.add(pad);
-  const post=new THREE.Mesh(new THREE.BoxGeometry(0.12,3,0.12),std(0x333333));post.position.set(side*(3.4+1.9),1.5,0);g.add(post);
+  const pad=new THREE.Mesh(PADG,padMats[ci]);pad.position.set(TRK[tk],0.32,0);g.add(pad);
   const lb=label(col[0],col[2],'#fff',2.6,320,64);lb.position.set(side*(3.4+1.9),3.4,0);g.add(lb);
   g.position.z=z;add(g);stn={g,z,side,tk,ci,done:false,lb}}
 let swQ=0;
 function trainSwipe(dir){if(loadT>0)return;if(sw){swQ=dir;return}const pz=player.userData.box.min.z,fz=carZ+pz;const nt=Math.max(0,Math.min(2,trk+dir));if(nt===trk)return;
-  let cs=null;for(const m of mks){if(!m.zl)continue;for(let j=0;j<MK_N;j++){const c=m.z-j*MK_S;if(c<=fz+3&&c>fz-45&&(cs===null||c>cs))cs=c}}
-  if(cs===null){msg('Makas bölgesinde hat değiştirebilirsin');return}
-  sw={x0:TRK[trk],x1:TRK[nt],z0:Math.min(cs,fz)-pz};trk=nt;vib(10)}
+  const m=mks.find(m=>m.zl&&fz<m.z+18&&fz>m.z-m.zl+6);
+  if(!m){msg('Makas bölgesinde hat değiştirebilirsin');return}
+  sw={x0:TRK[trk],x1:TRK[nt],z0:Math.min(m.z,fz)-pz};trk=nt;vib(10)}
 function updTrain(dt){
   if(sw){const t=Math.min(1,Math.max(0,(sw.z0-carZ)/SW_L)),k=sstep(t);carX=sw.x0+(sw.x1-sw.x0)*k;const d=(sw.x1-sw.x0)*6*t*(1-t)/SW_L;player.position.x=carX;player.rotation.y=-Math.atan(d)*-1*-1;latV=0;if(t>=1){sw=null;if(swQ){const q=swQ;swQ=0;trainSwipe(q)}}}
   tgtX=sw?carX:TRK[trk];
