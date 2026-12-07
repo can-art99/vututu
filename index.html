@@ -271,6 +271,31 @@ html,body{overscroll-behavior:none}
 #actB.hold svg,#actB:active svg,#hornB.on svg,#hornB:active svg{stroke:#0e121a;filter:none}
 #actB.hold small,#hornB.on small{color:#0e121a}
 #actB svg{filter:none}#hornB svg{stroke:rgb(var(--c))}
+
+/* ---- home v2 ---- */
+#menu[data-v="home"] .brand .logo h1{display:flex!important}
+#menu[data-v="home"] .brand .gear{display:none}
+.hcar{position:relative;border-radius:26px;background:rgba(20,26,40,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);padding:10px 14px 16px;margin:0 0 10px;touch-action:pan-y}
+.hthumb{height:170px;display:flex;align-items:center;justify-content:center;background:radial-gradient(55% 60% at 50% 65%,color-mix(in srgb,var(--a,#ffc233) 38%,transparent),transparent 75%)}
+.hthumb img{max-width:82%;max-height:100%;object-fit:contain;transition:transform .25s,opacity .2s}
+.hcar b{display:block;font-size:26px;font-weight:800;color:#fff;margin-top:2px}
+.hcar>span{display:block;font-size:14px;color:rgba(255,255,255,.62);margin-top:3px;min-height:18px}
+.hcmeta{display:flex;justify-content:center;gap:8px;margin-top:10px;min-height:26px}
+.hcmeta em{font-style:normal;font-size:13px;font-weight:700;color:#ffd34d;background:rgba(255,255,255,.08);border-radius:10px;padding:5px 10px}.hcmeta em:empty{display:none}
+.hcLock{display:none;align-items:center;gap:6px;font-style:normal;font-size:13px;font-weight:700;color:#fff;background:rgba(255,255,255,.08);border-radius:10px;padding:5px 10px}.hcar.locked .hcLock{display:inline-flex}.hcar.locked img{opacity:.55}
+.har{position:absolute;top:76px;z-index:2;width:40px;height:40px;border-radius:14px;border:0;background:rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;cursor:pointer;left:10px}.har.r{left:auto;right:10px}
+.har svg,.hquick svg,.bnav svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hdots{display:flex;justify-content:center;gap:5px;margin:0 0 14px}.hdots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.25);transition:width .2s}.hdots i.on{width:18px;background:#ffc233}
+.hplay{width:100%}
+.bnav{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}
+.bnav button{border:0;background:none;color:rgba(255,255,255,.65);font:inherit;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:4px}
+.bnav svg{width:24px;height:24px}
+.cats{display:flex;gap:6px;margin:0 0 10px;overflow-x:auto;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;background:rgba(255,255,255,.08);color:#fff;cursor:pointer}.cats button.on{background:#fff;color:#121725}
+#menu[data-v="home"] .cats{display:none}
+.grid .mode,.grid .mode.half{grid-column:span 2!important}
+.grid .mode .thumb{height:62px}
+.grid .mode.hid{display:none}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
@@ -319,12 +344,20 @@ html,body{overscroll-behavior:none}
       <div class="bright"><div class="coins" title="Paran"><i class="coin"></i><span id="coinV">0</span></div><button class="gear" id="shopB" aria-label="Market"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1.4 11.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/></svg></button><button class="gear" id="achB" aria-label="Başarımlar"><svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 4M17 6h2.5a2.5 2.5 0 0 1-2.5 4M12 13v4M8.5 20h7"/></svg><i class="dot" id="achDot"></i></button><button class="gear" id="gearB" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     </div>
     <div class="home">
-      <div class="hlogo"><i class="puffs"><b></b><b></b><b></b></i><span class="wm">vu<span>tu</span>tu</span></div>
-      <p class="htag">Şehirde işini bitir.</p>
+      <div class="hcar" id="hcar">
+        <button class="har" id="harL" aria-label="Önceki"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="har r" id="harR" aria-label="Sonraki"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        <div class="hthumb" id="hthumb"><img id="hcImg" alt=""></div>
+        <b id="hcName">Taksi</b><span id="hcDesc"></span>
+        <div class="hcmeta"><em id="hcBest"></em><i class="hcLock" id="hcLock"><i class="coin"></i><span id="hcPrice"></span></i></div>
+      </div>
+      <div class="hdots" id="hdots"></div>
       <button class="btn hplay" id="playB">OYNA</button>
-      <button class="hquick" id="quickB"><span id="quickT">Taksi ile devam et</span><i>›</i></button>
+      <button class="hquick" id="quickB"><span id="quickT">Tüm araçlar</span><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></button>
+      <div class="bnav"><button data-t="shopB"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1.4 11.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/></svg>Market</button><button data-t="achB"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/></svg>Başarım</button><button data-t="gearB"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg>Ayarlar</button></div>
     </div>
-    <div class="pickh"><button class="gear" id="backB" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Araç seç</b></div>
+    <div class="pickh"><button class="gear" id="backB" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Garaj</b></div>
+    <div class="cats" id="cats"><button class="on" data-c="all">Tümü</button><button data-c="sehir">Şehir</button><button data-c="is">İş</button><button data-c="ozel">Özel</button></div>
     <div class="grid">
       <button class="mode" data-mode="bisiklet" style="--a:#e0475b"><div class="thumb"><img id="th-bisiklet" alt=""></div><b>Bisiklet</b><span>Zıpla, engelleri aş</span><em id="bestBisiklet"></em><i class="price"><i class="coin"></i><span id="pr-bisiklet"></span></i></button>
       <button class="mode" data-mode="kurye" style="--a:#ff8a3d"><div class="thumb"><img id="th-kurye" alt=""></div><b>Scooter</b><span>Paketi soğumadan teslim et</span><em id="bestKurye"></em><i class="price"><i class="coin"></i><span id="pr-kurye"></span></i></button>
@@ -703,13 +736,25 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
 if(['taksi','otobus','tir','motor'].some(m=>store.get('yol_tut_'+m,0)))store.set('yol_tut',1);
 let coins=store.get('yol_coins',0),unlocked=store.get('yol_unlocked',['bisiklet']);
 for(const m of Object.keys(PRICE))if(!unlocked.includes(m)&&best(m)>0)unlocked.push(m);store.set('yol_unlocked',unlocked);
-const showView=v=>{$('menu').dataset.v=v;if(v==='home'){const lm=store.get('yol_last',null);const q=$('quickB');if(lm&&NAMES[lm]){q.style.display='';$('quickT').textContent=NAMES[lm]+' ile devam et'}else q.style.display='none'}};
+const HORD=[...document.querySelectorAll('.mode[data-mode]')].map(b=>b.dataset.mode);let hIdx=Math.max(0,HORD.indexOf(store.get('yol_last','taksi')));
+function hShow(){const m=HORD[hIdx],t=document.querySelector('.mode[data-mode="'+m+'"]');$('hcName').textContent=NAMES[m];$('hcDesc').textContent=t.querySelector('span').textContent;
+  $('hcBest').textContent=t.querySelector('em').textContent;$('hcar').classList.toggle('locked',!isOpen(m));$('hcPrice').textContent=PRICE[m];$('hthumb').style.setProperty('--a',t.style.getPropertyValue('--a'));
+  const src=$('th-'+m).src;if(src)$('hcImg').src=src;[...$('hdots').children].forEach((d,i)=>d.className=i===hIdx?'on':'')}
+function hMove(d){hIdx=(hIdx+d+HORD.length)%HORD.length;vib(6);const im=$('hcImg');im.style.transform='translateX('+(-d*30)+'px)';im.style.opacity='0';setTimeout(()=>{hShow();im.style.transition='none';im.style.transform='translateX('+(d*30)+'px)';requestAnimationFrame(()=>{im.style.transition='';im.style.transform='';im.style.opacity=''})},120)}
+HORD.forEach(()=>$('hdots').appendChild(document.createElement('i')));
+for(const m of HORD)$('th-'+m).addEventListener('load',()=>{if(HORD[hIdx]===m)hShow()});
+$('harL').onclick=e=>{e.stopPropagation();hMove(-1)};$('harR').onclick=e=>{e.stopPropagation();hMove(1)};
+{let sx=null;$('hcar').addEventListener('pointerdown',e=>{sx=e.clientX});$('hcar').addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>35)hMove(e.clientX<sx?1:-1);sx=null})}
+for(const b of document.querySelectorAll('.bnav button'))b.onclick=()=>$(b.dataset.t).click();
+const CAT={sehir:['bisiklet','kurye','motor','taksi','dolmus','otobus'],is:['tir','itfaiye','buldozer','tirg'],ozel:['spor','tank','planor','tren']};
+for(const c of document.querySelectorAll('#cats button'))c.onclick=()=>{for(const x of document.querySelectorAll('#cats button'))x.classList.toggle('on',x===c);const k=c.dataset.c;for(const t of document.querySelectorAll('.grid .mode[data-mode]'))t.classList.toggle('hid',k!=='all'&&!CAT[k].includes(t.dataset.mode))};
+const showView=v=>{$('menu').dataset.v=v;if(v==='home'){const lm=store.get('yol_last',null);if(lm&&HORD.includes(lm))hIdx=HORD.indexOf(lm);hShow()}};
 const isOpen=m=>TEST_ALL_OPEN||unlocked.includes(m);
 function renderMenu(){showBest();$('coinV').textContent=coins;
   for(const b of document.querySelectorAll('.mode[data-mode]')){const m=b.dataset.mode;const lk=!isOpen(m);b.classList.toggle('locked',lk);b.classList.toggle('can',lk&&coins>=PRICE[m]);$('pr-'+m).textContent=PRICE[m]}}
 function showBest(){for(const [m,id] of [['taksi','bestTaksi'],['tir','bestTir'],['otobus','bestOtobus'],['motor','bestMotor'],['itfaiye','bestItfaiye'],['dolmus','bestDolmus'],['tirg','bestTirg'],['planor','bestPlanor'],['tren','bestTren']])$(id).textContent=best(m)?'★ '+best(m):'';$('bestSpor').textContent=best('spor')?'★ '+fmtT(best('spor')/1000):'';$('bestTank').textContent=best('tank')?'★ '+best('tank'):'';$('bestKurye').textContent=best('kurye')?'★ '+best('kurye'):'';$('bestBisiklet').textContent=best('bisiklet')?'★ '+best('bisiklet'):'';$('bestBuldozer').textContent=best('buldozer')?'★ '+best('buldozer'):''}
 function fmtT(t){const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)}
-renderMenu();makeThumbs();showView('home');$('playB').onclick=()=>{vib(10);showView('pick')};$('backB').onclick=()=>showView('home');$('quickB').onclick=()=>{const lm=store.get('yol_last',null);if(lm&&isOpen(lm))start(lm);else showView('pick')};
+renderMenu();makeThumbs();showView('home');$('playB').onclick=()=>{vib(10);document.querySelector('.mode[data-mode="'+HORD[hIdx]+'"]').click()};$('backB').onclick=()=>showView('home');$('quickB').onclick=()=>{vib(6);showView('pick')};
 {try{const g=new THREE.Group();let i=0;for(const k of Object.keys(M)){const o=M[k].clone();o.position.set((i%5-2)*3,0,-8-Math.floor(i/5)*6);i++;g.add(o)}for(const p of Object.values(players)){const o=p.clone();o.visible=true;o.position.set((i%5-2)*3,0,-8-Math.floor(i/5)*6);i++;g.add(o)}
   scene.add(g);g.updateMatrixWorld(true);renderer.compile(scene,cam);renderer.render(scene,cam);scene.remove(g)}catch(e){}}
 /* ---------- market & başarımlar ---------- */
