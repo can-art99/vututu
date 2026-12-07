@@ -223,6 +223,13 @@ html,body{overscroll-behavior:none}
 .set{margin:0 0 14px;text-align:left}.set small{display:block;font-size:12px;color:rgba(255,255,255,.6);margin:0 0 7px 2px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:rgba(255,255,255,.07);padding:4px;border-radius:14px}
 .seg button{border:0;border-radius:10px;padding:10px 0;font:inherit;font-weight:700;font-size:14px;background:transparent;color:#fff;cursor:pointer}
+.rrow{display:flex;gap:8px}
+.rtog{flex:none;width:104px;border:0;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:800;font-size:14px;background:rgba(255,255,255,.07);color:#fff;cursor:pointer}
+.rtog i{width:10px;height:10px;border-radius:50%;background:#7a8090}.rtog.on{background:#ffc233;color:#2a1c00}.rtog.on i{background:#2a1c00}
+.rstep{flex:1;display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.07);padding:4px;border-radius:14px;transition:opacity .2s}.rstep.dim{opacity:.4}
+.rstep b{flex:1;text-align:center;font-size:15px;font-weight:800;white-space:nowrap}
+.rstep button{width:40px;height:38px;border:0;border-radius:10px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.rstep svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .seg button.on{background:#ffc233;color:#2a1c00}
 .card .cr{margin:12px 0 4px}
 #count{position:fixed;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;font-size:110px;font-weight:900;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.45)}
@@ -406,8 +413,7 @@ html,body{overscroll-behavior:none}
     <p class="ttl">Ayarlar</p>
     <div class="set"><small>Grafik kalitesi</small><div class="seg" id="qSeg"><button data-q="auto">Otomatik</button><button data-q="high">Yüksek</button><button data-q="low">Düşük</button></div></div>
     <div class="set"><small>Ses efektleri</small><div class="seg" id="sSeg"><button data-s="1">Açık</button><button data-s="0">Kapalı</button></div></div>
-    <div class="set"><small>Müzik</small><div class="seg" id="mSeg"><button data-m="1">Açık</button><button data-m="0">Kapalı</button></div></div>
-    <div class="set"><small>Radyo kanalı</small><div class="seg" id="rSeg"><button data-r="0">Karışık</button><button data-r="1">1</button><button data-r="2">2</button><button data-r="3">3</button><button data-r="4">4</button><button data-r="5">5</button></div></div>
+    <div class="set"><small>Radyo</small><div class="rrow"><button id="radOn" class="rtog"><i></i><span>Açık</span></button><div class="rstep" id="rStep"><button id="stPrev" aria-label="Önceki kanal"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="stName">Karışık</b><button id="stNext" aria-label="Sonraki kanal"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div></div>
     <div class="set"><small>Şehir sesi</small><div class="seg" id="cSeg"><button data-c="1">Açık</button><button data-c="0">Kapalı</button></div></div>
     <div class="set"><small>Titreşim</small><div class="seg" id="vSeg"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
     <button class="btn sec" id="tutReset">Öğreticiyi tekrar göster</button>
@@ -1590,10 +1596,10 @@ const SND=(()=>{let ctx=null,mst,sfxG,musG,ambG,eng=null,amb=null,musT=null,step
   async function getAB(k){if(document.documentElement.dataset.glb==='1')return await (await fetch('sounds/'+k+'.mp3')).arrayBuffer();const t=await (await fetch('sounds/'+k+'.txt')).text();return Uint8Array.from(atob(t.trim()),c=>c.charCodeAt(0)).buffer}
   const NTR=5;
   function stopTrack(){if(rad.src){try{rad.src.onended=null;rad.src.stop()}catch(e){}try{rad.src.disconnect()}catch(e){}rad.src=null}}
-  async function playTrack(force){if(!ctx||!musOn||rad.busy)return;let i=station>0?station-1:force!=null?force:(rad.i<0?Math.floor(Math.random()*NTR):(rad.i+1+Math.floor(Math.random()*(NTR-1)))%NTR);
+  async function playTrack(force){if(!ctx||!musOn)return;if(rad.busy){rad.pend=true;return}let i=station>0?station-1:force!=null?force:(rad.i<0?Math.floor(Math.random()*NTR):(rad.i+1+Math.floor(Math.random()*(NTR-1)))%NTR);
     rad.busy=true;try{const b=await new Promise(async(ok,no)=>{try{ctx.decodeAudioData(await getAB('m'+(i+1)),ok,no)}catch(e){no(e)}});if(!musOn){rad.busy=false;return}
       stopTrack();const src=ctx.createBufferSource();src.buffer=b;src.loop=station>0;const g=ctx.createGain();src.connect(g);g.connect(radG);g.gain.setValueAtTime(0.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(1,ctx.currentTime+1.2);src.start();
-      src.onended=()=>{if(rad.src===src){rad.src=null;playTrack()}};rad.src=src;rad.i=i;rad.fail=false}catch(e){rad.fail=true}rad.busy=false}
+      src.onended=()=>{if(rad.src===src){rad.src=null;playTrack()}};rad.src=src;rad.i=i;rad.fail=false}catch(e){rad.fail=true}rad.busy=false;if(rad.pend){rad.pend=false;playTrack()}}
   function nextTrack(){if(!ctx||!musOn)return;if(station>0){station=station%NTR+1;store.set('yol_st',station)}playTrack()}
   function setStation(n){station=n;store.set('yol_st',n);if(ctx&&musOn)playTrack()}
   let HB=null,hv=null;
@@ -1787,18 +1793,19 @@ $('tutReset').onclick=()=>{store.set('yol_tut',0);msg('Öğretici bir sonraki oy
 let vibOn=store.get('yol_vib',1);
 addEventListener('click',e=>{const b=e.target.closest('button');if(b&&state!=='play')SND.play(b.matches('.mode,#playB')?'select':'click')},true);
 const vib=ms=>{if(vibOn&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
-function drawSet(){drawRad();document.querySelectorAll('#sSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.s===(SND.sfx?1:0)));document.querySelectorAll('#mSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.m===(SND.mus?1:0)));document.querySelectorAll('#qSeg button').forEach(b=>b.classList.toggle('on',b.dataset.q===qset));document.querySelectorAll('#rSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.r===SND.station));document.querySelectorAll('#cSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.c===(SND.city?1:0)));document.querySelectorAll('#vSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.v===+vibOn))}
+function drawSet(){drawRad();document.querySelectorAll('#sSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.s===(SND.sfx?1:0)));document.querySelectorAll('#mSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.m===(SND.mus?1:0)));document.querySelectorAll('#qSeg button').forEach(b=>b.classList.toggle('on',b.dataset.q===qset));$('radOn').classList.toggle('on',SND.mus);$('radOn').querySelector('span').textContent=SND.mus?'Açık':'Kapalı';$('rStep').classList.toggle('dim',!SND.mus);$('stName').textContent=SND.station?'Kanal '+SND.station:'Karışık';document.querySelectorAll('#cSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.c===(SND.city?1:0)));document.querySelectorAll('#vSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.v===+vibOn))}
 $('gearB').onclick=()=>{drawSet();$('settings').classList.remove('hide')};
 $('setClose').onclick=()=>$('settings').classList.add('hide');
 document.querySelectorAll('#qSeg button').forEach(b=>b.onclick=()=>{if(b.dataset.q===qset)return;try{localStorage.setItem('yol_q',b.dataset.q);localStorage.removeItem('yol_lowq')}catch(e){}location.reload()});
 document.querySelectorAll('#sSeg button').forEach(b=>b.onclick=()=>{SND.setSfx(!!+b.dataset.s);drawSet();SND.play('click')});
 document.querySelectorAll('#mSeg button').forEach(b=>b.onclick=()=>{SND.setMus(!!+b.dataset.m);drawSet()});
-document.querySelectorAll('#rSeg button').forEach(b=>b.onclick=()=>{SND.setStation(+b.dataset.r);if(!SND.mus)SND.setMus(true);drawSet()});
+$('radOn').onclick=()=>{SND.setMus(!SND.mus);drawSet()};
+const stStep=d=>{const n=(SND.station+d+6)%6;SND.setStation(n);if(!SND.mus)SND.setMus(true);drawSet()};$('stPrev').onclick=()=>stStep(-1);$('stNext').onclick=()=>stStep(1);
 document.querySelectorAll('#cSeg button').forEach(b=>b.onclick=()=>{SND.setCity(!!+b.dataset.c);drawSet()});
 function drawRad(){$('radB').classList.toggle('off',!SND.mus)}drawRad();
 $('radB').addEventListener('pointerdown',e=>{e.stopPropagation()});
 $('radB').onclick=e=>{e.stopPropagation();SND.setMus(!SND.mus);drawRad();msg(SND.mus?'Radyo açık':'Radyo kapalı');vib(10)};
-$('radNext').onclick=()=>{if(!SND.mus)SND.setMus(true);else SND.nextTrack();drawRad();msg(SND.station?'Radyo '+SND.station:'Sonraki şarkı')};
+$('radNext').onclick=()=>{if(!SND.mus)SND.setMus(true);else SND.nextTrack();drawRad();msg(SND.station?'Kanal '+SND.station:'Sonraki şarkı')};
 document.querySelectorAll('#vSeg button').forEach(b=>b.onclick=()=>{vibOn=+b.dataset.v;store.set('yol_vib',vibOn);drawSet();vib(30)});
 $('shareB').onclick=async()=>{const txt=mode==='spor'&&endReason==='Bitiş!'?'Vututu\'da Spor Araba modunda 2 km\'yi '+fmtT(raceT)+' sürede bitirdim! Sen kaçta bitirirsin?':'Vututu\'da '+NAMES[mode]+' modunda '+score+' puan yaptım! Sen kaç yaparsın?';const url=location.href.split('#')[0];
   try{if(navigator.share){await navigator.share({title:'Vututu',text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}
