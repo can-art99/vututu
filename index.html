@@ -426,7 +426,7 @@ html,body{overscroll-behavior:none}
       <div class="swr" data-k="vib"><span>Titreşim</span><i class="sw"></i></div>
     </div></div>
     <button class="btn sec" id="tutReset">Öğreticiyi tekrar göster</button>
-    <details class="cr"><summary>Emeği geçenler</summary><div id="credits">3D modeller (Poly Pizza, CC-BY / CC0; Taksi, Kamyon, Tank, Otobüs, Motor, İtfaiye, Dolmuş: Vututu özel tasarım): Truck (Zsky), Bus (Poly by Google), Character Animated, Car, Police Car, Traffic Light, Path Straight, Traffic Cone (Quaternius), Car, Stop sign, Fire hydrant (Poly by Google), Bus stop sign (dook), Building Red Corner, Brown Building (J-Toastie), Large Building (Kenney), Building (Kay Lousberg), Trash Can, Flower Pot (Zsky), Tree (Marc Solà), SD Macross Factory Worker (Tipatat Chennavasin), Vespa (Jasmine Roberts), Fire Truck (Ivan Klus), Ambulance (Poly by Google), Town Sign (Quaternius), Van (jeremy), Spor araba (Ignition Labs), Tank (KolosStudios), Old Car (Attila Dobák), Sports Car, Pickup Truck, Big Building (Quaternius), Van, Football helmet (Poly by Google), Large Building (Kenney), Bench (Ev Amitay), Bus Stop (Zsky), poodle on motorcycle (Syl), VR-Mobil (Vladimir Ilic), Scooter, Bike (Poly by Google), Package (Quaternius), Cargo Train (Quaternius), High Speed Train (Quaternius), Railroad Crossing (Jair Trejo), Rock (Quaternius), Rocks (Pixel), Mountain (Poly by Google), Bulldozer (Poly by Google), Cargo Truck (J-Toastie), Small Airplane (Vojtěch Balák).</div></details>
+    <details class="cr"><summary>Emeği geçenler</summary><div id="credits">3D modeller (Poly Pizza, CC-BY / CC0; Taksi, Kamyon, Tank, Otobüs, Motor, İtfaiye, Dolmuş, Buldozer, Tır, Planör, Tren, Spor Araba, Scooter, Bisiklet, egzoz dumanı: Vututu özel tasarım): Truck (Zsky), Bus (Poly by Google), Character Animated, Car, Police Car, Traffic Light, Path Straight, Traffic Cone (Quaternius), Car, Stop sign, Fire hydrant (Poly by Google), Bus stop sign (dook), Building Red Corner, Brown Building (J-Toastie), Large Building (Kenney), Building (Kay Lousberg), Trash Can, Flower Pot (Zsky), Tree (Marc Solà), SD Macross Factory Worker (Tipatat Chennavasin), Vespa (Jasmine Roberts), Fire Truck (Ivan Klus), Ambulance (Poly by Google), Town Sign (Quaternius), Van (jeremy), Spor araba (Ignition Labs), Tank (KolosStudios), Old Car (Attila Dobák), Sports Car, Pickup Truck, Big Building (Quaternius), Van, Football helmet (Poly by Google), Large Building (Kenney), Bench (Ev Amitay), Bus Stop (Zsky), poodle on motorcycle (Syl), VR-Mobil (Vladimir Ilic), Scooter, Bike (Poly by Google), Package (Quaternius), Cargo Train (Quaternius), High Speed Train (Quaternius), Railroad Crossing (Jair Trejo), Rock (Quaternius), Rocks (Pixel), Mountain (Poly by Google), Bulldozer (Poly by Google), Cargo Truck (J-Toastie), Small Airplane (Vojtěch Balák).</div></details>
     <button class="btn" id="setClose">Kapat</button>
   </div>
 </div>
@@ -555,7 +555,7 @@ const ROAD_W=12.8,HALF=6.4,LANE=4.8,INNER=1.6,ONC=[-1.6,-4.8],LANES=[-4.8,-1.6,1
 const CURB=6.45,WALK_W=4,FRONT=10.75,PASS_X=7.7,PAD_X=8.8,STOP_X=7.0;
 const CFG={taksi:{acc:12,brake:20,max:24,time:75},tir:{acc:8,brake:11,max:20,time:75},otobus:{acc:7,brake:13,max:18,time:75},motor:{acc:15,brake:14,max:31,time:9999},itfaiye:{acc:8,brake:12,max:21,time:75},dolmus:{acc:10,brake:16,max:21,time:75},spor:{acc:17,brake:22,max:36,time:9999},tank:{acc:8,brake:14,max:19,time:75},kurye:{acc:8,brake:15,max:15.3,time:75},bisiklet:{acc:7,brake:12,max:13.9,time:75},buldozer:{acc:6,brake:12,max:10.5,time:75},tirg:{acc:6,brake:9,max:21,time:75},planor:{acc:7,brake:7,max:26,time:90},tren:{acc:5,brake:7.5,max:34,time:90}};
 const KUR_Y=0.04,KUR_Z=-0.03,BIKE_Y=0.3,BIKE_Z=0.32,RIDER_Y=0.02,RIDER_Z=-0.18,HELM_ROT=0,SHELTER_ROT=Math.PI,MOTO_ROT=0;
-const ROT={taxi:Math.PI,vtir:Math.PI,vtank:Math.PI,vbus:Math.PI,vmotor:Math.PI,vfire:Math.PI,vdolmus:Math.PI,truck:Math.PI,bus:Math.PI,sports:Math.PI,tank:Math.PI,poodle:Math.PI,moped:Math.PI,bike:Math.PI,bulldozer:Math.PI,cargotruck:Math.PI,trainfront:Math.PI};
+const ROT={taxi:Math.PI,vbuld:Math.PI,vtirg:Math.PI,vplane:Math.PI/2,vtren:Math.PI,vspor:Math.PI,vscoot:Math.PI,vbike:Math.PI,vtir:Math.PI,vtank:Math.PI,vbus:Math.PI,vmotor:Math.PI,vfire:Math.PI,vdolmus:Math.PI,truck:Math.PI,bus:Math.PI,sports:Math.PI,tank:Math.PI,poodle:Math.PI,moped:Math.PI,bike:Math.PI,bulldozer:Math.PI,cargotruck:Math.PI,trainfront:Math.PI};
 const CAP=12;
 const std=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:0.85,metalness:0,...o});
 const GEOC=new Map();function G(t,...a){const k=t+'|'+a.map(v=>typeof v==='number'?Math.round(v*100)/100:v).join(',');let g=GEOC.get(k);if(!g){g=new THREE[t+'Geometry'](...a);GEOC.set(k,g)}return g}
@@ -627,7 +627,7 @@ function prep(src,{len,height,rot=0}){
   return g;
 }
 const list=[
-  ['taxi','taxi',{len:4.4}],['vtir','vtir',{len:6.2}],['vtank','vtank',{len:7.0}],['vbus','vbus',{len:10.5}],['vmotor','vmotor',{len:2.0}],['vfire','vfire',{len:7.4}],['vdolmus','vdolmus',{len:5.3}],['truck','truck',{len:6.4}],['bus','bus',{len:10.5}],
+  ['taxi','taxi',{len:4.4}],['vtir','vtir',{len:5.9}],['vtank','vtank',{len:6.6}],['vbus','vbus',{len:9.7}],['vmotor','vmotor',{len:2.0}],['vfire','vfire',{len:7.0}],['vdolmus','vdolmus',{len:4.8}],['vbuld','vbuld',{len:4.7}],['vtirg','vtirg',{len:12}],['vplane','vplane',{len:8.2}],['vtren','vtren',{len:13.5}],['vspor','vspor',{len:4.6}],['vscoot','vscoot',{len:1.95}],['vbike','vbike',{len:2.1}],['truck','truck',{len:6.4}],['bus','bus',{len:10.5}],
   ['car1','car1',{len:4.2}],['car2','car2',{len:4.3}],['police','police',{len:4.4}],
   ['person','person',{height:1.75}],['busstop','busstop',{height:2.6}],['light','light',{height:4.4}],['stop','stop',{height:2.5}],
   ['bred','bred',{height:12}],['bbrown','bbrown',{height:14}],['blarge','blarge',{height:8.5}],['bkay','bkay',{height:9.5}],['path','path',{height:0.09}],
@@ -645,6 +645,12 @@ await Promise.all(list.map(async([k,f,o])=>{
   $('loadBar').style.width=Math.round(++done/list.length*100)+'%';
 }));
 
+let EXH=null;try{let buf;if(GLB)buf=await (await fetch('models/egzoz.glb')).arrayBuffer();else{const t=await (await fetch('models/egzoz.txt')).text();buf=Uint8Array.from(atob(t.trim()),ch=>ch.charCodeAt(0)).buffer}
+  const g=await loader.parseAsync(buf,'');if(g.animations.length){for(const tr of g.animations[0].tracks)if(/scale$/.test(tr.name))for(let i=0;i<tr.values.length;i++)tr.values[i]=Math.max(0.02,tr.values[i]);g.scene.traverse(o=>{if(o.scale.x<0.02)o.scale.setScalar(0.02)});let mat=null;g.scene.traverse(o=>{if(o.isMesh&&!mat)mat=o.material});mat=new THREE.MeshBasicMaterial({map:mat&&mat.map||PUFF,color:0xdde6f0,transparent:true,opacity:0,depthWrite:false,toneMapped:false});g.scene.traverse(o=>{if(o.isMesh){o.material=mat;o.castShadow=false;o.receiveShadow=false;o.frustumCulled=false}});EXH={scene:g.scene,clip:g.animations[0],mat}}}catch(e){}
+let exh=null;const NOEXH=['bisiklet','planor','tren'];
+function attachExh(m){if(exh){exh.o.parent&&exh.o.parent.remove(exh.o);exh=null}if(!EXH||NOEXH.includes(m))return;const p=players[m],b=p.userData.box,small=m==='motor'||m==='kurye';
+  const o=EXH.scene.clone();o.rotation.y=Math.PI;o.scale.setScalar(small?1.3:2.3);o.position.set(small?0.12:b.max.x*0.45,small?0.35:0.4,b.max.z+0.05);p.add(o);
+  const mx=new THREE.AnimationMixer(o);mx.clipAction(EXH.clip).play();exh={o,mx,a:0}}
 /* ---------- sidewalk (tek düzlem, desenli doku) ---------- */
 const TILE_Z=2,ROWS=Math.ceil(STRIP/TILE_Z);
 {
@@ -686,8 +692,9 @@ function makeRider(jc,hi){const r=new THREE.Group();const jacket=std(jc),pants=s
   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;const bk=std(0x1b1b1b),fc=new THREE.MeshStandardMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0.5});
   const sg=new THREE.Mesh(new THREE.BoxGeometry(sz.x*0.62,0.32,0.22),[bk,bk,bk,bk,fc,fc]);
   sg.position.set(0,bx.max.y+0.16,(bx.min.z+bx.max.z)/2-0.4);sg.castShadow=true;v.add(sg)}
-const VEH={taksi:'taxi',tir:'vtir',otobus:'vbus',motor:'vmotor',itfaiye:'vfire',dolmus:'vdolmus',spor:'sports',tank:'vtank',kurye:'moped',bisiklet:'bike',buldozer:'bulldozer',tirg:'cargotruck',planor:'smallplane',tren:'trainfront'};const players={};
-for(const [m,k] of Object.entries(VEH)){let p;if(m==='motor'&&!M.vmotor){p=new THREE.Group();const c=M.scooter.clone();c.rotation.y=Math.PI;p.add(c);p.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(p);p.userData={box:bb,size:bb.getSize(new THREE.Vector3())}}else{p=M[k].clone();p.userData={box:M[k].userData.box,size:M[k].userData.size}}if(m==='kurye'||m==='bisiklet'){const sz=p.userData.size;const d=new THREE.Object3D();d.rotation.y=Math.PI;d.scale.setScalar(m==='kurye'?sz.y/1.39:sz.y/1.55);d.position.set(0,m==='kurye'?KUR_Y*sz.y:sz.y*BIKE_Y,m==='kurye'?KUR_Z:BIKE_Z);if(m==='bisiklet')d.rotation.x=-0.18;d.updateMatrix();
+const VEH={taksi:'taxi',tir:'vtir',otobus:'vbus',motor:'vmotor',itfaiye:'vfire',dolmus:'vdolmus',spor:'vspor',tank:'vtank',kurye:'vscoot',bisiklet:'vbike',buldozer:'vbuld',tirg:'vtirg',planor:'vplane',tren:'vtren'};const players={};
+for(const [m,k] of Object.entries(VEH)){let p;if(m==='motor'&&!M.vmotor){p=new THREE.Group();const c=M.scooter.clone();c.rotation.y=Math.PI;p.add(c);p.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(p);p.userData={box:bb,size:bb.getSize(new THREE.Vector3())}}else{p=M[k].clone();p.userData={box:M[k].userData.box,size:M[k].userData.size}}if(m==='bisiklet'&&p.getObjectByName('Rider')){p.userData.spin=[];p.traverse(o=>{if(o.isMesh&&/Wheel/.test(o.name)){o.geometry=o.geometry.clone();o.geometry.computeBoundingBox();const c=o.geometry.boundingBox.getCenter(new THREE.Vector3());o.geometry.translate(-c.x,-c.y,-c.z);o.position.add(c.clone().multiply(o.scale).applyQuaternion(o.quaternion));p.userData.spin.push(o)}})}
+  if((m==='kurye'||m==='bisiklet')&&!p.getObjectByName('Rider')){const sz=p.userData.size;const d=new THREE.Object3D();d.rotation.y=Math.PI;d.scale.setScalar(m==='kurye'?sz.y/1.39:sz.y/1.55);d.position.set(0,m==='kurye'?KUR_Y*sz.y:sz.y*BIKE_Y,m==='kurye'?KUR_Z:BIKE_Z);if(m==='bisiklet')d.rotation.x=-0.18;d.updateMatrix();
     const g=gripOf(p),dinv=d.matrix.clone().invert();let hi=null;if(g){const v=g.clone().applyMatrix4(dinv);hi={x:Math.abs(v.x),y:v.y,z:v.z}}
     if(hi&&m==='bisiklet'){const feet=[];p.updateMatrixWorld(true);const pinv=p.matrixWorld.clone().invert();p.traverse(o=>{if(o.isMesh&&/Pedal_[ab]/.test(o.name)){o.geometry.computeBoundingBox();const c=o.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(o.matrixWorld).applyMatrix4(pinv).applyMatrix4(dinv);feet.push(c)}});if(feet.length)hi.feet=feet}
     const r=makeRider(m==='kurye'?0xff7a1a:0xe0475b,hi);r.position.copy(d.position);r.rotation.copy(d.rotation);r.scale.copy(d.scale);p.add(r);
@@ -1459,9 +1466,9 @@ function updPlane(dt){const ab=$('actB');
 {const p=players.tirg,b=p.userData.box;const sp=new THREE.SpotLight(0xfff0d0,400,50,0.42,0.6,1);sp.position.set(0,1.4,b.min.z+0.3);sp.target.position.set(0,0,b.min.z-30);p.add(sp,sp.target);
   const hg=new THREE.Group();hg.userData={spot:sp,glows:[]};for(const sx of [-1,1]){const g=new THREE.Sprite(hlMat);g.position.set(sx*0.85,1.0,b.min.z-0.05);g.scale.setScalar(1.6);hg.add(g);hg.userData.glows.push(g)}p.add(hg);
   Object.defineProperty(hg,'intensity',{set(v){sp.visible=hg.visible=!!v},get(){return sp.visible?1:0}});headL=hg;headL.intensity=0;
-  p.updateMatrixWorld(true);const parts=[];p.traverse(o=>{if(/^(Cargo|CargoHoldThing|CargoTires0[12])$/.test(o.name))parts.push(o)});
+  p.updateMatrixWorld(true);const parts=[];p.traverse(o=>{if(/^(Cargo|CargoHoldThing|CargoTires0[12]|Trailer)$/.test(o.name))parts.push(o)});
   if(parts.length){const bb=new THREE.Box3();for(const o of parts)bb.expandByObject(o);const pv=new THREE.Group();pv.position.set(0,0,bb.min.z+0.9);p.add(pv);pv.updateMatrixWorld(true);for(const o of parts)pv.attach(o);const br=[];p.traverse(o=>{if(o.isMesh&&o.material===p.userData.brake)br.push(o)});for(const o of br)pv.attach(o);pv.userData.L=Math.max(3,bb.max.z-pv.position.z-1.2);trailer=pv}}
-{const p=players.planor,b=p.userData.box;const pr=new THREE.Mesh(G('Box',2.0,0.14,0.05),stdc(0x222222));pr.position.set(0,(b.min.y+b.max.y)*0.42,b.min.z-0.05);p.add(pr);propM=pr}
+{const p=players.planor,b=p.userData.box;const pn=p.getObjectByName('Propeller');if(pn)propM=pn;else{const pr=new THREE.Mesh(G('Box',2.0,0.14,0.05),stdc(0x222222));pr.position.set(0,(b.min.y+b.max.y)*0.42,b.min.z-0.05);p.add(pr);propM=pr}}
 /* ---------- tren ---------- */
 const TRK=[-3.4,0,3.4],TCOL=[['KIRMIZI',0xe63946,'#e63946'],['MAVİ',0x2f8cff,'#2f8cff'],['YEŞİL',0x34c759,'#34c759'],['SARI',0xffc400,'#e0a800']];
 let tBrk=false,hornCd=0,sw=null,railOn=false,trk=1,wg=[],hist=[],mks=[],nextMkZ=-50,tobs=[],stn=null,nextStnZ=-300,nextStnSide=1,splan=[],stopT=0,loadT=0,railG=null;
@@ -1766,7 +1773,7 @@ function start(m){
   coastT=0;SND.musLevel(true);setNight(m==='tirg');setRail(m==='tren');store.set('yol_last',m);mode=m;carZ=0;carX=tgtX=camX=INNER;latV=0;v=0;hold=false;score=0;time=CFG[m].time;camZ=0;ptrs.clear();
   resetWorld();
   for(const p of Object.values(players))p.visible=false;
-  applyCos(m);player=players[m];player.visible=true;if(m==='buldozer'&&!mound){const ps=player.userData.size;mound=new THREE.Group();for(let i=0;i<6;i++){const b=new THREE.Mesh(pileG,snowM);b.scale.set(0.55+Math.random()*0.2,0.6+Math.random()*0.3,0.5);b.position.set((i-2.5)*ps.x*0.17,0.15,(Math.random()-.5)*0.3);b.rotation.y=Math.random()*3;b.castShadow=true;mound.add(b)}player.add(mound)}player.position.set(INNER,0,0);player.rotation.set(0,0,0);
+  applyCos(m);player=players[m];player.visible=true;attachExh(m);if(m==='buldozer'&&!mound){const ps=player.userData.size;mound=new THREE.Group();for(let i=0;i<6;i++){const b=new THREE.Mesh(pileG,snowM);b.scale.set(0.55+Math.random()*0.2,0.6+Math.random()*0.3,0.5);b.position.set((i-2.5)*ps.x*0.17,0.15,(Math.random()-.5)*0.3);b.rotation.y=Math.random()*3;b.castShadow=true;mound.add(b)}player.add(mound)}player.position.set(INNER,0,0);player.rotation.set(0,0,0);
   spawnBuildings();spawnDecor();
   state='count';countT=1.8;$('count').classList.add('go');lastCnt=0;
   if(store.get('yol_tut',0)&&!store.get('yol_seen_'+m,0)){state='intro';$('count').classList.remove('go');$('inMode').textContent=NAMES[m].toLocaleUpperCase('tr');$('inT').textContent=deskTxt(INTRO[m]);$('intro').classList.remove('hide')}
@@ -2010,7 +2017,8 @@ function vehicleFx(dt,driving){
   bm.emissiveIntensity+=((braking?4:0.4)-bm.emissiveIntensity)*Math.min(1,dt*12);
   const b=player.userData.box;
   puffT-=dt;
-  if(driving&&hold&&puffT<=0){puffT=v<CFG[mode].max*0.9?0.05:0.14;
+  if(exh){const on=driving&&hold;exh.a+=((on?0.85:0)-exh.a)*Math.min(1,dt*(on?6:3));EXH.mat.opacity=exh.a;exh.o.visible=exh.a>0.02;if(exh.o.visible){exh.mx.update(dt*(0.7+v/CFG[mode].max*0.8));if(puffT<=0){EXH.mat.color.set(fxPuff());puffT=FXP?1:0.25}}}
+  else if(driving&&hold&&puffT<=0){puffT=v<CFG[mode].max*0.9?0.05:0.14;
     tmp.set(carX+(mode==='motor'?0.15:0.5),0.35,carZ+b.max.z+0.2);
     emit({tex:PUFF,blend:THREE.NormalBlending,color:fxPuff(),pos:tmp,vel:new THREE.Vector3((Math.random()-.5)*0.6,0.8,1.5),life:0.7,size:0.3,size1:1.1,alpha:0.45})}
   const fast=v/CFG[mode].max;
