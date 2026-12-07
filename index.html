@@ -1567,6 +1567,7 @@ function updTrain(dt){
     const xc=xings.find(x=>x.car&&!x.clr&&x.tk===trk&&x.z<carZ&&x.z>carZ-160);
     hint(xc?'Geçitte araç var! KORNA çal':ob&&ob.wk?'Rayda işçi var! KORNA çal':inZ?((zsp=stnAhead(carZ,carZ-500))?(zsp.side<0?(trk===0?'İstasyon solda, doğru hattasın':'←  İstasyon solda, sol hatta geç'):(trk===2?'İstasyon sağda, doğru hattasın':'İstasyon sağda, sağ hatta geç  →')):'Makas bölgesi: kaydırıp hat değiştir'):ob?'Önünde engel! Makas bölgesinde hat değiştir':nm?'Makas bölgesi geliyor':'Basılı tut, sür. Durmak için FREN',!!ob||inZ)}
   if(stn&&stn.done&&stn.z>carZ+80){scene.remove(stn.g);stn=null}}
+let coastT=0;
 let lives=3,invT=0;
 const HEART='<svg viewBox="0 0 24 24"><path fill="#ff5a6a" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.4 1.1 4.1 2.3h3C14.2 6.1 15.6 5 17.6 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg>';
 function updLives(flash){$('lives').innerHTML=[0,1,2].map(i=>HEART.replace('<svg','<svg class="'+(i<lives?'':'off')+'"')).join('');if(flash){const e=$('livesP');e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')}}
@@ -1647,7 +1648,7 @@ function resetWorld(){
   nextBZ=carZ+20;nextLeftZ=carZ+22;nextCarT=0.5;nextSameT=1;nextLampZ=carZ+10;nextTreeZ=carZ+8;nextPropZ=carZ+5;nextSignZ=carZ-25;nextGantryZ=carZ-90;
 }
 function start(m){
-  setNight(m==='tirg');setRail(m==='tren');store.set('yol_last',m);mode=m;carZ=0;carX=tgtX=camX=INNER;latV=0;v=0;hold=false;score=0;time=CFG[m].time;camZ=0;ptrs.clear();
+  coastT=0;setNight(m==='tirg');setRail(m==='tren');store.set('yol_last',m);mode=m;carZ=0;carX=tgtX=camX=INNER;latV=0;v=0;hold=false;score=0;time=CFG[m].time;camZ=0;ptrs.clear();
   resetWorld();
   for(const p of Object.values(players))p.visible=false;
   applyCos(m);player=players[m];player.visible=true;if(m==='buldozer'&&!mound){const ps=player.userData.size;mound=new THREE.Group();for(let i=0;i<6;i++){const b=new THREE.Mesh(pileG,snowM);b.scale.set(0.55+Math.random()*0.2,0.6+Math.random()*0.3,0.5);b.position.set((i-2.5)*ps.x*0.17,0.15,(Math.random()-.5)*0.3);b.rotation.y=Math.random()*3;b.castShadow=true;mound.add(b)}player.add(mound)}player.position.set(INNER,0,0);player.rotation.set(0,0,0);
@@ -1897,7 +1898,7 @@ function update(dt){
   const C=CFG[mode];const pv=v;
   const mot=mode==='motor';boostT-=dt;
   const H=(hold||boostT>0)&&(!mot||fuel>0),mx=C.max*(boostT>0?1.4:1)*(mode==='buldozer'?1-blade/100*0.45:1);
-  if(mode==='tren'&&tBrk){v=Math.max(0,v-C.brake*1.35*dt)}else if(H)v=v<mx?Math.min(mx,v+C.acc*dt*(boostT>0?2.2:1)):Math.max(mx,v-6*dt);else v=Math.max(0,v-(mode==='tren'?0.7:mot&&hold?3:C.brake)*dt);
+  if(mode==='tren'&&tBrk){v=Math.max(0,v-C.brake*1.35*dt)}else if(H)v=v<mx?Math.min(mx,v+C.acc*dt*(boostT>0?2.2:1)):Math.max(mx,v-6*dt);else{coastT-=dt;v=Math.max(0,v-(mode==='tren'?0.7:mot&&hold?3:coastT>0?0.35:C.brake*Math.min(1,-coastT*2+0.3))*dt)}if(H)coastT=2.5;
   if(kBrake&&!H)v=Math.max(0,v-C.brake*1.3*dt);
   if(mot&&hold&&fuel>0&&!tut)fuel=Math.max(0,fuel-Math.min(8,4.5+(-carZ)*0.0015)*dt);
   carZ-=v*dt;if(!mot&&!tut)time-=dt;updTut(dt);
