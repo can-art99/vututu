@@ -1599,11 +1599,11 @@ const SND=(()=>{let ctx=null,mst,sfxG,musG,ambG,eng=null,amb=null,musT=null,step
   let HB=null,hv=null;
   function hornBuf(){if(HB||!SM.trainhorn)return HB;const b=SM.trainhorn,sr=b.sampleRate,a=b.getChannelData(0),LS=Math.floor(0.6*sr),LE=Math.min(a.length,Math.floor(2.9*sr)),X=Math.floor(0.15*sr);
     const o=ctx.createBuffer(1,a.length,sr),d=o.getChannelData(0);d.set(a);for(let i=0;i<X;i++){const t=i/X,j=LE-X+i;d[j]=a[j]*(1-t)+a[LS-X+i]*t}HB={b:o,ls:LS/sr,le:LE/sr};return HB}
-  function hornOn(){if(!ctx||!sfxOn)return;hornOff(0.03);const g=ctx.createGain(),t=ctx.currentTime;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.6,t+0.04);g.connect(sfxG);const h=hornBuf();let srcs=[];
-    if(h){const s=ctx.createBufferSource();s.buffer=h.b;s.loop=true;s.loopStart=h.ls;s.loopEnd=h.le;s.connect(g);s.start();srcs=[s]}
+  function hornOn(){if(!ctx||!sfxOn)return;hornOff(0.03);const g=ctx.createGain(),t=ctx.currentTime;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.6,t+0.015);g.connect(sfxG);const h=hornBuf();let srcs=[];
+    if(h){const s=ctx.createBufferSource();s.buffer=h.b;s.loop=true;s.loopStart=h.ls;s.loopEnd=h.le;s.connect(g);s.start(t,0.15);srcs=[s]}
     else for(const f of [233,294,349]){const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f;const og=ctx.createGain();og.gain.value=0.12;o.connect(og);og.connect(g);o.start();srcs.push(o)}
-    hv={g,srcs}}
-  function hornOff(fd=0.12){if(!hv||!ctx)return;const {g,srcs}=hv,t=ctx.currentTime;hv=null;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(Math.max(0.0001,g.gain.value),t);g.gain.exponentialRampToValueAtTime(0.0001,t+fd);for(const s of srcs)try{s.stop(t+fd+0.02)}catch(e){}}
+    hv={g,srcs,t0:t}}
+  function hornOff(fd=0.12){if(!hv||!ctx)return;const {g,srcs,t0}=hv;let t=ctx.currentTime;hv=null;if(fd>0.05&&t<t0+0.28){t=t0+0.28;g.gain.setValueAtTime(0.6,t)}else{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(Math.max(0.0001,g.gain.value),t)}g.gain.exponentialRampToValueAtTime(0.0001,t+fd);for(const s of srcs)try{s.stop(t+fd+0.02)}catch(e){}}
   function xfade(b){const X=Math.floor(b.sampleRate*0.3),L=b.length-X;if(L<X*2)return b;const o=ctx.createBuffer(1,L,b.sampleRate),a=b.getChannelData(0),d=o.getChannelData(0);
     for(let i=0;i<L;i++)d[i]=a[i];for(let i=0;i<X;i++){const t=i/X;d[i]=a[i]*t+a[L+i]*(1-t)}return o}
   function mkLoop(k){const src=ctx.createBufferSource();src.buffer=SM[k];src.loop=true;const g=ctx.createGain();g.gain.value=0;src.connect(g);g.connect(ambG);src.start();LP[k]={src,g,v:0}}
