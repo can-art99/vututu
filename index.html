@@ -1366,26 +1366,20 @@ function makeTrain(){wg=[];const pb=player.userData.box;let off=pb.max.z;const u
     o.position.set(TRK[trk],0,carZ+zc);add(o);wg.push({o,off:zc,ci,c})}}
 function recolor(w){let ci;do{ci=Math.floor(Math.random()*4)}while(wg.some(q=>q!==w&&q.ci===ci)||ci===w.ci);w.ci=ci;w.c.material.color.set(TCOL[ci][1]);w.c.material.emissive.set(TCOL[ci][1])}
 function histX(z){for(let i=hist.length-1;i>0;i--){const a=hist[i],b=hist[i-1];if(z<=b.z&&z>=a.z){const t=(z-a.z)/Math.max(1e-4,b.z-a.z);return a.x+(b.x-a.x)*t}}return hist.length?hist[0].x:carX}
-const SW_L=34,swRailM=std(0xb8bec7,{roughness:.35,metalness:.8}),swSlM=std(0x4a3322,{roughness:.9}),swRailG=new THREE.BoxGeometry(0.12,0.16,1),swSlG=new THREE.BoxGeometry(1,0.14,0.34);
+const SW_L=24,MK_N=4,MK_S=26,swRailM=std(0xb8bec7,{roughness:.35,metalness:.8}),swSlM=std(0x4a3322,{roughness:.9}),swRailG=new THREE.BoxGeometry(0.12,0.16,1),swSlG=new THREE.BoxGeometry(1,0.14,0.34);
 const sstep=t=>t*t*(3-2*t);
 function swCurve(g,x0,x1){const N=16;for(const off of [-0.72,0.72])for(let i=0;i<N;i++){const t0=i/N,t1=(i+1)/N,ax=x0+(x1-x0)*sstep(t0)+off,az=-SW_L*t0,bx=x0+(x1-x0)*sstep(t1)+off,bz=-SW_L*t1;
     const r=new THREE.Mesh(swRailG,swRailM);r.scale.z=Math.hypot(bx-ax,bz-az)+0.04;r.position.set((ax+bx)/2,0.24,(az+bz)/2);r.rotation.y=Math.atan2(-(bx-ax),-(bz-az))+Math.PI;r.castShadow=true;g.add(r)}
   const fr=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.18,1.2),std(0x6b7078,{metalness:.6,roughness:.4}));fr.position.set(x0+(x1-x0)*0.5,0.25,-SW_L*0.5);g.add(fr)}
-function spawnMakas(){const z=nextMkZ,g=new THREE.Group();
-  for(let i=0;i<2;i++){swCurve(g,TRK[i],TRK[i+1]);swCurve(g,TRK[i+1],TRK[i])}
-  const n=Math.round(SW_L/0.9);for(let i=0;i<=n;i++){const sl=new THREE.Mesh(swSlG,swSlM);sl.scale.x=TRK[2]-TRK[0]+2.6;sl.position.set(0,0.1,-i*0.9);sl.receiveShadow=true;g.add(sl)}
-  for(const x of [TRK[0]-1.9,TRK[2]+1.9]){const st=new THREE.Group();const bx=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.5,0.4),std(0x2f3a45));bx.position.y=0.35;st.add(bx);
+function spawnMakas(){const z=nextMkZ,g=new THREE.Group(),ZL=MK_S*MK_N;
+  for(let j=0;j<MK_N;j++){const sg=new THREE.Group();for(let i=0;i<2;i++){swCurve(sg,TRK[i],TRK[i+1]);swCurve(sg,TRK[i+1],TRK[i])}sg.position.z=-j*MK_S;g.add(sg)}
+  const n=Math.round(ZL/0.9);const sl=new THREE.InstancedMesh(swSlG,swSlM,n+1),m4=new THREE.Matrix4();for(let i=0;i<=n;i++)sl.setMatrixAt(i,m4.compose(new THREE.Vector3(0,0.1,-i*0.9),new THREE.Quaternion(),new THREE.Vector3(TRK[2]-TRK[0]+2.6,1,1)));sl.receiveShadow=true;g.add(sl);
+  for(const zz of [2,-ZL+2])for(const x of [TRK[0]-1.9,TRK[2]+1.9]){const st=new THREE.Group();const bx=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.5,0.4),std(0x2f3a45));bx.position.y=0.35;st.add(bx);
     const lv=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.9,0.08),std(0x222222));lv.position.set(0,0.95,0);lv.rotation.z=0.4;st.add(lv);
-    const lp=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.3,0.3),new THREE.MeshStandardMaterial({color:0x3fe07a,emissive:0x2fd060,emissiveIntensity:1.5}));lp.position.y=1.45;st.add(lp);st.position.set(x,0,-2);g.add(st)}
+    const lp=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.3,0.3),new THREE.MeshStandardMaterial({color:zz>0?0x3fe07a:0xff5a3c,emissive:zz>0?0x2fd060:0xff3a1a,emissiveIntensity:1.5}));lp.position.y=1.45;st.add(lp);st.position.set(x,0,zz);g.add(st)}
   for(const x of TRK){const d=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x3fe07a,transparent:true,opacity:0.85,depthWrite:false}));d.rotation.y=Math.PI/4;d.position.set(x,0.32,2.5);g.add(d)}
-  g.position.z=z;add(g);mks.push({g,z})}
-function horn(){if(state!=='play'||mode!=='tren'||hornCd>0)return;hornCd=0.8;vib(20);$('hornB').classList.add('on');setTimeout(()=>$('hornB').classList.remove('on'),250);
-  const pz=player.userData.box.min.z;for(let i=0;i<10;i++)emit({tex:PUFF,blend:THREE.NormalBlending,color:0xffffff,pos:tmp.set(carX,4,carZ+pz+1),vel:new THREE.Vector3((Math.random()-.5)*2,2+Math.random()*2,-v*0.3-2),g:0,life:0.7,size:0.4,size1:1.4,alpha:0.7});
-  let n=0;for(const o of tobs)if(o.wk&&!o.gone&&o.tk===trk&&o.z<carZ+pz&&o.z>carZ+pz-90){o.gone=true;n++;score+=10;floatText('+10',tmp.set(o.o.position.x,3,o.z),'#ffe08a')}
-  msg(n?'Düüüt! İşçiler çekildi':'Düüüt!',!!n)}
-function spawnWorkers(z,tk){const o=new THREE.Group();for(let i=0;i<2;i++){const p=M.person.clone();p.position.set(-0.6+i*1.2,0.25,(Math.random()-.5));p.rotation.y=Math.random()*6;
-    p.traverse(k=>{if(k.isMesh){k.material=k.material.clone();k.material.color.lerp(new THREE.Color(0xff7a00),0.55)}});o.add(p)}
-  const lb=label('!','#ff9a1f','#fff',1,128,96);lb.position.y=2.6;o.add(lb);o.position.set(TRK[tk],0,z);add(o);tobs.push({o,z,tk,wk:true})}
+  const lb=label('MAKAS','#3fe07a','#08311a',2.2,256,56);lb.position.set(TRK[2]+1.9,2.6,2);g.add(lb);
+  g.position.z=z;add(g);mks.push({g,z,zl:ZL})}
 function spawnTObs(z,tk){if(Math.random()<0.45)return spawnWorkers(z,tk);const o=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(2.4,1.3,0.5),std(0xffffff));b.position.y=0.9;o.add(b);
   for(let i=0;i<3;i++){const st=new THREE.Mesh(new THREE.BoxGeometry(0.5,1.32,0.52),std(0xe63946));st.position.set(-0.8+i*0.8,0.9,0);o.add(st)}
   for(const sx of [-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.9,0.15),std(0x333333));p.position.set(sx*1,0.45,0);o.add(p)}
@@ -1400,22 +1394,23 @@ function spawnStation(){const z=nextStnZ,side=Math.random()<0.5?-1:1,tk=side<0?0
   const post=new THREE.Mesh(new THREE.BoxGeometry(0.12,3,0.12),std(0x333333));post.position.set(side*(3.4+1.9),1.5,0);g.add(post);
   const lb=label(col[0],col[2],'#fff',2.6,320,64);lb.position.set(side*(3.4+1.9),3.4,0);g.add(lb);
   g.position.z=z;add(g);stn={g,z,side,tk,ci,done:false,lb}}
-function trainSwipe(dir){if(loadT>0||sw)return;const pz=player.userData.box.min.z;const nt=Math.max(0,Math.min(2,trk+dir));if(nt===trk)return;
-  const z0=carZ+pz-Math.max(4,v*0.35),g=new THREE.Group();swCurve(g,TRK[trk],TRK[nt]);const xa=Math.min(TRK[trk],TRK[nt]),xb=Math.max(TRK[trk],TRK[nt]);
-  const n=Math.round(SW_L/0.9);for(let i=0;i<=n;i++){const sl=new THREE.Mesh(swSlG,swSlM);sl.scale.x=xb-xa+2.6;sl.position.set((xa+xb)/2,0.1,-i*0.9);sl.receiveShadow=true;g.add(sl)}
-  g.position.z=z0;add(g);mks.push({g,z:z0});sw={x0:TRK[trk],x1:TRK[nt],z0:z0-pz};trk=nt;vib(10)}
+let swQ=0;
+function trainSwipe(dir){if(loadT>0)return;if(sw){swQ=dir;return}const pz=player.userData.box.min.z,fz=carZ+pz;const nt=Math.max(0,Math.min(2,trk+dir));if(nt===trk)return;
+  let cs=null;for(const m of mks){if(!m.zl)continue;for(let j=0;j<MK_N;j++){const c=m.z-j*MK_S;if(c<=fz+3&&c>fz-45&&(cs===null||c>cs))cs=c}}
+  if(cs===null){msg('Makas bölgesinde hat değiştirebilirsin');return}
+  sw={x0:TRK[trk],x1:TRK[nt],z0:Math.min(cs,fz)-pz};trk=nt;vib(10)}
 function updTrain(dt){
-  if(sw){const t=Math.min(1,Math.max(0,(sw.z0-carZ)/SW_L)),k=sstep(t);carX=sw.x0+(sw.x1-sw.x0)*k;const d=(sw.x1-sw.x0)*6*t*(1-t)/SW_L;player.position.x=carX;player.rotation.y=-Math.atan(d)*-1*-1;latV=0;if(t>=1)sw=null}
+  if(sw){const t=Math.min(1,Math.max(0,(sw.z0-carZ)/SW_L)),k=sstep(t);carX=sw.x0+(sw.x1-sw.x0)*k;const d=(sw.x1-sw.x0)*6*t*(1-t)/SW_L;player.position.x=carX;player.rotation.y=-Math.atan(d)*-1*-1;latV=0;if(t>=1){sw=null;if(swQ){const q=swQ;swQ=0;trainSwipe(q)}}}
   tgtX=sw?carX:TRK[trk];
   railG.position.z=Math.round(carZ/0.9)*0.9-80;
   hist.push({z:carZ,x:carX});if(hist.length>600)hist.splice(0,hist.length-600);
   if(!wg.length)makeTrain();
   for(const w of wg){const z=carZ+w.off,x=histX(z),x2=histX(z-2);w.o.position.set(x,0,z);w.o.rotation.y=Math.atan2(x2-x,2)*-1+(w.o.userData.r0||0)}
   const d=Math.floor(-carZ/10);if(d>distPts){score+=d-distPts;distPts=d}
-  while(nextMkZ>carZ-160){const oz=nextMkZ;if(!(stn&&Math.abs(oz-stn.z)<80)&&Math.abs(oz-nextStnZ)>80)spawnTObs(oz,Math.floor(Math.random()*3));nextMkZ-=70+Math.random()*45}
+  while(nextMkZ>carZ-170){if(Math.abs(nextMkZ-nextStnZ)<130||(stn&&!stn.done&&Math.abs(nextMkZ-stn.z)<130)){nextMkZ-=60;continue}spawnMakas();nextMkZ-=MK_S*MK_N+70+Math.random()*60}
   if(!stn&&nextStnZ>carZ-170){spawnStation()}
   // obstacles after makas, away from station
-  for(const m of mks)if(!m.ob&&false){m.ob=true;const oz=m.z-38-Math.random()*20;if(Math.random()<0.65&&!(stn&&Math.abs(oz-stn.z)<70)&&Math.abs(oz-nextStnZ)>70)spawnTObs(oz,Math.floor(Math.random()*3))}
+  for(const m of mks)if(!m.ob){m.ob=true;const oz=m.z-m.zl-30-Math.random()*25;if(Math.random()<0.65&&!(stn&&Math.abs(oz-stn.z)<70)&&Math.abs(oz-nextStnZ)>70)spawnTObs(oz,Math.floor(Math.random()*3))}
   const pz=player.userData.box.min.z;
   hornCd=Math.max(0,hornCd-dt);
   for(const o of tobs){if(o.gone){const sd=o.tk===0?-1:o.tk===2?1:(o.o.position.x<0.01?-1:1);o.o.position.x+=sd*dt*1.6;if(Math.abs(o.o.position.x-TRK[o.tk])>2.2)o.tk=-9}
@@ -1423,7 +1418,7 @@ function updTrain(dt){
       if(lives>1){lives--;updLives(true);v=0;shake=0.5;msg('Engele çarptın! '+lives+' can')}else{lives=0;updLives(true);endReason='Engele çarptın!';state='crash';crashT=0;crashSpin=0;hold=false;ptrs.clear()}}
     if(o.z>carZ+40)o.dead=true}
   tobs=tobs.filter(o=>{if(o.dead){scene.remove(o.o);return false}return true});
-  mks=mks.filter(m=>{if(m.z>carZ+60){scene.remove(m.g);return false}return true});
+  mks=mks.filter(m=>{if(m.z-(m.zl||0)>carZ+60){scene.remove(m.g);return false}return true});
   if(loadT>0){loadT-=dt;v=0;if(loadT<=0){msg('Kalk!',true)}hint('Yükleniyor…',false);return}
   if(stn&&!stn.done){const w=wg.find(q=>q.ci===stn.ci),wz=carZ+w.off,dz=wz-stn.z,onT=trk===stn.tk;
     if(v<0.25&&onT&&Math.abs(dz)<12)stopT+=dt;else stopT=0;
@@ -1433,8 +1428,8 @@ function updTrain(dt){
     else if(carZ+pz<stn.z-45&&!stn.done){stn.done=true;score=Math.max(0,score-30);msg('İstasyonu kaçırdın −30');nextStnZ=stn.z-260-Math.random()*80}
     if(!stn.done){const dist=Math.round(dz),col=TCOL[stn.ci][0];
       hint(!onT?(stn.side<0?'←  İstasyon solda, sol hatta geç':'İstasyon sağda, sağ hatta geç  →'):Math.abs(dz)<12&&v>0.25?col+' vagon işarette, dur!':dist>0?col+' vagonu işarete yanaştır · '+dist+' m':'Geçtin! Bir sonrakine dikkat',onT&&Math.abs(dz)<6)}}
-  else{const nm=mks.find(m=>m.z<carZ+player.userData.box.min.z+3&&m.z>carZ-70),ob=tobs.find(o=>o.tk===trk&&o.z<carZ&&o.z>carZ-90);
-    hint(ob&&ob.wk?'Rayda işçi var! KORNA çal':ob?'Önünde engel! Kaydır, hat değiştir':'Kaydırarak hat değiştir, durmak için FREN',!!ob)}
+  else{const fz2=carZ+player.userData.box.min.z,inZ=mks.some(m=>m.zl&&fz2<=m.z+3&&fz2>m.z-m.zl+MK_S*0.5),nm=mks.find(m=>m.zl&&m.z<fz2&&m.z>fz2-80),ob=tobs.find(o=>o.tk===trk&&o.z<carZ&&o.z>carZ-90);
+    hint(ob&&ob.wk?'Rayda işçi var! KORNA çal':inZ?'Makas bölgesi: kaydırıp hat değiştir':ob?'Önünde engel! Makas bölgesinde hat değiştir':nm?'Makas bölgesi geliyor':'Basılı tut, sür. Durmak için FREN',!!ob||inZ)}
   if(stn&&stn.done&&stn.z>carZ+80){scene.remove(stn.g);stn=null}}
 let lives=3,invT=0;
 const HEART='<svg viewBox="0 0 24 24"><path fill="#ff5a6a" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.4 1.1 4.1 2.3h3C14.2 6.1 15.6 5 17.6 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg>';
@@ -1527,7 +1522,7 @@ function start(m){
   if(m==='taksi')spawnPassenger();
   if(m==='otobus')spawnStop();
   lives=3;invT=0;updLives();nitroLeft=3;nitroCh=0;nextNitroZ=-220;crates=6;nextCrateZ=-40;
-  raceT=0;race.makas=0;race.hits=0;const sp_=m==='spor';$('loadP').className='chip';$('livesP').style.display='';$('heatP').style.display='none';document.body.classList.toggle('tankm',m==='tank');kills=0;fireCd=0;nextThiefT=0.5;ammo=8;nextAmmoZ=-50;nextRestZ=-45;setSnow(m==='buldozer');snowReset();darkObs=[];nextDarkZ=-90;sw=null;trk=1;wg=[];hist=[];if(m==='tren'){carX=tgtX=0}mks=[];nextMkZ=-110;tobs=[];stn=null;nextStnZ=-260;stopT=0;loadT=0;selCd=0;beamT=0;revealT=0;tYaw=INNER;yields=0;pl={ph:'ground',alt:0,fuel:100,zone:null,z0:0};smoke=-1;$('actB').dataset.k='';hoops=[];document.body.classList.toggle('actm',m==='tirg'||m==='planor'||m==='tren');tBrk=false;{const ab=$('actB');ab.style.display=m==='tirg'?'flex':'none';ab.classList.remove('ready','off');ab.style.setProperty('--c',m==='planor'?'90,220,255':'255,214,90');$('actL').textContent=m==='planor'?'KALK':m==='tren'?'FREN':'SELEKTÖR';$('hornB').style.display=m==='tren'?'flex':'none';if(m==='tren'){ab.style.display='flex';ab.style.setProperty('--c','255,90,80');ab.style.setProperty('--p','0%')}$('actP').setAttribute('d',m==='tren'?'M6 4h12M6 20h12M8 4v16M16 4v16M8 12h8':m==='planor'?'M12 19V5M5 12l7-7 7 7':'M3 9h6M3 13h6M3 17h5M13 6c5 0 8 3 8 6s-3 6-8 6z');if(DESK)$('actL').textContent=(m==='tren'?'S · ':'F · ')+$('actL').textContent}blade=0;cleared=0;nextPileZ=-40;nextStuckZ=-60;jumpT=0;jumpY=0;nextObZ=-55;stars=0;distPts=0;if(m==='bisiklet')nextConeZ=-200;aim.visible=false;document.querySelector('#scoreBox small').textContent=sp_?'SÜRE':'PUAN';
+  raceT=0;race.makas=0;race.hits=0;const sp_=m==='spor';$('loadP').className='chip';$('livesP').style.display='';$('heatP').style.display='none';document.body.classList.toggle('tankm',m==='tank');kills=0;fireCd=0;nextThiefT=0.5;ammo=8;nextAmmoZ=-50;nextRestZ=-45;setSnow(m==='buldozer');snowReset();darkObs=[];nextDarkZ=-90;sw=null;swQ=0;trk=1;wg=[];hist=[];if(m==='tren'){carX=tgtX=0}mks=[];nextMkZ=-60;tobs=[];stn=null;nextStnZ=-260;stopT=0;loadT=0;selCd=0;beamT=0;revealT=0;tYaw=INNER;yields=0;pl={ph:'ground',alt:0,fuel:100,zone:null,z0:0};smoke=-1;$('actB').dataset.k='';hoops=[];document.body.classList.toggle('actm',m==='tirg'||m==='planor'||m==='tren');tBrk=false;{const ab=$('actB');ab.style.display=m==='tirg'?'flex':'none';ab.classList.remove('ready','off');ab.style.setProperty('--c',m==='planor'?'90,220,255':'255,214,90');$('actL').textContent=m==='planor'?'KALK':m==='tren'?'FREN':'SELEKTÖR';$('hornB').style.display=m==='tren'?'flex':'none';if(m==='tren'){ab.style.display='flex';ab.style.setProperty('--c','255,90,80');ab.style.setProperty('--p','0%')}$('actP').setAttribute('d',m==='tren'?'M6 4h12M6 20h12M8 4v16M16 4v16M8 12h8':m==='planor'?'M12 19V5M5 12l7-7 7 7':'M3 9h6M3 13h6M3 17h5M13 6c5 0 8 3 8 6s-3 6-8 6z');if(DESK)$('actL').textContent=(m==='tren'?'S · ':'F · ')+$('actL').textContent}blade=0;cleared=0;nextPileZ=-40;nextStuckZ=-60;jumpT=0;jumpY=0;nextObZ=-55;stars=0;distPts=0;if(m==='bisiklet')nextConeZ=-200;aim.visible=false;document.querySelector('#scoreBox small').textContent=sp_?'SÜRE':'PUAN';
   water=100;nextWaterZ=-50;nextDStopZ=-60;$('req').style.display='none';fuel=100;gap=45;polV=21;boostT=0;distPts=0;nextCanZ=-60;nextConeZ=-150;endReason='';if(sp_){buildFinish();nitroLeft=99;nitroCh=1;nextNitroZ=-90;nextConeZ=-120}
   if(m==='bisiklet'||m==='kurye'){nitroLeft=99;nitroCh=1;nextNitroZ=-60}if(m==='tirg'||m==='planor'||m==='tren')nitroLeft=0;chaser.visible=m==='motor';chaser.position.set(INNER,0,gap);$('siren').style.opacity=0;
   $('loadP').style.display='';$('timeL').textContent=m==='motor'?'YAKIT':sp_?'REKOR':'SÜRE';$('loadL').textContent=m==='tren'?'İSTASYON':m==='tirg'?'YOL':m==='planor'?'YAKIT':m==='buldozer'?'KEPÇE':m==='motor'?'POLİS':sp_?'KALAN':m==='tank'?'HIRSIZ':m==='kurye'?'PAKET':m==='bisiklet'?'YILDIZ':m==='itfaiye'?'SU':m==='tir'?'KOLİ':'YOLCU';lastT=-1;
@@ -1589,7 +1584,7 @@ const INTRO={taksi:'Sarı alanda yola doğru kaydır, yolcuyu al. Yeşil bayrakt
   tank:'Kırmızı oklu araçlar hırsız. Şeridine geç, ATEŞ butonuna bas. Sivili vurursan can gider. Mermiyi yoldaki kutulardan topla.',
   kurye:'Restoranın hizasında yola doğru kaydır, paket al. Yeşil adreste kaldırıma doğru kaydır, teslim et. Paket soğumadan yetiş!',
   tirg:'Gece yolu karanlık, farların kadar görürsün. Sol alttaki SELEKTÖR farları uzağa vurdurur ve öndeki yavaş aracı yan şeride çektirir. Karşı şeritteyken önünden gelen araca selektör yaparsan gözünü alırsın: −20.',
-  tren:'Basılı tutunca hızlanır, bırakınca yavaşça süzülür. Durmak için soldaki FREN butonunu basılı tut. Sağa sola kaydırınca tren makastan yan hatta geçer; bariyerden hat değiştirerek kaç, rayda işçi varsa KORNA çal. İstasyonda istenen renkteki vagonu perondaki işarete en yakın şekilde durdur.',
+  tren:'Basılı tutunca hızlanır, bırakınca yavaşça süzülür. Durmak için soldaki FREN butonunu basılı tut. Yeşil MAKAS bölgesine girince sağa sola kaydırıp hat değiştir; bölge uzun, iki hat birden de geçebilirsin; bariyerden hat değiştirerek kaç, rayda işçi varsa KORNA çal. İstasyonda istenen renkteki vagonu perondaki işarete en yakın şekilde durdur.',
   planor:'Yolda basılı tutup hızlan. Kalkış hızına gelince sol alttaki KALK butonuna bas. Havada halkalardan geç, yakıt balonlarını topla. Yakıt bitince alçalırsın: yeşil piste hizalanıp in.',
   buldozer:'Basılı tutup sağa sola sürükle, nereden geçersen kar kalkar ve arkanda yol açılır. Kar yığınlarına daldıkça kepçe dolar: kaldırıma yanaşıp kaldırıma doğru kaydırınca boşalır (sol kaldırım ×2). Karda kalan arabaya (!) yanaşıp kurtar.',
   bisiklet:'Çukur ya da bariyer gelince yukarı kaydır, zıpla. Havadaki yıldızları topla, sarı rampa seni uçurur. Süre bitmeden en uzağa git.'};
@@ -1600,7 +1595,7 @@ const TUT3={taksi:['Sarı alana gelince diğer parmağınla hızlıca SOLA kayd�
   motor:['Polis arkanda! Bidonların üstünden geçerek benzin topla, arabaları kıl payı geç','drag'],
   dolmus:['Yol içine kaydır: yolcu al. Kaldırıma doğru kaydır: yolcu indir. Sol kaldırımda tersi, ×2 puan','swl'],
   tirg:['Basılı tut, sür. Sol alttaki SELEKTÖR öndeki aracı kenara çektirir','drag'],
-  tren:['Basılı tut, hızlan. Durmak için soldaki FREN. Kaydırarak hat değiştir','drag'],
+  tren:['Basılı tut, hızlan. Durmak için soldaki FREN. Makas bölgesinde kaydırıp hat değiştir','drag'],
   planor:['Basılı tut, hızlan. Kalkış hızına gelince sol alttaki KALK butonuna bas','drag'],
   buldozer:['Basılı tutup sürükle, karı küre. Kepçe dolunca kaldırıma yanaş, kaydırıp boşalt','drag'],
   kurye:['Turuncu restoranın hizasında yola doğru kaydır, paketi al. Yeşil adreste kaldırıma doğru kaydır, sıcakken teslim et','swl'],
