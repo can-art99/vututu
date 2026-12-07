@@ -501,7 +501,7 @@ scene.fog=new THREE.Fog(HORIZON,60,150);
 const pmrem=new THREE.PMREMGenerator(renderer);
 scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
 scene.environmentIntensity=0.35;
-const cam=new THREE.PerspectiveCamera(50,1,0.1,400);
+const cam=new THREE.PerspectiveCamera(50,1,1.5,320);
 
 /* sky dome */
 {
@@ -1290,7 +1290,7 @@ function setSnow(on){if(on===snowOn)return;snowOn=on;
   sky.material.uniforms.top.value.set(on?0x9fb1c4:0x4f9fe0);HORIZON.set(on?0xe3e9ef:0xcfe6f3);scene.fog.color.set(on?0xe3e9ef:0xcfe6f3);sun.intensity=on?1.8:2.6;
   if(on&&!snowPts){const n=900,g=new THREE.BufferGeometry(),p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*40;p[i*3+1]=Math.random()*24;p[i*3+2]=(Math.random()-.5)*70}g.setAttribute('position',new THREE.BufferAttribute(p,3));
     snowPts=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:0.16,transparent:true,opacity:0.9,depthWrite:false}));snowPts.frustumCulled=false;scene.add(snowPts)}
-  if(snowPts)snowPts.visible=on;trailIM.visible=bermIM.visible=snowRoad.visible=on}
+  if(snowPts)snowPts.visible=on;trailIM.visible=bermIM.visible=snowRoad.visible=on;road.visible=!on&&!railOn}
 function updSnowfall(dt){if(!snowOn||!snowPts)return;const a=snowPts.geometry.attributes.position,p=a.array,t=performance.now()/1000;
   for(let i=0;i<p.length;i+=3){p[i+1]-=dt*(2.2+(i%7)*0.15);p[i]+=Math.sin(t+i)*dt*0.4;if(p[i+1]<0){p[i+1]=24;p[i]=(Math.random()-.5)*40}}a.needsUpdate=true;snowPts.position.set(camX,0,camZ-18)}
 function spawnPile(){const x=LANES[Math.floor(Math.random()*4)],z=nextPileZ;if(stuck.some(c=>Math.abs(c.z-z)<12&&c.x===x))return;const g=new THREE.Group();
@@ -1322,12 +1322,12 @@ function updDozer(dt){updSnowfall(dt);
   while(nextPileZ>carZ-130){spawnPile();nextPileZ-=26+Math.random()*26}
   while(nextStuckZ>carZ-130){spawnStuck();nextStuckZ-=70+Math.random()*50}
   const ps=player.userData.size,hw=ps.x/2;
-  snowRoad.position.set(0,0.035,carZ-80);
+  snowRoad.position.set(0,0.03,carZ-80);
   const fz=carZ+player.userData.box.min.z+0.4,W=Math.min(ps.x+0.15,3.4);
   if(!trLast)trLast={x:carX,z:fz+1.2};
   let dx=carX-trLast.x,dzz=fz-trLast.z,d=Math.hypot(dx,dzz);
   while(d>=0.5){const ux=dx/d,uz=dzz/d,nx=trLast.x+ux*0.5,nz=trLast.z+uz*0.5,th=Math.atan2(-ux,-uz);
-    _q.setFromAxisAngle(YAX,th);trailIM.setMatrixAt(trI,_m4.compose(_v.set(nx,0.05,nz),_q,_s.set(W,1,0.75)));trI=(trI+1)%TR_N;
+    _q.setFromAxisAngle(YAX,th);trailIM.setMatrixAt(trI,_m4.compose(_v.set(nx,0.09,nz),_q,_s.set(W,1,0.75)));trI=(trI+1)%TR_N;
     const rx=-uz,rz=ux;for(const sd of [-1,1]){const o=W/2+0.12+Math.random()*0.12;putBerm(nx+sd*rx*o*-1,nz+sd*rz*o*-1,0.3+Math.random()*0.16)}
     trLast={x:nx,z:nz};dx=carX-nx;dzz=fz-nz;d=Math.hypot(dx,dzz);distAcc+=0.5;blade=Math.min(100,blade+0.075);
     if(distAcc>=2){distAcc-=2;score+=1;cleared++;if(cleared%3===0)stat('snow')}
