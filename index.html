@@ -297,6 +297,15 @@ html,body{overscroll-behavior:none}
 .grid .mode,.grid .mode.half{grid-column:span 2!important}
 .grid .mode .thumb{height:62px}
 .grid .mode.hid{display:none}
+
+.hcar{padding:6px 12px 12px;border-radius:22px}
+.hthumb{height:112px}
+.hcar b{font-size:20px}
+.hcar>span{font-size:13px;margin-top:1px}
+.hcmeta{margin-top:7px;min-height:22px}.hcmeta em,.hcLock{padding:3px 9px;font-size:12px}
+.har{top:42px;width:36px;height:36px;border-radius:12px}
+.hdots{margin:0 0 10px}
+.hplay{padding:16px;font-size:20px}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
@@ -741,7 +750,7 @@ let coins=store.get('yol_coins',0),unlocked=store.get('yol_unlocked',['bisiklet'
 for(const m of Object.keys(PRICE))if(!unlocked.includes(m)&&best(m)>0)unlocked.push(m);store.set('yol_unlocked',unlocked);
 const HORD=[...document.querySelectorAll('.mode[data-mode]')].map(b=>b.dataset.mode);let hIdx=Math.max(0,HORD.indexOf(store.get('yol_last','taksi')));
 function hShow(){const m=HORD[hIdx],t=document.querySelector('.mode[data-mode="'+m+'"]');$('hcName').textContent=NAMES[m];$('hcDesc').textContent=t.querySelector('span').textContent;
-  $('hcBest').textContent=t.querySelector('em').textContent;$('hcar').classList.toggle('locked',!isOpen(m));$('hcPrice').textContent=PRICE[m];$('hthumb').style.setProperty('--a',t.style.getPropertyValue('--a'));
+  $('hcBest').textContent=t.querySelector('em').textContent;document.querySelector('.hcmeta').style.display=(t.querySelector('em').textContent||!isOpen(m))?'':'none';$('hcar').classList.toggle('locked',!isOpen(m));$('hcPrice').textContent=PRICE[m];$('hthumb').style.setProperty('--a',t.style.getPropertyValue('--a'));
   const src=$('th-'+m).src;if(src)$('hcImg').src=src;[...$('hdots').children].forEach((d,i)=>d.className=i===hIdx?'on':'')}
 function hMove(d){hIdx=(hIdx+d+HORD.length)%HORD.length;vib(6);const im=$('hcImg');im.style.transform='translateX('+(-d*30)+'px)';im.style.opacity='0';setTimeout(()=>{hShow();im.style.transition='none';im.style.transform='translateX('+(d*30)+'px)';requestAnimationFrame(()=>{im.style.transition='';im.style.transform='';im.style.opacity=''})},120)}
 HORD.forEach(()=>$('hdots').appendChild(document.createElement('i')));
@@ -1700,7 +1709,7 @@ $('resumeB').onclick=()=>{$('pause').classList.add('hide');state='play';last=per
 $('restartB').onclick=()=>{$('pause').classList.add('hide');start(mode)};
 $('pMenuB').onclick=()=>{$('pause').classList.add('hide');$('tut').classList.add('hide');tut=null;$('toMenu').onclick()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-$('toMenu').onclick=()=>{showView('pick');setSnow(false);setNight(false);setRail(false);$('actB').style.display='none';$('hornB').style.display='none';$('intro').classList.add('hide');document.body.classList.remove('tankm');aim.visible=false;$('over').classList.add('hide');$('menu').classList.remove('hide');for(const id of ['hud','speed','hint'])$(id).style.display='none';renderMenu();state='menu';hideZones();chaser.visible=false;$('siren').style.opacity=0;carX=camX=tgtX=INNER;latV=0;player.position.x=INNER;player.rotation.set(0,0,0)};
+$('toMenu').onclick=()=>{showView('pick');setSnow(false);setNight(false);setRail(false);try{resetWorld()}catch(e){}$('actB').style.display='none';$('hornB').style.display='none';$('intro').classList.add('hide');document.body.classList.remove('tankm');aim.visible=false;$('over').classList.add('hide');$('menu').classList.remove('hide');for(const id of ['hud','speed','hint'])$(id).style.display='none';renderMenu();state='menu';hideZones();chaser.visible=false;$('siren').style.opacity=0;carX=camX=tgtX=INNER;latV=0;player.position.x=INNER;player.rotation.set(0,0,0)};
 let lastT=-1,tut=null;
 const INTRO={taksi:'Sarı alanda yola doğru kaydır, yolcuyu al. Yeşil bayrakta kaldırıma doğru kaydır, indir. Karşı şeritte ×2 puan.',
   otobus:'Mavi durak alanında yola doğru kaydır: yolcu biner. Kaldırıma doğru kaydır: inecek yolcu iner. Durağı boş geçme.',
