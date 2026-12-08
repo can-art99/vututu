@@ -589,7 +589,7 @@ let usePost=!lowQ;let fovInit=55;
 /* layout */
 const ROAD_W=12.8,HALF=6.4,LANE=4.8,INNER=1.6,ONC=[-1.6,-4.8],LANES=[-4.8,-1.6,1.6,4.8];
 const CURB=6.45,WALK_W=4,FRONT=10.75,PASS_X=7.7,PAD_X=8.8,STOP_X=7.0;
-const CFG={taksi:{acc:12,brake:20,max:24,time:75},tir:{acc:8,brake:11,max:20,time:75},otobus:{acc:7,brake:13,max:18,time:75},motor:{acc:15,brake:14,max:31,time:9999},itfaiye:{acc:8,brake:12,max:21,time:75},dolmus:{acc:10,brake:16,max:21,time:75},spor:{acc:17,brake:22,max:36,time:9999},tank:{acc:8,brake:14,max:19,time:75},kurye:{acc:8,brake:15,max:15.3,time:75},bisiklet:{acc:7,brake:12,max:13.9,time:75},buldozer:{acc:6,brake:12,max:10.5,time:75},tirg:{acc:6,brake:9,max:21,time:75},planor:{acc:7,brake:7,max:26,time:90},tren:{acc:5,brake:7.5,max:34,time:90}};
+const CFG={helicopter:{acc:0,brake:0,max:22,time:90},taksi:{acc:12,brake:20,max:24,time:75},tir:{acc:8,brake:11,max:20,time:75},otobus:{acc:7,brake:13,max:18,time:75},motor:{acc:15,brake:14,max:31,time:9999},itfaiye:{acc:8,brake:12,max:21,time:75},dolmus:{acc:10,brake:16,max:21,time:75},spor:{acc:17,brake:22,max:36,time:9999},tank:{acc:8,brake:14,max:19,time:75},kurye:{acc:8,brake:15,max:15.3,time:75},bisiklet:{acc:7,brake:12,max:13.9,time:75},buldozer:{acc:6,brake:12,max:10.5,time:75},tirg:{acc:6,brake:9,max:21,time:75},planor:{acc:7,brake:7,max:26,time:90},tren:{acc:5,brake:7.5,max:34,time:90}};
 const KUR_Y=0.04,KUR_Z=-0.03,BIKE_Y=0.3,BIKE_Z=0.32,RIDER_Y=0.02,RIDER_Z=-0.18,HELM_ROT=0,SHELTER_ROT=Math.PI,MOTO_ROT=0;
 const ROT={taxi:Math.PI,vbuld:Math.PI,vtirg:Math.PI,vplane:Math.PI/2,vtren:Math.PI,vspor:Math.PI,vscoot:Math.PI,vbike:Math.PI,vtir:Math.PI,vtank:Math.PI,vbus:Math.PI,vmotor:Math.PI,vfire:Math.PI,vdolmus:Math.PI,truck:Math.PI,bus:Math.PI,sports:Math.PI,tank:Math.PI,poodle:Math.PI,moped:Math.PI,bike:Math.PI,bulldozer:Math.PI,cargotruck:Math.PI,trainfront:Math.PI};
 const CAP=12;
@@ -1989,13 +1989,13 @@ $('shareB').onclick=async()=>{const txt=mode==='spor'&&endReason==='Bitiş!'?'Vu
   try{if(navigator.share){await navigator.share({title:'Vututu',text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(txt+' '+url);msg('Bağlantı kopyalandı',true)}catch(e){msg('Paylaşım bu ekranda desteklenmiyor')}};
 $('again').onclick=()=>start(mode);
-function pause(){if(state!=='play')return;$('count').classList.remove('go');state='paused';hold=false;ptrs.clear();$('nitroB').style.display='none';$('fireB').style.display='none';$('pause').classList.remove('hide')}
+function pause(){if(state!=='play')return;$('count').classList.remove('go');state='paused';hold=false;ptrs.clear();if(mode==='helicopter'){heli.scanHeld=false;heli.axis=0;$('heliUI').classList.add('hide')}$('nitroB').style.display='none';$('fireB').style.display='none';$('pause').classList.remove('hide')}
 $('pauseB').onclick=pause;
-$('resumeB').onclick=()=>{$('pause').classList.add('hide');state='play';last=performance.now();updNitroB();updFireB()};
+$('resumeB').onclick=()=>{$('pause').classList.add('hide');state='play';if(mode==='helicopter')heliUI();last=performance.now();updNitroB();updFireB()};
 $('restartB').onclick=()=>{$('pause').classList.add('hide');start(mode)};
 $('pMenuB').onclick=()=>{$('pause').classList.add('hide');$('tut').classList.add('hide');tut=null;$('toMenu').onclick()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-$('toMenu').onclick=()=>{heliStop();showView('pick');setSnow(false);setNight(false);setRail(false);try{resetWorld()}catch(e){}$('actB').style.display='none';$('hornB').style.display='none';$('intro').classList.add('hide');document.body.classList.remove('tankm');aim.visible=false;$('over').classList.add('hide');$('menu').classList.remove('hide');for(const id of ['hud','speed','hint'])$(id).style.display='none';renderMenu();state='menu';hideZones();chaser.visible=false;$('siren').style.opacity=0;carX=camX=tgtX=INNER;latV=0;player.position.x=INNER;player.rotation.set(0,0,0)};
+$('toMenu').onclick=()=>{const leavingHeli=mode==='helicopter';heliStop();if(leavingHeli){players.helicopter.visible=false;player=players.taksi;player.visible=true;mode='taksi';v=0;}showView('pick');setSnow(false);setNight(false);setRail(false);try{resetWorld()}catch(e){}$('actB').style.display='none';$('hornB').style.display='none';$('intro').classList.add('hide');document.body.classList.remove('tankm');aim.visible=false;$('over').classList.add('hide');$('menu').classList.remove('hide');for(const id of ['hud','speed','hint'])$(id).style.display='none';renderMenu();state='menu';hideZones();chaser.visible=false;$('siren').style.opacity=0;carX=camX=tgtX=INNER;latV=0;player.position.x=INNER;player.rotation.set(0,0,0)};
 let lastT=-1,tut=null;
 const INTRO={taksi:'Sarı alanda yola doğru kaydır, yolcuyu al. Yeşil bayrakta kaldırıma doğru kaydır, indir. Karşı şeritte ×2 puan.',
   otobus:'Mavi durak alanında yola doğru kaydır: yolcu biner. Kaldırıma doğru kaydır: inecek yolcu iner. Durağı boş geçme.',
