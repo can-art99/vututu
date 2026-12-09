@@ -1037,7 +1037,7 @@ const mixers=new Set();
 const best=k=>{try{return +localStorage.getItem('yol_best_'+k)||0}catch(e){return 0}};
 const setBest=(k,s)=>{try{localStorage.setItem('yol_best_'+k,s)}catch(e){}};
 const PRICE={helicopter:0,bisiklet:0,kurye:200,motor:350,taksi:500,tir:650,dolmus:800,otobus:950,itfaiye:1100,buldozer:1200,spor:1350,tank:1500,tirg:1700,planor:1900,tren:2100};
-const COINK={helicopter:0.15,taksi:0.2,otobus:0.22,dolmus:0.2,tir:0.2,itfaiye:0.2,motor:0.2,tank:0.1,kurye:0.08,bisiklet:0.3,tirg:0.2,planor:0.15,tren:0.15};
+const COINK={helicopter:0.1,taksi:0.2,otobus:0.22,dolmus:0.2,tir:0.2,itfaiye:0.2,motor:0.2,tank:0.16,kurye:0.18,bisiklet:0.3,tirg:0.25,planor:0.15,tren:0.15};
 const TEST_ALL_OPEN=true; // test süresince tüm modlar açık; yayında false yap
 const NAMES={helicopter:'Helikopter',taksi:'Taksi',otobus:'Otobüs',tir:'Kamyon',motor:'Motor',itfaiye:'İtfaiye',dolmus:'Dolmuş',spor:'Spor Araba',tank:'Tank',kurye:'Scooter',bisiklet:'Bisiklet',buldozer:'Buldozer',tirg:'Tır',planor:'Planör',tren:'Tren'};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -2163,7 +2163,7 @@ function startHelicopter(){
   setSnow(false);setNight(false);setRail(false);resetWorld();
   for(const p of Object.values(players))p.visible=false;
   player=players.helicopter;player.visible=true;player.rotation.set(0,0,0);applyCos(mode);
-  heli.phase='ready';heli.alt=HELICOPTER_CONFIG.roof;heli.correct=heli.wrong=heli.noticeT=heli.lift=0;heli.lock=null;heli.scan=null;heli.sx=heli.sy=null;
+  heli.phase='ready';heli.alt=HELICOPTER_CONFIG.roof;heli.correct=heli.wrong=heli.noticeT=heli.lift=heli.dist=0;heli.lock=null;heli.scan=null;heli.sx=heli.sy=null;
   heli.pad=heliPadCreate();heli.pad.scale.y=heli.alt/12.17;player.position.set(8,heli.alt,0);
   spawnBuildings();spawnDecor();state='play';chaser.visible=false;aim.visible=false;
   for(const id of ['menu','pause','over','shop','ach','intro','tut'])$(id).classList.add('hide');
@@ -2224,8 +2224,8 @@ function startScan(o){
 function finishScan(o){
   const entry=heli.targets.get(o);stopPatrolScan();if(!entry||entry.scanned)return;
   entry.scanned=true;entry.glow.visible=false;
-  if(entry.isTarget){heli.correct++;score+=250;hint('Yasaklı madde tespit edildi  +250',true);SND.play('coin')}
-  else{heli.wrong++;score=Math.max(0,score-75);hint('Araç temiz  −75');SND.play('bad')}
+  if(entry.isTarget){heli.correct++;score+=100;hint('Yasaklı madde tespit edildi  +100',true);SND.play('coin')}
+  else{heli.wrong++;score=Math.max(0,score-40);hint('Araç temiz  −40');SND.play('bad')}
   sight.dataset.state=entry.isTarget?'success':'miss';heli.flashT=.5;heli.lock=null;heli.noticeT=1.5;vib(25);updHud();
 }
 scanButton.addEventListener('pointerdown',e=>{
@@ -2285,7 +2285,7 @@ function heliUpdate(dt){
   const cfg=CFG.helicopter;
   const want=kGas?cfg.max:HELI_CRUISE;
   v+=(want-v)*Math.min(1,dt*(v<want?1.4:.8));
-  carZ-=v*dt;
+  carZ-=v*dt;{const d=Math.floor(-carZ/10);if(d>heli.dist){score+=d-heli.dist;heli.dist=d}}
   if(heli.axis)tgtX+=heli.axis*dt*11;
   tgtX=THREE.MathUtils.clamp(tgtX,-limit,limit);
   // yay-sönüm ile yumuşak yanal hareket (planörle aynı his)
@@ -2368,7 +2368,7 @@ function end(crashed){
   const spr=mode==='spor',ms=Math.round(raceT*1000),dnf=spr&&crashed;
   if(!prog.modes.includes(mode))prog.modes.push(mode);stat('games');stat('km',Math.max(0,-carZ)/1000);if(mode==='motor')stat('motkm',-carZ/1000,true);if(spr&&!dnf&&raceT<60)stat('sub60',1,true);
   const b=best(mode),rec=spr?(!dnf&&(!b||ms<b)):score>b;if(rec)setBest(mode,spr?ms:score);
-  const earn=dnf?Math.max(5,Math.round(-carZ/40)):spr?Math.max(20,Math.round(220-raceT*1.8)+race.makas*2):Math.max(1,Math.round(score*(COINK[mode]||0.2)));coins+=earn;store.set('yol_coins',coins);
+  const earn=dnf?Math.max(5,Math.round(-carZ/40)):spr?Math.max(20,Math.round(220-raceT*1.8)+race.makas*2):(e=>e<=150?e:Math.round(150+(e-150)*0.5))(Math.max(1,Math.round(score*(COINK[mode]||0.2))));coins+=earn;store.set('yol_coins',coins);
   {const el=$('earnV');let k=0;const t0=performance.now();const f=()=>{k=Math.min(1,(performance.now()-t0)/800);el.textContent='+'+Math.round(earn*k);if(k<1)requestAnimationFrame(f)};f()}
   const nx=Object.keys(PRICE).find(m=>!isOpen(m)&&coins>=PRICE[m]);
   $('oMode').textContent=NAMES[mode].toLocaleUpperCase('tr');$('final').style.fontSize=dnf?'34px':'';$('final').textContent=dnf?(Math.max(0,race.dist+carZ)/1000).toFixed(2).replace('.',',')+' km kaldı':spr?fmtT(raceT):score;$('oRec').classList.toggle('on',rec&&(spr||score>0));if(rec&&(spr||score>0))setTimeout(()=>SND.play('fanfare'),350);
