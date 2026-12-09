@@ -1,0 +1,334 @@
+/* Home presentation over the game's existing animated city canvas. */
+#menu[data-v="home"] {
+  --home-ink: #111624;
+  --home-cream: #fff6e5;
+  --home-gold: #ffbf18;
+  isolation: isolate;
+  padding: 0;
+  color: var(--home-cream);
+  background: linear-gradient(180deg, rgba(10, 15, 25, .06) 0%, rgba(10, 15, 25, .12) 28%, rgba(12, 17, 28, .45) 53%, rgba(17, 22, 36, .9) 78%, #111624 100%);
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+#menu[data-v="home"] > .sheet {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  width: 100%;
+  min-height: 100%;
+  height: auto;
+  padding: 0;
+  margin: 0;
+  color: var(--home-cream);
+}
+
+#menu[data-v="home"] .brand {
+  position: absolute;
+  z-index: 3;
+  top: calc(env(safe-area-inset-top) + 18px);
+  left: 0;
+  transform: none;
+  width: 100%;
+  padding: 0 14px;
+  gap: 16px;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+
+#menu[data-v="home"] .brand .logo {
+  gap: 8px;
+  padding: 5px 15px 7px 5px;
+  border-radius: 40px;
+  background: rgba(10, 15, 31, .94);
+  box-shadow: 0 2px 0 rgba(255, 255, 255, .1), 0 6px 20px rgba(15, 22, 38, .16);
+}
+
+#menu[data-v="home"] .brand .mark {
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  box-shadow: none;
+}
+
+#menu[data-v="home"] .brand .logo h1 {
+  font-size: 32px;
+  line-height: 1;
+  letter-spacing: -.025em;
+  padding-bottom: 7px;
+  color: var(--home-cream);
+}
+
+#menu[data-v="home"] .brand .puffs { display: none; }
+#menu[data-v="home"] .wm span { color: var(--home-gold); }
+#menu[data-v="home"] .wm::after {
+  height: 4px;
+  bottom: -7px;
+  background: repeating-linear-gradient(90deg, var(--home-gold) 0 12px, transparent 12px 19px);
+}
+#menu[data-v="home"] .brand .bright { min-width: 0; }
+#menu[data-v="home"] .brand .coins {
+  gap: 8px;
+  min-height: 32px;
+  padding: 5px 13px 5px 7px;
+  background: rgba(10, 15, 31, .94);
+  box-shadow: 0 2px 0 rgba(255, 255, 255, .1);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--home-cream);
+  white-space: nowrap;
+}
+#menu[data-v="home"] .brand .coin {
+  width: 25px;
+  height: 25px;
+  box-shadow: inset 0 0 0 2px #e8a100, inset 0 0 0 4px rgba(255, 224, 110, .4);
+}
+
+#menu[data-v="home"] .home {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  flex: 1 0 auto;
+  min-height: 0;
+  width: min(100%, 520px);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 116px) 0 0;
+  text-align: center;
+}
+
+#menu[data-v="home"] .hcar {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: calc(100% - 36px);
+  min-height: 212px;
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0 18px 10px;
+  border: 1px solid rgba(255, 246, 229, .14);
+  border-radius: 24px;
+  overflow: hidden;
+  background: rgba(22, 28, 42, .94);
+  box-shadow: 0 12px 32px rgba(4, 8, 16, .2), inset 0 1px 0 rgba(255, 255, 255, .04);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  touch-action: pan-y;
+}
+
+#menu[data-v="home"] .hthumb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 100%;
+  min-height: 0;
+  height: 112px;
+  overflow: hidden;
+  background: radial-gradient(ellipse 45% 60% at 50% 65%, color-mix(in srgb, var(--a, #ffc233) 24%, transparent), transparent 78%);
+}
+
+#menu[data-v="home"] .hthumb img {
+  position: static;
+  flex: none;
+  width: 244px;
+  max-width: calc(100% - 88px);
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 9px 6px rgba(0, 0, 0, .24));
+}
+
+#menu[data-v="home"] .har {
+  position: absolute;
+  top: calc(50% - 22px);
+  left: 12px;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  background: rgba(255, 246, 229, .08);
+  border-radius: 14px;
+  color: var(--home-cream);
+}
+#menu[data-v="home"] .har.r { left: auto; right: 12px; }
+#menu[data-v="home"] .har svg {
+  width: 24px;
+  height: 24px;
+  stroke: currentColor;
+  stroke-width: 2.8;
+}
+
+#menu[data-v="home"] .home-details {
+  position: relative;
+  min-height: 98px;
+  box-sizing: border-box;
+  padding: 0 16px 14px;
+}
+#menu[data-v="home"] #hcName {
+  display: block;
+  margin: 0;
+  font-size: clamp(25px, 7.2vw, 30px);
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -.025em;
+  color: var(--home-cream);
+}
+#menu[data-v="home"] #hcDesc {
+  display: block;
+  max-width: 360px;
+  min-height: 22px;
+  margin: 4px auto 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: #d2d5dc;
+}
+#menu[data-v="home"] .hcmeta { gap: 8px; min-height: 24px; margin: 8px 0 0; }
+#menu[data-v="home"] .hcmeta em,
+#menu[data-v="home"] .hcLock {
+  padding: 4px 11px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .07);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--home-gold);
+}
+
+#menu[data-v="home"] .home-actions {
+  position: relative;
+  flex: none;
+  padding: 8px 18px max(12px, env(safe-area-inset-bottom));
+  border-radius: 24px 24px 0 0;
+  background: var(--home-ink);
+}
+#menu[data-v="home"] .hdots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 8px;
+  margin: 0 0 14px;
+}
+#menu[data-v="home"] .hdots i { width: 6px; height: 6px; border-radius: 4px; background: rgba(255, 246, 229, .26); }
+#menu[data-v="home"] .hdots i.on { width: 20px; background: var(--home-gold); }
+
+#menu[data-v="home"] .hplay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 66px;
+  margin: 0;
+  padding: 13px 18px;
+  border-radius: 19px;
+  background: linear-gradient(115deg, #ffc21b, #ffb914);
+  box-shadow: inset 0 1px 0 rgba(255, 241, 172, .65), 0 6px 0 rgba(0, 0, 0, .08);
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: .025em;
+  color: #171a14;
+}
+#menu[data-v="home"] .hplay svg { width: 29px; height: 32px; fill: currentColor; flex: none; }
+#menu[data-v="home"] .hquick {
+  flex-direction: row-reverse;
+  gap: 13px;
+  min-height: 57px;
+  margin: 6px 0 0;
+  padding: 10px;
+  border-radius: 15px;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--home-cream);
+}
+#menu[data-v="home"] .hquick svg { width: 26px; height: 26px; stroke: currentColor; stroke-width: 2.1; }
+#menu[data-v="home"] .bnav { gap: 12px; margin-top: 2px; padding-top: 14px; border-top: 1px solid rgba(255, 246, 229, .24); }
+#menu[data-v="home"] .bnav button {
+  gap: 7px;
+  min-height: 67px;
+  padding: 3px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--home-cream);
+}
+#menu[data-v="home"] .bnav svg { width: 30px; height: 30px; stroke: currentColor; stroke-width: 1.9; }
+#menu[data-v="home"] button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+#menu[data-v="home"] button:focus-visible { outline: 3px solid var(--home-cream); outline-offset: 4px; }
+@media (hover: hover) {
+  #menu[data-v="home"] .har:hover,
+  #menu[data-v="home"] .hquick:hover,
+  #menu[data-v="home"] .bnav button:hover { background: rgba(255, 246, 229, .13); }
+  #menu[data-v="home"] .hplay:hover { filter: brightness(1.06); }
+}
+#load .mark { width: 54px; height: 54px; border-radius: 15px; box-shadow: none; }
+
+@media (max-width: 374px) {
+  #menu[data-v="home"] .brand { padding: 0 11px; gap: 8px; }
+  #menu[data-v="home"] .brand .logo { gap: 6px; padding-right: 12px; }
+  #menu[data-v="home"] .brand .logo h1 { font-size: 28px; }
+  #menu[data-v="home"] .brand .mark { width: 39px; height: 39px; }
+  #menu[data-v="home"] .brand .coins { font-size: 17px; gap: 6px; padding-right: 10px; }
+  #menu[data-v="home"] .hcar { width: calc(100% - 28px); margin-left: 14px; margin-right: 14px; }
+  #menu[data-v="home"] .home-actions { padding-left: 14px; padding-right: 14px; }
+}
+@media (max-height: 740px) and (max-width: 699px) {
+  #menu[data-v="home"] .brand { top: calc(env(safe-area-inset-top) + 13px); }
+  #menu[data-v="home"] .home { padding-top: calc(env(safe-area-inset-top) + 94px); }
+  #menu[data-v="home"] .hcar { min-height: 180px; margin-bottom: 8px; border-radius: 22px; }
+  #menu[data-v="home"] .hthumb { height: 94px; }
+  #menu[data-v="home"] .hthumb img { width: 210px; }
+  #menu[data-v="home"] .home-details { min-height: 84px; padding-bottom: 12px; }
+  #menu[data-v="home"] #hcName { font-size: 25px; }
+  #menu[data-v="home"] #hcDesc { min-height: 20px; font-size: 15px; margin-top: 3px; }
+  #menu[data-v="home"] .hcmeta { min-height: 22px; margin-top: 6px; }
+  #menu[data-v="home"] .hcmeta em { font-size: 14px; }
+  #menu[data-v="home"] .home-actions { padding-top: 6px; }
+  #menu[data-v="home"] .hdots { margin-bottom: 10px; }
+  #menu[data-v="home"] .hplay { min-height: 59px; font-size: 31px; }
+  #menu[data-v="home"] .hquick { min-height: 49px; font-size: 17px; margin-top: 3px; }
+  #menu[data-v="home"] .bnav { padding-top: 10px; }
+  #menu[data-v="home"] .bnav button { min-height: 58px; gap: 5px; font-size: 15px; }
+  #menu[data-v="home"] .bnav svg { width: 27px; height: 27px; }
+}
+@media (min-width: 700px) and (min-aspect-ratio: 1/1) {
+  #menu[data-v="home"] .brand { top: calc(env(safe-area-inset-top) + 24px); padding: 0 28px; }
+  #menu[data-v="home"] .home { width: 440px; margin-right: 28px; margin-left: auto; padding-top: 104px; }
+  #menu[data-v="home"] .home-actions { margin-bottom: 24px; border-radius: 24px; padding-bottom: 18px; }
+}
+@media (min-width: 700px) and (max-height: 600px) and (min-aspect-ratio: 1/1) {
+  #menu[data-v="home"] .home { padding-top: 84px; }
+  #menu[data-v="home"] .hthumb { height: 82px; }
+  #menu[data-v="home"] .hthumb img { width: 200px; }
+  #menu[data-v="home"] .hcar { min-height: 164px; margin-bottom: 6px; }
+  #menu[data-v="home"] .home-details { min-height: 80px; padding-bottom: 10px; }
+  #menu[data-v="home"] #hcName { font-size: 25px; }
+  #menu[data-v="home"] #hcDesc { font-size: 15px; min-height: 20px; }
+  #menu[data-v="home"] .hcmeta { margin-top: 5px; }
+  #menu[data-v="home"] .home-actions { padding-top: 6px; padding-bottom: 10px; margin-bottom: 12px; }
+  #menu[data-v="home"] .hdots { margin-bottom: 8px; }
+  #menu[data-v="home"] .hplay { min-height: 54px; font-size: 29px; }
+  #menu[data-v="home"] .hquick { min-height: 44px; margin-top: 2px; font-size: 16px; }
+  #menu[data-v="home"] .bnav { margin-top: 0; padding-top: 7px; }
+  #menu[data-v="home"] .bnav button { min-height: 48px; font-size: 14px; gap: 4px; }
+  #menu[data-v="home"] .bnav svg { width: 25px; height: 25px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #menu[data-v="home"] .hthumb img,
+  #menu[data-v="home"] button { transition: none !important; }
+}
