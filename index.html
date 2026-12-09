@@ -1542,7 +1542,7 @@ function updTank(dt){fireCd-=dt;
 /* ---------- kurye: sıcak paket ---------- */
 const KCAP=3;let rests=[],orders=[],nextRestZ=-50,kpk=[];
 function spawnRest(){const side=rndSide(0.3),z=nextRestZ,n=1+Math.floor(Math.random()*2);
-  const zn=makeZone(side<0?'255,150,40':'255,170,60',-side,5.2,0xffd08a);zn.position.set(side*LANE,0.03,z);zn.visible=true;dyn.push(zn);
+  const zn=makeZone(side<0?'255,150,40':'255,170,60',-side,5.2,0xffd08a);zn.position.set(side*LANE,0.03,z);zn.scale.x=side;addZoneModel(zn,'delivery',0,true);zn.visible=true;dyn.push(zn);
   const aw=M.restaurant.clone();aw.position.set(side*(FRONT-0.5),0.24,z);aw.rotation.y=face(side);add(aw);
   const lb=label('RESTORAN · '+n+' paket'+(side<0?' ×2':''),'#ff7a1a','#fff',4.6,520,40);lb.position.set(side*(PASS_X+0.4),4.6,z);add(lb);
   rests.push({z,side,n,zn,lb,glow:pinGlow(0xff9a3c,side,z)})}
@@ -1899,7 +1899,7 @@ function updTrain(dt){
     if(v<0.25&&onT&&Math.abs(dz)<12)stopT+=dt;else stopT=0;
     if(stopT>0.5){const a=Math.abs(dz);let p,t;if(a<1.5){p=150;t='Mükemmel durdun! +150';stat('perfstop')}else if(a<4){p=80;t='İyi durdun +80'}else{p=30;t='Biraz kaçtı +30'}
       score+=p;msg(t,true);floatText('+'+p,tmp.set(TRK[stn.tk],4,stn.z),'#7ee08a');burst(tmp.set(TRK[stn.tk],1.5,stn.z),30,[TCOL[stn.ci][1],0xffffff],5);stat('deliver');
-      stn.done=true;loadT=1.8+Math.random()*1.2;mkSignal(TRK[stn.tk]+stn.side*2.1,carZ+pz-3);earlyP=false;recolor(w);stopT=0;splan.shift();planStn()}
+      stn.done=true;loadT=1.8+Math.random()*1.2;mkSignal(TRK[stn.tk]+stn.side*2.1,Math.min(carZ+pz-3,stn.z-40));earlyP=false;recolor(w);stopT=0;splan.shift();planStn()}
     else if(carZ+pz<stn.z-45&&!stn.done){stn.done=true;score=Math.max(0,score-30);msg('İstasyonu kaçırdın −30');splan.shift();planStn()}
     if(!stn.done){const dist=Math.round(dz),col=TCOL[stn.ci][0];
       hint(!onT?(stn.side<0?'←  İstasyon solda, sol hatta geç':'İstasyon sağda, sağ hatta geç  →'):Math.abs(dz)<12&&v>0.25?col+' vagon işarette, dur!':dist>0?col+' vagonu işarete yanaştır · '+dist+' m':'Geçtin! Bir sonrakine dikkat',onT&&Math.abs(dz)<6)}}
@@ -2018,7 +2018,7 @@ function signPivot(model){const sign=model.getObjectByName('Curb_Sign'),pivot=ne
 const zPick=makeZone('255,200,40',-1,5.2,0xffe08a),zDrop=makeZone('70,220,110',1,5.2,0xb0f5c0),zStop=makeZone('70,165,255',0,12,0xc0e0ff);
 const zFuel=makeZone('255,80,60',0,9,0xffc8b8);
 addZoneModel(zPick,'passenger_pickup',0,true);const dropModel=addZoneModel(zDrop,'passenger_dropoff',0,true),dropFlag=signPivot(dropModel);
-const busPickup=addZoneModel(zStop,'passenger_pickup',-3,false,-2.8),busDropoff=addZoneModel(zStop,'passenger_dropoff',3,false,4.8);
+const busPickup=addZoneModel(zStop,'passenger_pickup',-3,true,-2.8),busDropoff=addZoneModel(zStop,'passenger_dropoff',3,false,4.8);
 const hideZones=()=>{zPick.visible=zDrop.visible=zStop.visible=zFuel.visible=false};
 function pulse(z,near){const t=performance.now();z.userData.mat.opacity=near?0.95+Math.sin(t/70)*0.05:0.75+Math.sin(t/220)*0.2;
   for(const model of z.userData.markers||[])model.scale.y=near?1.025+Math.sin(t/130)*0.025:1}
