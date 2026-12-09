@@ -436,14 +436,15 @@ img:not([src]),img[src=""]{visibility:hidden}
   <div class="card">
     <p class="ttl">Ayarlar</p>
     <div class="set"><small>Görüntü</small><div class="seg" id="qSeg"><button data-q="auto">Otomatik</button><button data-q="low">Düşük</button><button data-q="mid">Orta</button><button data-q="high">Yüksek</button></div>
-    <div class="swl" style="margin-top:8px"><div class="swr" data-k="fps120"><span>120 FPS <em style="font-style:normal;color:#8d93a1;font-weight:600;font-size:13px">· akıcı ekranlarda</em></span><i class="sw"></i></div>
+    <div class="swl" style="margin-top:8px"><div class="swr" data-k="eco"><span>Pil tasarrufu <em style="font-style:normal;color:#8d93a1;font-weight:600;font-size:13px">· 30 FPS, daha az ısınır</em></span><i class="sw"></i></div><div class="swr" data-k="fps120"><span>120 FPS <em style="font-style:normal;color:#8d93a1;font-weight:600;font-size:13px">· akıcı ekranlarda</em></span><i class="sw"></i></div>
     <label class="swr" for="fpsToggle"><span>FPS göstergesi</span><input type="checkbox" id="fpsToggle" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"><i class="sw"></i></label></div></div>
-    <div class="set"><small>Ses ve titreşim</small><div class="swl">
+    <div class="set"><small>Ses, titreşim ve bildirim</small><div class="swl">
       <div class="swr" data-k="sfx"><span>Ses efektleri</span><i class="sw"></i></div>
       <div class="swr" data-k="mus"><span>Radyo</span><i class="sw"></i></div>
       <div class="swr kan" id="kanR"><span>Kanal</span><div class="rstep" id="rStep"><button id="stPrev" aria-label="Önceki kanal"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="stName">Karışık</b><button id="stNext" aria-label="Sonraki kanal"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
       <div class="swr" data-k="city"><span>Şehir sesi</span><i class="sw"></i></div>
       <div class="swr" data-k="vib"><span>Titreşim</span><i class="sw"></i></div>
+      <div class="swr" data-k="notif"><span>Bildirimler</span><i class="sw"></i></div>
     </div></div>
     <button class="btn sec" id="tutReset">Öğreticiyi tekrar göster</button>
     <details class="cr"><summary>Emeği geçenler</summary><div id="credits">3D modeller (Poly Pizza, CC-BY / CC0; Taksi, Kamyon, Tank, Otobüs, Motor, İtfaiye, Dolmuş, Buldozer, Tır, Planör, Tren, Spor Araba, Scooter, Bisiklet, egzoz dumanı: Vututu özel tasarım): Truck (Zsky), Bus (Poly by Google), Character Animated, Car, Police Car, Traffic Light, Path Straight, Traffic Cone (Quaternius), Car, Stop sign, Fire hydrant (Poly by Google), Bus stop sign (dook), Building Red Corner, Brown Building (J-Toastie), Large Building (Kenney), Building (Kay Lousberg), Trash Can, Flower Pot (Zsky), Tree (Marc Solà), SD Macross Factory Worker (Tipatat Chennavasin), Vespa (Jasmine Roberts), Fire Truck (Ivan Klus), Ambulance (Poly by Google), Town Sign (Quaternius), Van (jeremy), Spor araba (Ignition Labs), Tank (KolosStudios), Old Car (Attila Dobák), Sports Car, Pickup Truck, Big Building (Quaternius), Van, Football helmet (Poly by Google), Large Building (Kenney), Bench (Ev Amitay), Bus Stop (Zsky), poodle on motorcycle (Syl), VR-Mobil (Vladimir Ilic), Scooter, Bike (Poly by Google), Package (Quaternius), Cargo Train (Quaternius), High Speed Train (Quaternius), Railroad Crossing (Jair Trejo), Rock (Quaternius), Rocks (Pixel), Mountain (Poly by Google), Bulldozer (Poly by Google), Cargo Truck (J-Toastie), Small Airplane (Vojtěch Balák), Stationwagon (Kay Lousberg), Convertible (Poly by Google).</div></details>
@@ -519,7 +520,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const $=id=>document.getElementById(id);
 const canvas=$('c');
 const MOBILE_RENDERER=matchMedia('(pointer:coarse)').matches&&!matchMedia('(hover:hover) and (pointer:fine)').matches;
-let qset='auto',fps120=false;try{qset=localStorage.getItem('yol_q')||'auto';fps120=localStorage.getItem('yol_fps120')==='1';if(qset==='fast'){qset='low';fps120=true;localStorage.setItem('yol_q','low');localStorage.setItem('yol_fps120','1')}}catch(e){}
+let qset='auto',fps120=false,eco=false;const IN_APP=!!window.Capacitor;try{eco=localStorage.getItem('yol_eco')==='1';qset=localStorage.getItem('yol_q')||'auto';fps120=localStorage.getItem('yol_fps120')==='1';if(qset==='fast'){qset='low';fps120=true;localStorage.setItem('yol_q','low');localStorage.setItem('yol_fps120','1')}}catch(e){}
 // Start existing high-refresh mobile players on the new balanced profile once.
 if(MOBILE_RENDERER){try{
   if(!localStorage.getItem('yol_balanced_v1')){
@@ -536,12 +537,13 @@ function initialQualityLevel(mode,mobile){
   if(mode==='low'||(mode==='auto'&&LOWEND))return 0;
   if(mode==='mid')return 1;
   if(mode==='high')return 2;
-  return 2;
+  return IN_APP&&mobile?1:2; // uygulamada orta kaliteden başla: telefon daha az ısınır
 }
 function qualityPolicy(level,mobile,deviceDpr,mode){
   const dpr=Number.isFinite(deviceDpr)&&deviceDpr>0?deviceDpr:1;
+  if(eco&&mobile)return {dpr:Math.min(dpr,1),post:false,shadows:false,shadowSize:512,samples:0};
   if(mobile&&mode==='auto'){
-    const resolution=[1,1.2,1.4][level];
+    const resolution=(IN_APP?[1,1.15,1.3]:[1,1.2,1.4])[level];
     return {dpr:Math.min(dpr,resolution),post:false,shadows:level>0,shadowSize:level===2?1024:512,samples:0};
   }
   return {dpr:Math.min(dpr,level===2?2:level===1?(mobile?1.1:1.5):1),post:level===2,shadows:level>0,shadowSize:level===2?2048:level===1?1024:512,samples:level===2?4:0};
@@ -569,8 +571,9 @@ function createQualityMonitor(mode,initialLevel){
   };
 }
 function frameBudgetFor(state,mobile,mode){
-  if(state==='menu'&&(fps120||(mobile&&mode!=='high')))return 1000/30;
+  if(state==='menu'&&(fps120||(mobile&&mode!=='high')))return 1000/(mobile?20:30);
   if(state==='paused'||state==='intro'||state==='over')return 1000/15;
+  if(eco&&mobile)return 1000/30;
   if(fps120)return 1000/120;
   if(mobile&&mode!=='high')return 1000/60;
   return 0;
@@ -2377,7 +2380,7 @@ function start(m){
 function end(crashed){
   SND.musLevel(false);  $('actB').style.display='none';$('hornB').style.display='none';tBrk=false;hornHold=false;SND.hornOff();$('hornB').classList.remove('on');$('req').style.display='none';$('heatP').style.display='none';$('nitroB').style.display='none';$('fireB').style.display='none';aim.visible=false;state='over';hold=false;ptrs.clear();$('siren').style.opacity=0;$('overTitle').textContent=endReason||(crashed?'Kaza yaptın!':'Süre bitti');
   const spr=mode==='spor',ms=Math.round(raceT*1000),dnf=spr&&crashed;
-  if(!prog.modes.includes(mode))prog.modes.push(mode);stat('games');stat('km',Math.max(0,-carZ)/1000);if(mode==='motor')stat('motkm',-carZ/1000,true);if(spr&&!dnf&&raceT<60)stat('sub60',1,true);
+  if(!prog.modes.includes(mode))prog.modes.push(mode);stat('games');if((prog.st.games||0)>=2)setTimeout(()=>NOTIF.ask(),1500);stat('km',Math.max(0,-carZ)/1000);if(mode==='motor')stat('motkm',-carZ/1000,true);if(spr&&!dnf&&raceT<60)stat('sub60',1,true);
   const b=best(mode),rec=spr?(!dnf&&(!b||ms<b)):score>b;if(rec)setBest(mode,spr?ms:score);
   const earn=dnf?Math.max(5,Math.round(-carZ/40)):spr?Math.max(20,Math.round(220-raceT*1.8)+race.makas*2):(e=>e<=150?e:Math.round(150+(e-150)*0.5))(Math.max(1,Math.round(score*(COINK[mode]||0.2))));coins+=earn;store.set('yol_coins',coins);
   {const el=$('earnV');let k=0;const t0=performance.now();const f=()=>{k=Math.min(1,(performance.now()-t0)/800);el.textContent='+'+Math.round(earn*k);if(k<1)requestAnimationFrame(f)};f()}
@@ -2403,13 +2406,33 @@ let vibOn=store.get('yol_vib',1);
 addEventListener('click',e=>{const b=e.target.closest('button');if(b&&state!=='play')SND.play(b.matches('.mode,#playB')?'select':'click')},true);
 const NATIVE=window.Capacitor&&window.Capacitor.Plugins||null;
 const vib=ms=>{if(!vibOn)return;const H=NATIVE&&NATIVE.Haptics;if(H){const d=Array.isArray(ms)?Math.max(...ms):ms;try{H.impact({style:d>=30?'HEAVY':d>=15?'MEDIUM':'LIGHT'}).catch(()=>{})}catch(e){}return}if(navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
-function drawSet(){drawRad();document.querySelectorAll('#sSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.s===(SND.sfx?1:0)));document.querySelectorAll('#mSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.m===(SND.mus?1:0)));document.querySelectorAll('#qSeg button').forEach(b=>b.classList.toggle('on',b.dataset.q===qset));const SWV={sfx:SND.sfx,mus:SND.mus,city:SND.city,vib:!!vibOn,fps120};document.querySelectorAll('.swr[data-k]').forEach(r=>r.querySelector('.sw').classList.toggle('on',!!SWV[r.dataset.k]));$('kanR').classList.toggle('dim',!SND.mus);$('stName').textContent=SND.station?'Kanal '+SND.station:'Karışık';document.querySelectorAll('#cSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.c===(SND.city?1:0)));document.querySelectorAll('#vSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.v===+vibOn))}
+/* ---------- Bildirimler (yalnız uygulamada, cihazda planlanır; sunucu yok) ---------- */
+const NOTIF=(()=>{const LN=NATIVE&&NATIVE.LocalNotifications;let on=store.get('yol_notif',true);const IDS=[11,12,13,14];
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  function nearAch(){let b=null;for(const [id,t,,k,tg] of ACH){if(prog.ach[id]||k==='sub60')continue;const v=k==='modes'?prog.modes.length:(prog.st[k]||0),r=v/tg;if(r>=.5&&r<1&&(!b||r>b.r))b={t,r,left:Math.ceil(tg-v),k}}return b}
+  function nextBuy(){let b=null;for(const m of Object.keys(PRICE)){if(isOpen(m))continue;if(!b||PRICE[m]<PRICE[b])b=m}return b}
+  function msgs(){const L=[];const a=nearAch(),nb=nextBuy();
+    L.push(pick([['Yollar seni özledi 🚕','Uzun süredir girmedin, yolların tozunu attırmak ister misin?'],['Direksiyon seni bekliyor','Şehir trafiği yine karıştı, bir tur atmaya ne dersin?']]));
+    L.push(a?['Başarıma az kaldı 🏆','“'+a.t+'” başarımını tamamlamana çok az kaldı. Hadi bitir!']:pick([['Yolcular kapıda 🙋','Taksi durağında sıra var, kontağı çevir!'],['Radyo açık, yol boş 🎶','Kısa bir sürüşe ne dersin?']]));
+    L.push(nb&&coins<PRICE[nb]?['Garaja yeni araç 🔑',NAMES[nb]+' seni bekliyor. Biraz daha jeton topla, kilidi aç!']:nb?['Kilidi açmaya yetiyor! 🔓','Jetonların '+NAMES[nb]+' için yeterli. Markete uğra!']:['Rekor zamanı ⏱️','Rekorlarını geliştirmeye hazır mısın?']);
+    L.push(['Vututu’da yeni bir gün ☀️','İki haftadır yoksun! Yollar tozlandı, bir tur atalım mı?']);return L}
+  async function granted(){try{return (await LN.checkPermissions()).display==='granted'}catch(e){return false}}
+  async function schedule(){if(!LN)return;try{await LN.cancel({notifications:IDS.map(id=>({id}))})}catch(e){}
+    if(!on||!(await granted()))return;const days=[2,4,7,14],M=msgs(),now=new Date();
+    const list=days.map((d,i)=>{const at=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d,19,0,0);return {id:IDS[i],title:M[Math.min(i,M.length-1)][0],body:M[Math.min(i,M.length-1)][1],schedule:{at,allowWhileIdle:true}}});
+    try{await LN.schedule({notifications:list})}catch(e){}}
+  async function ask(){if(!LN||store.get('yol_notif_asked',0))return;store.set('yol_notif_asked',1);try{const r=await LN.requestPermissions();on=r.display==='granted';store.set('yol_notif',on)}catch(e){}schedule()}
+  async function toggle(){if(!LN)return;if(on){on=false}else{let g=await granted();if(!g){try{g=(await LN.requestPermissions()).display==='granted'}catch(e){}}on=g;if(!g){const sp=document.querySelector('.swr[data-k="notif"] span');if(sp)sp.innerHTML='Bildirimler <em style="font-style:normal;color:#ff9a7a;font-weight:600;font-size:13px">· iPhone Ayarlar › Vututu’dan izin ver</em>'}}store.set('yol_notif',on);schedule();drawSet()}
+  if(LN){document.addEventListener('visibilitychange',()=>{if(document.hidden)schedule()});schedule()}
+  return {get on(){return !!(LN&&on)},ask,toggle,schedule,available:!!LN}})();
+if(!NOTIF.available){const r=document.querySelector('.swr[data-k="notif"]');r&&r.remove()}
+function drawSet(){drawRad();document.querySelectorAll('#sSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.s===(SND.sfx?1:0)));document.querySelectorAll('#mSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.m===(SND.mus?1:0)));document.querySelectorAll('#qSeg button').forEach(b=>b.classList.toggle('on',b.dataset.q===qset));const SWV={sfx:SND.sfx,mus:SND.mus,city:SND.city,vib:!!vibOn,fps120,eco,notif:typeof NOTIF!=='undefined'&&NOTIF.on};document.querySelectorAll('.swr[data-k]').forEach(r=>r.querySelector('.sw').classList.toggle('on',!!SWV[r.dataset.k]));$('kanR').classList.toggle('dim',!SND.mus);$('stName').textContent=SND.station?'Kanal '+SND.station:'Karışık';document.querySelectorAll('#cSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.c===(SND.city?1:0)));document.querySelectorAll('#vSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.v===+vibOn))}
 $('gearB').onclick=()=>{drawSet();$('settings').classList.remove('hide')};
 $('setClose').onclick=()=>$('settings').classList.add('hide');
 document.querySelectorAll('#qSeg button').forEach(b=>b.onclick=()=>{if(b.dataset.q===qset)return;setQualityMode(b.dataset.q);drawSet()});
 document.querySelectorAll('#sSeg button').forEach(b=>b.onclick=()=>{SND.setSfx(!!+b.dataset.s);drawSet();SND.play('click')});
 document.querySelectorAll('#mSeg button').forEach(b=>b.onclick=()=>{SND.setMus(!!+b.dataset.m);drawSet()});
-document.querySelectorAll('.swr[data-k]').forEach(r=>r.onclick=()=>{const k=r.dataset.k;if(k==='sfx')SND.setSfx(!SND.sfx);else if(k==='mus')SND.setMus(!SND.mus);else if(k==='city')SND.setCity(!SND.city);else if(k==='fps120'){fps120=!fps120;try{localStorage.setItem('yol_fps120',fps120?'1':'0')}catch(e){}resetFrameClock()}else{vibOn=vibOn?0:1;store.set('yol_vib',vibOn);vib(30)}drawSet();if(k!=='vib')SND.play('click')});
+document.querySelectorAll('.swr[data-k]').forEach(r=>r.onclick=()=>{const k=r.dataset.k;if(k==='sfx')SND.setSfx(!SND.sfx);else if(k==='mus')SND.setMus(!SND.mus);else if(k==='city')SND.setCity(!SND.city);else if(k==='fps120'){fps120=!fps120;if(fps120)eco=false;try{localStorage.setItem('yol_fps120',fps120?'1':'0');localStorage.setItem('yol_eco',eco?'1':'0')}catch(e){}resetFrameClock()}else if(k==='eco'){eco=!eco;if(eco)fps120=false;try{localStorage.setItem('yol_eco',eco?'1':'0');localStorage.setItem('yol_fps120',fps120?'1':'0')}catch(e){}applyRenderQuality(qualityLevel,true);resetFrameClock()}else if(k==='notif'){NOTIF.toggle()}else{vibOn=vibOn?0:1;store.set('yol_vib',vibOn);vib(30)}drawSet();if(k!=='vib')SND.play('click')});
 const stStep=d=>{const n=(SND.station+d+6)%6;SND.setStation(n);if(!SND.mus)SND.setMus(true);drawSet()};$('stPrev').onclick=()=>stStep(-1);$('stNext').onclick=()=>stStep(1);
 document.querySelectorAll('#cSeg button').forEach(b=>b.onclick=()=>{SND.setCity(!!+b.dataset.c);drawSet()});
 function drawRad(){$('radB').classList.toggle('off',!SND.mus)}drawRad();
