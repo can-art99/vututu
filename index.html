@@ -300,6 +300,7 @@ html,body{overscroll-behavior:none}
 #menu[data-v="home"] .brand .gear{display:none}
 .hcar{position:relative;border-radius:26px;background:rgba(20,26,40,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);padding:10px 14px 16px;margin:0 0 10px;touch-action:pan-y}
 .hthumb{height:170px;display:flex;align-items:center;justify-content:center;background:radial-gradient(55% 60% at 50% 65%,color-mix(in srgb,var(--a,#ffc233) 38%,transparent),transparent 75%)}
+img:not([src]),img[src=""]{visibility:hidden}
 .hthumb img{max-width:82%;max-height:100%;object-fit:contain;transition:transform .25s,opacity .2s}
 .hcar b{display:block;font-size:26px;font-weight:800;color:#fff;margin-top:2px}
 .hcar>span{display:block;font-size:14px;color:rgba(255,255,255,.62);margin-top:3px;min-height:18px}
@@ -829,7 +830,6 @@ function repeatAssetZ(src,count,step,shadows=false){
 }
 const ROAD_TILE=18,roadTiles=repeatAssetZ(M.road,Math.ceil(STRIP/ROAD_TILE)+2,ROAD_TILE);
 roadTiles.name='Road tiles';world.add(roadTiles);road.material.visible=false;
-$('load').remove();
 
 /* ---------- vehicles ---------- */
 // Authored TrimPalette lens colors, verified after player orientation/scale.
@@ -992,6 +992,9 @@ function fitPreviewCamera(camera,object,{direction=[0.55,0.35,1.65],padding=1.12
   camera.position.copy(center).addScaledVector(view,distance);camera.lookAt(center);camera.far=Math.max(200,distance+size.length()*2);camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
   return {box,size,center,distance};
 }
+// Yükleme ekranı: menü, araç görselleri ve ilk sahne karesi hazır olunca kalkar (boş menü görünmesin)
+function hideLoad(){const L=$('load');if(!L)return;const done=()=>{L.style.transition='opacity .25s';L.style.opacity='0';setTimeout(()=>L.remove(),260)};
+  const im=$('hcImg');let n=0;const wait=()=>{if((im.complete&&im.naturalWidth)||++n>90)requestAnimationFrame(()=>requestAnimationFrame(done));else requestAnimationFrame(wait)};wait()}
 function makeThumbs(){try{
   const W=lowQ?360:720,H=W*2/3,r2=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r2.setSize(W,H);r2.setPixelRatio(1);
   r2.outputColorSpace=THREE.SRGBColorSpace;r2.toneMapping=THREE.ACESFilmicToneMapping;r2.toneMappingExposure=1.1;
@@ -1081,7 +1084,7 @@ function renderMenu(){showBest();$('coinV').textContent=coins;
   for(const b of document.querySelectorAll('.mode[data-mode]')){const m=b.dataset.mode;const lk=!isOpen(m);b.classList.toggle('locked',lk);b.classList.toggle('can',lk&&coins>=PRICE[m]);$('pr-'+m).textContent=PRICE[m]}}
 function showBest(){for(const [m,id] of [['helicopter','bestHelicopter'],['taksi','bestTaksi'],['tir','bestTir'],['otobus','bestOtobus'],['motor','bestMotor'],['itfaiye','bestItfaiye'],['dolmus','bestDolmus'],['tirg','bestTirg'],['planor','bestPlanor'],['tren','bestTren']])$(id).textContent=best(m)?'★ '+best(m):'';$('bestSpor').textContent=best('spor')?'★ '+fmtT(best('spor')/1000):'';$('bestTank').textContent=best('tank')?'★ '+best('tank'):'';$('bestKurye').textContent=best('kurye')?'★ '+best('kurye'):'';$('bestBisiklet').textContent=best('bisiklet')?'★ '+best('bisiklet'):'';$('bestBuldozer').textContent=best('buldozer')?'★ '+best('buldozer'):''}
 function fmtT(t){const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)}
-renderMenu();makeThumbs();showView('home');$('playB').onclick=()=>{vib(10);document.querySelector('.mode[data-mode="'+HORD[hIdx]+'"]').click()};$('backB').onclick=()=>showView('home');$('quickB').onclick=()=>{vib(6);showView('pick')};
+renderMenu();makeThumbs();showView('home');hideLoad();$('playB').onclick=()=>{vib(10);document.querySelector('.mode[data-mode="'+HORD[hIdx]+'"]').click()};$('backB').onclick=()=>showView('home');$('quickB').onclick=()=>{vib(6);showView('pick')};
 {try{const g=new THREE.Group();let i=0;for(const k of Object.keys(M)){const o=M[k].clone();o.position.set((i%5-2)*3,0,-8-Math.floor(i/5)*6);i++;g.add(o)}for(const p of Object.values(players)){const o=p.clone();o.visible=true;o.position.set((i%5-2)*3,0,-8-Math.floor(i/5)*6);i++;g.add(o)}
   scene.add(g);g.updateMatrixWorld(true);renderer.compile(scene,cam);renderer.render(scene,cam);scene.remove(g)}catch(e){}}
 /* ---------- market & başarımlar ---------- */

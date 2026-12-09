@@ -5,8 +5,12 @@ on:
   push:
     branches: [main]
     paths:
+      - 'index.html'
+      - 'models/**'
+      - 'sounds/**'
+      - 'assets/**'
+      - 'mobile/**'
       - '.github/workflows/ios.yml'
-      - 'mobile/asc.mjs'
 
 concurrency:
   group: ios-testflight
