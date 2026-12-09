@@ -1010,11 +1010,14 @@ function updRings(dt){for(let i=rings.length-1;i>=0;i--){const r=rings[i];r.t+=d
 const LCACHE=new Map();
 function label(text,bg,fg,w=3.2,cw=320,fs=54){const key=text+'|'+bg+'|'+fg+'|'+cw+'|'+fs;let t=LCACHE.get(key);
   if(!t){
-  const cv=document.createElement('canvas');cv.width=cw;cv.height=110;const x=cv.getContext('2d');
-  x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.roundRect(8,14,cw-16,88,26);x.fill();
+  // 1.5x çözünürlük + metni kutuya sığdır: tabelalar uzaktan da net ve kesiksiz okunsun
+  const R_=1.5,cv=document.createElement('canvas');cv.width=Math.round(cw*R_);cv.height=Math.round(110*R_);const x=cv.getContext('2d');x.scale(R_,R_);
+  x.fillStyle='rgba(0,0,0,.22)';x.beginPath();x.roundRect(8,14,cw-16,88,26);x.fill();
   x.fillStyle=bg;x.beginPath();x.roundRect(8,6,cw-16,88,26);x.fill();
-  x.fillStyle=fg;x.font=`900 ${fs}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(text,cw/2,52);
-  t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;if(LCACHE.size<220)LCACHE.set(key,t);else t.userData.tmp=true}
+  x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=2;x.beginPath();x.roundRect(9,7,cw-18,86,25);x.stroke();
+  let f=fs;x.font=`900 ${f}px system-ui,sans-serif`;while(f>14&&x.measureText(text).width>cw-44){f-=2;x.font=`900 ${f}px system-ui,sans-serif`}
+  x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.fillText(text,cw/2,52);
+  t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;if(LCACHE.size<110)LCACHE.set(key,t);else t.userData.tmp=true}
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(w,w*110/cw,1);s.renderOrder=5;return s;
 }
 function relabel(spr,text,bg,fg,w,cw,fs){const n=label(text,bg,fg,w,cw,fs);if(spr.material.map&&spr.material.map.userData.tmp)spr.material.map.dispose();spr.material.dispose();spr.material=n.material}
@@ -1821,7 +1824,7 @@ function buildTpls(){if(zoneTpl)return;const ZL=MK_S*MK_N,in_=new THREE.Group();
     p.traverse(k=>{if(k.isMesh){if(!om.has(k.material)){const m=k.material.clone();m.color.lerp(new THREE.Color(0xff7a00),0.55);om.set(k.material,m)}k.material=om.get(k.material)}});w.add(p)}
   const warm=new THREE.Group();for(const t of [zoneTpl,stnTpl,obTpl,wkTpl])warm.add(t.clone());warm.position.set(0,0,carZ-30);scene.add(warm);try{renderer.compile(scene,cam)}catch(e){}scene.remove(warm)}
 function spawnMakas(){buildTpls();const z=nextMkZ,ZL=MK_S*MK_N,g=new THREE.Group(),in_=zoneTpl.clone();g.add(in_);  const sp=stnAhead(z,z-ZL-450),sAhead=!!sp,sSide=sp?sp.side:1,txt=sAhead?(sSide<0?'← İSTASYON SOLDA':'İSTASYON SAĞDA →'):'MAKAS';
-  const lb=label(txt,sAhead?'#ffc93c':'#3fe07a',sAhead?'#3a2600':'#08311a',sAhead?6:2.2,sAhead?700:256,56);lb.position.set(sAhead?sSide*1.7:TRK[2]+1.9,sAhead?4.2:2.8,2);in_.add(lb);
+  const lb=label(txt,sAhead?'#ffc93c':'#3fe07a',sAhead?'#2a1c00':'#08311a',sAhead?9:3,sAhead?620:256,64);lb.position.set(sAhead?sSide*1.7:TRK[2]+1.9,sAhead?5.6:3.2,2);in_.add(lb);
   g.position.z=z-ZL;add(g);mks.push({g,z,zl:ZL})}
 let hornHold=false,hornT=0;
 function horn(first){if(state!=='play'||mode!=='tren')return;if(first){vib(20);SND.hornOn()}
@@ -1905,7 +1908,7 @@ function updTrain(dt){
       hint(!onT?(stn.side<0?'←  İstasyon solda, sol hatta geç':'İstasyon sağda, sağ hatta geç  →'):Math.abs(dz)<12&&v>0.25?col+' vagon işarette, dur!':dist>0?col+' vagonu işarete yanaştır · '+dist+' m':'Geçtin! Bir sonrakine dikkat',onT&&Math.abs(dz)<6)}}
   else{let zsp=null;const fz2=carZ+player.userData.box.min.z,inZ=mks.some(m=>m.zl&&fz2<=m.z+3&&fz2>m.z-m.zl+MK_S*0.5),nm=mks.find(m=>m.zl&&m.z<fz2&&m.z>fz2-80),ob=tobs.find(o=>o.tk===trk&&o.z<carZ&&o.z>carZ-90);
     const xc=xings.find(x=>x.car&&!x.clr&&x.tk===trk&&x.z<carZ&&x.z>carZ-160);
-    hint(xc?'Geçitte araç var! KORNA çal':ob&&ob.wk?'Rayda işçi var! KORNA çal':inZ?((zsp=stnAhead(carZ,carZ-500))?(zsp.side<0?(trk===0?'İstasyon solda, doğru hattasın':'←  İstasyon solda, sol hatta geç'):(trk===2?'İstasyon sağda, doğru hattasın':'İstasyon sağda, sağ hatta geç  →')):'Makas bölgesi: kaydırıp hat değiştir'):ob?'Önünde engel! Makas bölgesinde hat değiştir':nm?'Makas bölgesi geliyor':'Basılı tut, sür. Durmak için FREN',!!ob||inZ)}
+    hint(xc?'Geçitte araç var! KORNA çal':ob&&ob.wk?'Rayda işçi var! KORNA çal':inZ?((zsp=stnAhead(carZ,carZ-500))?(zsp.side<0?(trk===0?'İstasyon solda, doğru hattasın':'←  İstasyon solda, sol hatta geç'):(trk===2?'İstasyon sağda, doğru hattasın':'İstasyon sağda, sağ hatta geç  →')):'Makas bölgesi: kaydırıp hat değiştir'):ob?'Önünde engel! Makas bölgesinde hat değiştir':nm?((zsp=stnAhead(carZ,carZ-520))?(zsp.side<0?'Makas geliyor · ← İstasyon SOLDA':'Makas geliyor · İstasyon SAĞDA →'):'Makas bölgesi geliyor'):'Basılı tut, sür. Durmak için FREN',!!ob||inZ)}
   if(stn&&stn.done&&stn.z>carZ+80){scene.remove(stn.g);stn=null}}
 /* ---------- ses: sentez motoru (dosya gelene kadar) ---------- */
 const SND=(()=>{let ctx=null,mst,sfxG,musG,ambG,eng=null,amb=null,musT=null,step=0,nextT=0;let sfxOn=store.get('yol_sfx',1),musOn=store.get('yol_mus',1),cityOn=store.get('yol_city',1),station=store.get('yol_st',0),radG=null,rad={i:-1,src:null,busy:false,fail:false},radLv=0.5;
