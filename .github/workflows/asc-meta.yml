@@ -3,6 +3,9 @@ name: App Store metinleri
 on:
   workflow_dispatch:
     inputs:
+      job:
+        description: 'meta | beta'
+        default: 'meta'
       dry:
         description: 'Sadece raporla (değiştirme)'
         default: 'false'
@@ -19,4 +22,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node mobile/asc-meta.mjs ${{ github.event.inputs.dry == 'true' && '--dry' || '' }}
+      - if: github.event.inputs.job != 'beta'
+        run: node mobile/asc-meta.mjs ${{ github.event.inputs.dry == 'true' && '--dry' || '' }}
+      - if: github.event.inputs.job == 'beta'
+        run: node mobile/asc-beta.mjs
