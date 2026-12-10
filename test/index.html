@@ -1491,7 +1491,7 @@ const LDN_FILES=['Georgian-Sira-Evi','Chelsea-Cumbali-Ev','Kose-Pub','Kirmizi-Te
 const LDN_BLD=[{n:'Georgian-Sira-Evi',h:3.3,f:3.74,w:3},{n:'Chelsea-Cumbali-Ev',h:3.58,f:3.74,w:2.4},{n:'Kose-Pub',h:3.8,f:3.79,w:1},{n:'Londra-Mahalle-Kilisesi',h:7.02,f:6.65,w:0.5,sp:1}];
 async function tModel(path){const r=await fetch(path+'?v=2');if(!r.ok)throw new Error('Model yok: '+path);const g=await loader.parseAsync(await r.arrayBuffer(),'');dequantize(g.scene);lambertize(g.scene);return g}
 function ldnRoadTex(){const W=512,H=720,px=m=>m/ROAD_W*W,py=m=>m/18*H,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
-  x.fillStyle='#5a5d63';x.fillRect(0,0,W,H);
+  x.fillStyle='#5b626c';x.fillRect(0,0,W,H);   /* köprü tabliyesiyle aynı ton */
   for(let i=0;i<8000;i++){const v=Math.random();x.fillStyle=v<.5?`rgba(255,255,255,${Math.random()*.05})`:`rgba(0,0,0,${Math.random()*.08})`;x.fillRect(Math.random()*W,Math.random()*H,1+Math.random()*2,1+Math.random()*2)}
   x.fillStyle='#f4f1ea';
   for(let y=0;y<18;y+=9)x.fillRect(W/2-px(.07),py(y),px(.14),py(6));                 // orta çizgi: uzun kesik beyaz
@@ -1508,7 +1508,7 @@ async function loadLdn(){if(LDN.loading||LDN.ready)return;LDN.loading=true;
     LDN.roadG=new THREE.PlaneGeometry(ROAD_W,18).rotateX(-Math.PI/2);LDN.roadM=std(0xffffff,{map:ldnRoadTex(),roughness:0.92});
     // kaldırım + bordür + arka zemin tek parça (renkler köşe renginde): parça başına 1 çizim
     {const parts=[],col=(g,c)=>{const cc=new THREE.Color(c),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=cc.r;a[i*3+1]=cc.g;a[i*3+2]=cc.b}g.setAttribute('color',new THREE.BufferAttribute(a,3));return g};
-     for(const sd of [1,-1]){parts.push(col(new THREE.BoxGeometry(4,0.26,18).translate(sd*8.45,0.13,0),0x2c2e33),col(new THREE.BoxGeometry(0.26,0.28,18).translate(sd*6.55,0.14,0),0x6a6d73),col(new THREE.PlaneGeometry(60,18).rotateX(-Math.PI/2).translate(sd*40.4,0.02,0),0x55534e))}
+     for(const sd of [1,-1]){parts.push(col(new THREE.BoxGeometry(4,0.26,18).translate(sd*8.45,0.13,0),0x2c2e33),col(new THREE.BoxGeometry(0.26,0.28,18).translate(sd*6.55,0.14,0),0x6a6d73),col(new THREE.PlaneGeometry(60,18).rotateX(-Math.PI/2).translate(sd*40.4,0.02,0),0x8f9784))}
      LDN.sideG=mergeGeometries(parts);LDN.sideM=std(0xffffff,{vertexColors:true,roughness:0.95})}
     LDN.ready=true}catch(e){console.warn('Londra teması yüklenemedi',e)}LDN.loading=false}
 if(LDN_REQ)setTimeout(loadLdn,1500);
@@ -1546,7 +1546,9 @@ function ldnRow(side){const key=side>0?'bzR':'bzL';let guard=0;
     const B=ldnPick(side,LDN[key]),z1=LDN[key]-2*B.h;const sp=ldnInSpan(LDN[key],z1,6);if(sp){LDN[key]=sp[1]-6;continue}
     // kilise: bina hizasında, çan kulesi gelen sürücüye bakar
     if(B.sp){ldnPut(B.n,side*(10.45+4.25),0.26,LDN[key]-6.65,0,z1);LDN.spZ[side]=LDN[key]}
-    else ldnPut(B.n,side*(10.45+B.f),0.26,LDN[key]-B.h,side>0?-Math.PI/2:Math.PI/2,z1);
+    else{ldnPut(B.n,side*(10.45+B.f),0.26,LDN[key]-B.h,side>0?-Math.PI/2:Math.PI/2,z1);
+      // arka sıra: çatı silueti devam etsin (gölge atmaz, düşük kalitede yok)
+      if(!lowQ){const C=LDN_BLD[Math.floor(Math.random()*2)];const o=ldnPut(C.n,side*(18.4+C.f*1.05),0.26,LDN[key]-B.h-1.5,side>0?-Math.PI/2:Math.PI/2,z1-3,1.05);o.traverse(q=>{if(q.isMesh)q.castShadow=false})}}
     // kırmızı telefon kulübesi: seyrek, 70-140 m'de bir
     if(!B.sp&&LDN[key]-B.h<LDN.boxNext&&Math.random()<0.5){ldnPut('Kirmizi-Telefon-Kulubesi',side*9.55,0.26,LDN[key]-B.h,side>0?-Math.PI/2:Math.PI/2,z1);LDN.boxNext=LDN[key]-70-Math.random()*70}
     LDN[key]=z1-0.08}}
