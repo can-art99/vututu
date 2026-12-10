@@ -12,6 +12,7 @@ on:
       - 'mobile/**'
       - '!mobile/asc-meta.mjs'
       - '!mobile/asc-beta.mjs'
+      - '!mobile/asc-beta-add.mjs'
       - '.github/workflows/android.yml'
 
 permissions:
