@@ -10,6 +10,8 @@ on:
       - 'sounds/**'
       - 'assets/**'
       - 'mobile/**'
+      - '!mobile/asc-meta.mjs'
+      - '!mobile/asc-beta.mjs'
       - '.github/workflows/ios.yml'
 
 concurrency:
