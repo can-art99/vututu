@@ -459,7 +459,7 @@ img:not([src]),img[src=""]{visibility:hidden}
 #gbFx{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 90% at 50% 38%,rgba(255,170,90,0) 45%,rgba(70,15,40,.28) 100%),linear-gradient(180deg,rgba(255,120,60,.06),rgba(255,160,80,0) 40%,rgba(90,20,60,.08));mix-blend-mode:multiply}
 </style>
 <link rel="stylesheet" href="assets/home/home.css?v=city88">
-<link rel="stylesheet" href="test/ui/vu.css?v=2">
+<link rel="stylesheet" href="test/ui/vu.css?v=3">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>
@@ -500,6 +500,7 @@ img:not([src]),img[src=""]{visibility:hidden}
       <button id="routeB" type="button"><span class="stamp" id="routeI"></span><span><small>Seçili rota</small><strong id="routeT">Klasik şehir</strong></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></svg></span></button>
       <header class="vuHead"><h2>Garaj</h2><button class="hquick" id="quickB"><span id="quickT">Tüm araçlar</span><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></header>
       <div class="hcar" id="hcar">
+        <video id="hcVid" muted playsinline loop preload="none" disablepictureinpicture aria-hidden="true"></video>
         <div class="hthumb" id="hthumb">
           <button class="har" id="harL" aria-label="Önceki araç"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
           <img id="hcImg" alt="Taksi" draggable="false" decoding="async">
@@ -1238,7 +1239,7 @@ for(const m of Object.keys(PRICE))if(!unlocked.includes(m)&&best(m)>0)unlocked.p
 const HORD=[...document.querySelectorAll('.mode[data-mode]')].map(b=>b.dataset.mode);let hIdx=Math.max(0,HORD.indexOf(store.get('yol_last','taksi')));
 function hShow(){const m=HORD[hIdx],t=document.querySelector('.mode[data-mode="'+m+'"]');$('hcName').textContent=NAMES[m];$('hcDesc').textContent=t.querySelector('span').textContent;
   $('hcBest').textContent=t.querySelector('em').textContent;document.querySelector('.hcmeta').style.display=(t.querySelector('em').textContent||!isOpen(m))?'':'none';$('hcar').classList.toggle('locked',!isOpen(m));$('hcar').classList.toggle('soon',isSoon(m));$('hcPrice').textContent=isSoon(m)?'Yakında':PRICE[m];$('playB').classList.toggle('soonP',isSoon(m));$('hthumb').style.setProperty('--a',t.style.getPropertyValue('--a'));
-  const src=$('th-'+m).src;if(src)$('hcImg').src=src;$('hcImg').alt=NAMES[m];[...$('hdots').children].forEach((d,i)=>d.className=i===hIdx?'on':'')}
+  const src=$('th-'+m).src;if(src)$('hcImg').src=src;$('hcImg').alt=NAMES[m];vuVid(m);[...$('hdots').children].forEach((d,i)=>d.className=i===hIdx?'on':'')}
 function hMove(d){hIdx=(hIdx+d+HORD.length)%HORD.length;vib(6);const im=$('hcImg');im.style.transform='translateX('+(-d*30)+'px)';im.style.opacity='0';setTimeout(()=>{hShow();im.style.transition='none';im.style.transform='translateX('+(d*30)+'px)';requestAnimationFrame(()=>{im.style.transition='';im.style.transform='';im.style.opacity=''})},120)}
 HORD.forEach(()=>$('hdots').appendChild(document.createElement('i')));
 for(const m of HORD)$('th-'+m).addEventListener('load',()=>{if(HORD[hIdx]===m)hShow()});
@@ -2836,7 +2837,7 @@ function start(m){
   resetWorld();
   for(const p of Object.values(players))p.visible=false;
   applyCos(m);player=players[m];setBrakeLights(player,false,1);player.visible=true;attachExh(m);if(m==='buldozer'&&!mound){const ps=player.userData.size;mound=new THREE.Group();for(let i=0;i<6;i++){const b=new THREE.Mesh(pileG,snowM);b.scale.set(0.55+Math.random()*0.2,0.6+Math.random()*0.3,0.5);b.position.set((i-2.5)*ps.x*0.17,0.15,(Math.random()-.5)*0.3);b.rotation.y=Math.random()*3;b.castShadow=true;mound.add(b)}player.add(mound)}player.position.set(INNER,0,0);player.rotation.set(0,0,0);
-  istStart(m);ldnStart(m);miaStart(m);parStart(m);spawnBuildings();spawnDecor();
+  try{$('hcVid').pause()}catch(e){}istStart(m);ldnStart(m);miaStart(m);parStart(m);spawnBuildings();spawnDecor();
   state='count';countT=1.8;cWarm=0;$('count').classList.add('go');lastCnt=0;
   if(store.get('yol_tut',0)&&!store.get('yol_seen_'+m,0)){state='intro';$('count').classList.remove('go');$('inMode').textContent=NAMES[m].toLocaleUpperCase('tr');$('inT').textContent=deskTxt(INTRO[m]);$('intro').classList.remove('hide')}
   store.set('yol_seen_'+m,1);
@@ -2961,7 +2962,7 @@ document.addEventListener('visibilitychange',()=>{
     try{SND.update(0,'paused',mode,0,false,false,{})}catch(e){}
   }else{scheduleFrame();if(prevR&&!$('shop').classList.contains('hide')&&!prevRAF)prevRAF=requestAnimationFrame(prevLoop)}
 });
-$('toMenu').onclick=()=>{istOff();ldnOff();miaOff();parOff();const leavingHeli=mode==='helicopter';heliStop();if(leavingHeli){players.helicopter.visible=false;player=players.taksi;player.visible=true;mode='taksi';v=0;}showView('pick');setSnow(false);setNight(false);setRail(false);try{resetWorld()}catch(e){}$('actB').style.display='none';$('hornB').style.display='none';$('intro').classList.add('hide');document.body.classList.remove('tankm');aim.visible=false;$('over').classList.add('hide');$('menu').classList.remove('hide');for(const id of ['hud','speed','hint'])$(id).style.display='none';renderMenu();state='menu';hideZones();chaser.visible=false;$('siren').style.opacity=0;carX=camX=tgtX=INNER;latV=0;player.position.x=INNER;player.rotation.set(0,0,0)};
+$('toMenu').onclick=()=>{setTimeout(()=>{const v=$('hcVid');if(v&&v.src)v.play().catch(()=>{})},300);istOff();ldnOff();miaOff();parOff();const leavingHeli=mode==='helicopter';heliStop();if(leavingHeli){players.helicopter.visible=false;player=players.taksi;player.visible=true;mode='taksi';v=0;}showView('pick');setSnow(false);setNight(false);setRail(false);try{resetWorld()}catch(e){}$('actB').style.display='none';$('hornB').style.display='none';$('intro').classList.add('hide');document.body.classList.remove('tankm');aim.visible=false;$('over').classList.add('hide');$('menu').classList.remove('hide');for(const id of ['hud','speed','hint'])$(id).style.display='none';renderMenu();state='menu';hideZones();chaser.visible=false;$('siren').style.opacity=0;carX=camX=tgtX=INNER;latV=0;player.position.x=INNER;player.rotation.set(0,0,0)};
 let lastT=-1,tut=null;
 const INTRO={taksi:'Sarı alanda yola doğru kaydır, yolcuyu al. Yeşil bayrakta kaldırıma doğru kaydır, indir. Karşı şeritte ×2 puan.',
   otobus:'Mavi durak alanında yola doğru kaydır: yolcu biner. Kaldırıma doğru kaydır: inecek yolcu iner. Durağı boş geçme.',
@@ -3385,6 +3386,10 @@ function updRoute(){const m=VU_MAPS[curMap()]||VU_MAPS[''];const t=document.getE
 for(const id of ['pauseB','radB','camB']){const el=$(id);const f=el.onclick;if(typeof f!=='function')continue;el.onclick=null;let lt=0;
   el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(performance.now()-lt<250)return;lt=performance.now();f.call(el,e)});
   el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()})}
+/* garaj posteri: seçili aracın kısa oynanış videosu */
+function vuVid(m){const v=document.getElementById('hcVid'),c=document.getElementById('hcar');if(!v||v.dataset.m===m)return;v.dataset.m=m;c.classList.remove('vid');
+  v.oncanplay=()=>{if(v.dataset.m===m){c.classList.add('vid');v.play().catch(()=>{})}};v.onerror=()=>c.classList.remove('vid');
+  v.src='test/vid/'+m+'.mp4?v=1';v.load();v.play().catch(()=>{})}
 function scheduleFrame(){if(!gameRAF&&!document.hidden)gameRAF=requestAnimationFrame(loop)}
 function loop(t){
   gameRAF=0;
