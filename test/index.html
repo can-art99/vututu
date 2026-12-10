@@ -459,6 +459,7 @@ img:not([src]),img[src=""]{visibility:hidden}
 #gbFx{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 90% at 50% 38%,rgba(255,170,90,0) 45%,rgba(70,15,40,.28) 100%),linear-gradient(180deg,rgba(255,120,60,.06),rgba(255,160,80,0) 40%,rgba(90,20,60,.08));mix-blend-mode:multiply}
 </style>
 <link rel="stylesheet" href="assets/home/home.css?v=city88">
+<link rel="stylesheet" href="test/ui/vu.css?v=2">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>
@@ -467,23 +468,21 @@ img:not([src]),img[src=""]{visibility:hidden}
 <canvas id="c"></canvas>
 <div id="patrolThermalView" hidden aria-hidden="true"></div>
 <div class="hud" id="hud" style="display:none">
-  <div id="tbar"><i id="tbarI"></i></div>
   <div class="hrow">
     <button id="pauseB" aria-label="Duraklat"><i></i><i></i></button>
     <button id="radB" aria-label="Radyo"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path class="x" d="M3 3l18 18"/></svg></button>
     <button id="camB" aria-label="Kamera"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg><em id="camL">KLASİK</em></button>
-    <div class="chip" id="timeP"><small id="timeL">SÜRE</small><b id="time">60</b></div>
+    <div class="chip" id="timeP"><small id="timeL">SÜRE</small><b id="time">60</b></div><div id="scoreBox"><small>PUAN</small><div id="score">0</div></div>
     <div class="chip" id="heatP" style="display:none"><small id="heatL">SICAK</small><b id="heatV">100%</b><i id="heatBar"></i></div>
     <div class="chip" id="livesP"><span id="lives"></span></div>
     <div class="chip" id="loadP" style="display:none"><small id="loadL">YOLCU</small><b id="loadV">0</b></div>
-  </div>
-  <div id="scoreBox"><small>PUAN</small><div id="score">0</div></div>
+  <div id="tbar"><i id="tbarI"></i></div></div>
 </div>
 <div id="siren" style="position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse 90% 45% at 50% 105%,rgba(255,40,50,.6),transparent 70%)"></div>
 <div id="msg"></div>
 <div id="req" style="display:none"><b id="reqT">İnecek var!</b><i id="reqBar"></i></div>
 <div id="speed" style="display:none"><b id="spd">0</b><small>km/sa</small><div id="bar"><i id="barI"></i></div><small id="frameMeter" hidden></small></div>
-<div id="hint" style="display:none"><span id="hintT"></span></div>
+<div id="hint" style="display:none"><div class="vuMis"><i></i><div><small>Görev</small><span id="hintT"></span></div></div></div>
 <button id="fireB" aria-label="Ateş"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><small>ATEŞ</small><b id="ammoN">8</b></button>
 <button id="hornB" aria-label="Korna"><svg viewBox="0 0 24 24"><path d="M3 10v4h4l5 4V6L7 10zM16 8c1.5 1 1.5 7 0 8M19 5c3 2.5 3 11.5 0 14"/></svg><small>KORNA</small></button>
 <button type="button" id="patrolScan" hidden aria-label="Tara"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg>TARA</button>
@@ -498,6 +497,8 @@ img:not([src]),img[src=""]{visibility:hidden}
       <div class="bright"><div class="coins" title="Paran"><i class="coin"></i><span id="coinV">0</span></div><button class="gear" id="shopB" aria-label="Market"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1.4 11.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/></svg></button><button class="gear" id="achB" aria-label="Başarımlar"><svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 4M17 6h2.5a2.5 2.5 0 0 1-2.5 4M12 13v4M8.5 20h7"/></svg><i class="dot" id="achDot"></i></button><button class="gear" id="gearB" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     </div>
     <div class="home">
+      <button id="routeB" type="button"><span class="stamp" id="routeI"></span><span><small>Seçili rota</small><strong id="routeT">Klasik şehir</strong></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></svg></span></button>
+      <header class="vuHead"><h2>Garaj</h2><button class="hquick" id="quickB"><span id="quickT">Tüm araçlar</span><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></header>
       <div class="hcar" id="hcar">
         <div class="hthumb" id="hthumb">
           <button class="har" id="harL" aria-label="Önceki araç"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -513,8 +514,8 @@ img:not([src]),img[src=""]{visibility:hidden}
       <div class="home-actions">
         <div class="hdots" id="hdots" aria-hidden="true"></div>
         <button class="btn hplay" id="playB"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1.6c-1.2-.7-3 .2-3 1.8v21.2c0 1.6 1.8 2.5 3 1.8l19-10.6c1.4-.8 1.4-2.8 0-3.6Z"/></svg><span>OYNA</span></button>
-        <button class="hquick" id="quickB"><span id="quickT">Tüm araçlar</span><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></button>
-        <div class="bnav"><button data-t="shopB"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1.4 11.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/></svg>Market</button><button data-t="achB"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/></svg>Başarım</button><button data-t="gearB"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ayarlar</button></div>
+        
+        <div class="bnav"><button data-t="shopB"><svg viewBox="0 0 24 24"><path d="M4 9h16l-1 12H5L4 9Zm4 0V7a4 4 0 0 1 8 0v2"/></svg>Market</button><button data-t="mapsB"><svg viewBox="0 0 24 24"><path d="M20 9c0 5-8 12-8 12S4 14 4 9a8 8 0 0 1 16 0Z"/><circle cx="12" cy="9" r="2.5"/></svg>Haritalar</button><button data-t="achB"><svg viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 0 1-10 0V4Zm0 2H3v2q0 4 5 4m9-6h4v2q0 4-5 4m-4 3v5m-4 0h8"/></svg>Başarımlar</button></div><button id="mapsB" hidden></button>
       </div>
     </div>
     <div class="pickh"><button class="gear" id="backB" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Garaj</b></div>
@@ -591,7 +592,7 @@ img:not([src]),img[src=""]{visibility:hidden}
     <div class="tabs" id="shopTabs"><button data-t="paint" class="on">Boya</button><button data-t="fx">Efekt</button><button data-t="rider">Sürücü</button><button data-t="map">Harita</button></div>
     <div class="chips" id="shopModes"></div>
     <div class="pv"><canvas id="shopCv"></canvas><img id="mapPv" alt=""><b id="pvName"></b></div>
-    <div class="sbody"><div class="items" id="shopItems"></div><p class="snote" id="shopNote"></p></div>
+    <div class="sbody"><div class="vuTray"><b>Şehirler</b><span id="vuTrayN"></span></div><div class="items" id="shopItems"></div><p class="snote" id="shopNote"></p></div>
     <div class="row2"><button class="btn sec" id="shopClose">Kapat</button><button class="btn" id="shopAct">Kullanılıyor</button></div>
   </div>
 </div>
@@ -1292,21 +1293,21 @@ const hex6=c=>'#'+c.toString(16).padStart(6,'0');
 function shopList(){
   if(shopTab==='paint')return[['p_def','Orijinal',null,0],...PAINTS].map(x=>({id:x[0],name:x[1],sw:x[2]==null?'linear-gradient(135deg,#888,#ddd)':hex6(x[2]),price:x[3],own:x[0]==='p_def'||prog.own.includes(x[0]),eq:(prog.eq.paint[shopMode]||'p_def')===x[0]}));
   if(shopTab==='fx')return FXS.map(x=>({id:x[0],name:x[1],sw:x[2]?'radial-gradient(circle at 35% 35%,'+hex6(x[3][1])+','+hex6(x[3][0])+')':'conic-gradient(#ff5a5a,#ffc233,#6cff3a,#00e5ff,#7b4bd6,#ff5a5a)',price:x[4],own:prog.own.includes(x[0]),eq:prog.eq.fx===x[0]}));
-  if(shopTab==='map'){const t=isMapTest();return[{id:'m_klasik',name:'Klasik şehir',sw:'linear-gradient(135deg,#d9b25a 0 50%,#8a97a6 50%)',own:true,eq:!THEME_REQ&&!LDN_REQ&&!GB_REQ&&!MIA_REQ&&!PAR_REQ,img:'test/img/map_klasik.webp?v=1'},
-    {id:'m_ist',name:'İstanbul Sahili',sw:'linear-gradient(135deg,#d8643a 0 50%,#2aa6c9 50%)',own:t,soon:!t,eq:t&&THEME_REQ,img:'test/img/map_ist.webp?v=1'},
-    {id:'m_ldn',name:'Londra',sw:'linear-gradient(135deg,#c8102e 0 50%,#1d3c78 50%)',own:t,soon:!t,eq:t&&LDN_REQ,img:'test/img/map_ldn.webp?v=1'},
-    {id:'m_mia',name:'Miami',sw:'linear-gradient(135deg,#ff9a4a 0 50%,#2fb7c4 50%)',own:t,soon:!t,eq:t&&MIA_REQ,img:'test/img/map_mia.webp?v=1'},
-    {id:'m_par',name:'Paris',sw:'linear-gradient(135deg,#8a5a3c 0 50%,#6aa86a 50%)',own:t,soon:!t,eq:t&&PAR_REQ,img:'test/img/map_par.webp?v=1'}]}
+  if(shopTab==='map'){const t=isMapTest();return[{id:'m_klasik',name:'Klasik şehir',tag:'Şehir merkezi',desc:'Şehir içi bulvar',sw:'linear-gradient(135deg,#d9b25a 0 50%,#8a97a6 50%)',own:true,eq:!THEME_REQ&&!LDN_REQ&&!GB_REQ&&!MIA_REQ&&!PAR_REQ,img:'test/img/map_klasik.webp?v=1'},
+    {id:'m_ist',name:'İstanbul Sahili',tag:'Türkiye',desc:'Boğaz kıyısı',sw:'linear-gradient(135deg,#d8643a 0 50%,#2aa6c9 50%)',own:t,soon:!t,eq:t&&THEME_REQ,img:'test/img/map_ist.webp?v=1'},
+    {id:'m_ldn',name:'Londra',tag:'Birleşik Krallık',desc:'Thames kıyısı · soldan trafik',sw:'linear-gradient(135deg,#c8102e 0 50%,#1d3c78 50%)',own:t,soon:!t,eq:t&&LDN_REQ,img:'test/img/map_ldn.webp?v=1'},
+    {id:'m_mia',name:'Miami',tag:'ABD',desc:'Sahil bulvarı · gün batımı',sw:'linear-gradient(135deg,#ff9a4a 0 50%,#2fb7c4 50%)',own:t,soon:!t,eq:t&&MIA_REQ,img:'test/img/map_mia.webp?v=1'},
+    {id:'m_par',name:'Paris',tag:'Fransa',desc:'Eyfel geçişi',sw:'linear-gradient(135deg,#8a5a3c 0 50%,#6aa86a 50%)',own:t,soon:!t,eq:t&&PAR_REQ,img:'test/img/map_par.webp?v=1'}]}
   return RIDERS.map(x=>({id:x[0],name:x[1],sw:x[2]==null?'linear-gradient(135deg,#2e6fd1,#d8452e)':hex6(x[2]),price:x[3],own:prog.own.includes(x[0]),eq:prog.eq.rider===x[0]}))}
 function renderShop(){$('shopCoins').textContent=coins;document.querySelectorAll('#shopTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===shopTab));
-  $('shopModes').style.display=shopTab==='map'?'none':'';$('shop').querySelector('.pv').classList.toggle('map',shopTab==='map');
+  $('shopModes').style.display=shopTab==='map'?'none':'';$('shop').querySelector('.pv').classList.toggle('map',shopTab==='map');$('shop').classList.toggle('maptab',shopTab==='map');{const n=document.getElementById('vuTrayN');if(n)n.textContent=(shopTab==='map'?shopList().length:0)+' harita'}
   const ms=(shopTab==='rider'?TWO:Object.keys(NAMES)).filter(m=>!isSoon(m));if(!ms.includes(shopMode))shopMode=ms.includes('taksi')?'taksi':ms[0];
   $('shopModes').innerHTML=ms.map(m=>'<button data-m="'+m+'" class="'+(m===shopMode?'on':'')+'">'+NAMES[m]+'</button>').join('');{const on=$('shopModes').querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'})}
   const list=shopList();if(!shopSel||!list.some(x=>x.id===shopSel))shopSel=(list.find(x=>x.eq)||list[0]).id;
   $('shopItems').innerHTML=list.map(it=>'<button class="item'+(it.soon?' soon':it.eq?' eq':it.own?' own':'')+(it.id===shopSel&&!it.eq?' sel':'')+'" data-id="'+it.id+'"><i class="sw" style="background:'+it.sw+'"></i><b>'+it.name+'</b><small>'+(it.soon?'Yakında':it.eq?'Kullanılıyor':it.own?(it.id!=='m_klasik'?'Test':'Sende'):'<i class="coin"></i>'+it.price)+'</small></button>').join('');
   $('shopNote').textContent=shopTab==='map'?(isMapTest()?(shopSel==='m_par'?'Paris: Arnavut kaldırımlı bulvar, çiçekli parklar ve Eyfel. Taslak harita, Taksi, Bisiklet ve Scooter modlarında geçerli.':shopSel==='m_mia'?'Miami: sahil bulvarı, gün batımında. Taslak harita, Taksi, Bisiklet ve Scooter modlarında geçerli.':(shopSel==='m_ldn'?'Londra: trafik soldan akar. ':'')+'Taslak harita, test modu. Taksi, Bisiklet ve Scooter modlarında geçerli.'):'Yeni şehir haritaları yakında. İlk sırada İstanbul Sahili var.'):shopTab==='paint'?'Bir boyayı bir kez alınca bütün araçlarda kullanabilirsin.':shopTab==='fx'?'Nitro alevi ve egzoz dumanı, tüm araçlarda.':'Motor, Scooter ve Bisiklet sürücüsünün montu.';
   const it=list.find(x=>x.id===shopSel),a=$('shopAct');a.disabled=it.eq||it.soon;a.innerHTML=it.soon?'Yakında':it.eq?'Kullanılıyor':it.own?'Kullan':'Satın al · <i class="coin" style="width:15px;height:15px;vertical-align:-2px"></i> '+it.price;
-  if(shopTab==='map'){$('pvName').textContent=it.name;const im=$('mapPv');if(!im.src.endsWith(it.img))im.src=it.img;return}
+  if(shopTab==='map'){$('pvName').innerHTML='<small>'+(it.tag||'')+'</small>'+it.name+'<em>'+(it.desc||'')+'</em>';const im=$('mapPv');if(!im.src.endsWith(it.img))im.src=it.img;return}
   $('pvName').textContent=NAMES[shopMode]+' · '+it.name;prevApply()}
 function prevApply(){for(const m of Object.keys(NAMES))applyCos(m);if(shopTab==='paint')paintTo(shopMode,shopSel);else if(shopTab==='rider')riderTo(shopMode,shopSel);prevShow(shopMode)}
 let prevR=null,prevSc,prevCam,prevObj=null,prevRAF=0,prevGl=[],prevLastFrame=0;
@@ -1416,7 +1417,7 @@ async function loadIst(){if(IST.loading||IST.ready)return;IST.loading=true;
 if(THEME_REQ)setTimeout(loadIst,1500);
 // harita testi: ?tema=istanbul ile bir kez açılınca markette seçilebilir; diğer herkese "Yakında"
 function isMapTest(){try{return localStorage.getItem('yol_tema_test')==='1'}catch(e){return false}}
-function setTheme(t){if(!isMapTest())t='';if(t===true)t='istanbul';THEME_REQ=t==='istanbul';LDN_REQ=t==='londra';GB_REQ=t==='gunbatimi';MIA_REQ=t==='miami';PAR_REQ=t==='paris';try{t?localStorage.setItem('yol_tema',t):localStorage.removeItem('yol_tema')}catch(e){}if(THEME_REQ)loadIst();if(LDN_REQ)loadLdn();if(MIA_REQ)loadMia();if(PAR_REQ)loadPar()}
+function setTheme(t){setTimeout(()=>{try{updRoute()}catch(e){}},0);if(!isMapTest())t='';if(t===true)t='istanbul';THEME_REQ=t==='istanbul';LDN_REQ=t==='londra';GB_REQ=t==='gunbatimi';MIA_REQ=t==='miami';PAR_REQ=t==='paris';try{t?localStorage.setItem('yol_tema',t):localStorage.removeItem('yol_tema')}catch(e){}if(THEME_REQ)loadIst();if(LDN_REQ)loadLdn();if(MIA_REQ)loadMia();if(PAR_REQ)loadPar()}
 // zMin: nesnenin en ileri (en negatif) noktası; tamamı kameranın arkasında kalınca silinir
 // cami: bina hizasında, cümle kapısı gelen sürücüye bakar
 function istCami(z1){const zf=IST.bz;istPut('Sahil-Camii',-9.4-6.06,0.26,zf-8.78,0,1,z1);istSpZ=zf}
@@ -3370,6 +3371,20 @@ function resetFrameClock(now=performance.now()){last=now;nextDraw=nextShadow=0;l
  const sh=renderer.shadowMap,sr=sh.render;sh.render=function(...a){const p=act;act=false;try{return sr.apply(this,a)}finally{act=p}};
  const rr=renderer.render;renderer.render=function(sc,c){if(!(MIR&&c===cam))return rr.call(this,sc,c);const e=c.projectionMatrix.elements;for(const i of [0,4,8,12])e[i]=-e[i];c.projectionMatrixInverse.copy(c.projectionMatrix).invert();act=true;
    try{return rr.call(this,sc,c)}finally{act=false;for(const i of [0,4,8,12])e[i]=-e[i];c.projectionMatrixInverse.copy(c.projectionMatrix).invert()}}}
+/* ---------- arayüz kiti: seçili rota kartı, Haritalar düğmesi ---------- */
+const VU_MAPS={'':{n:'Klasik şehir',d:'Şehir merkezi',i:'<path d="M2 21h20M4 21V8h6v13m1 0V3h7v18m1-10h2v10M6 12h1m7-5h1m-1 4h1m-1 4h1"/>'},
+  istanbul:{n:'İstanbul Sahili',d:'Boğaz kıyısı',i:'<path d="M2 19h20M3 19V9m0 3q9 7 18 0M21 19V9M6 14v5m4-3v3m4-3v3m4-5v5"/>'},
+  londra:{n:'Londra',d:'Thames kıyısı',i:'<path d="M6 21h12M8 21V8h8v13M7 8l5-5 5 5M12 3V1m0 9v3h2M8 16h8"/>'},
+  miami:{n:'Miami',d:'Sahil bulvarı',i:'<path d="M5 21h15M10 20l2-12m0 0Q7 3 3 9q5-2 9-1Zm0 0q6-7 10-1-6-1-10 1Zm0 0q6 0 7 7-4-5-7-7ZM4 16l3-2"/>'},
+  paris:{n:'Paris',d:'Eyfel geçişi',i:'<path d="m12 2-1 5-2 6-5 8h16l-5-8-2-6-1-5Zm-5 15h10M9 12h6M10 8h4M9 21q3-7 6 0"/>'}};
+function curMap(){return THEME_REQ?'istanbul':LDN_REQ?'londra':MIA_REQ?'miami':PAR_REQ?'paris':''}
+function updRoute(){const m=VU_MAPS[curMap()]||VU_MAPS[''];const t=document.getElementById('routeT'),ic=document.getElementById('routeI');if(t)t.textContent=m.n+' · '+m.d;if(ic)ic.innerHTML='<svg viewBox="0 0 24 24">'+m.i+'</svg>'}
+{const openMaps=()=>{shopTab='map';$('shopB').onclick()};const r=document.getElementById('routeB');if(r)r.onclick=openMaps;const mb=document.getElementById('mapsB');if(mb)mb.onclick=openMaps;updRoute();
+ const sc=$('shopClose'),old=sc.onclick;sc.onclick=e=>{old&&old(e);updRoute()};for(const b of document.querySelectorAll('#shop .ppback'))b.addEventListener('click',updRoute)}
+/* ---------- sürerken ikinci parmakla HUD düğmeleri: iOS çoklu dokunuşta 'click' üretmez, basınca anında çalışsın ---------- */
+for(const id of ['pauseB','radB','camB']){const el=$(id);const f=el.onclick;if(typeof f!=='function')continue;el.onclick=null;let lt=0;
+  el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(performance.now()-lt<250)return;lt=performance.now();f.call(el,e)});
+  el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()})}
 function scheduleFrame(){if(!gameRAF&&!document.hidden)gameRAF=requestAnimationFrame(loop)}
 function loop(t){
   gameRAF=0;
