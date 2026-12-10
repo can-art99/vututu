@@ -456,6 +456,7 @@ img:not([src]),img[src=""]{visibility:hidden}
 .mode.locked.can{box-shadow:inset 0 0 0 1.5px #ffc233!important}
 .mode.soon{opacity:.5!important}
 .mode.soon .thumb img{filter:grayscale(1) brightness(.6)!important}
+#gbFx{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 90% at 50% 38%,rgba(255,170,90,0) 45%,rgba(70,15,40,.42) 100%),linear-gradient(180deg,rgba(255,120,60,.16),rgba(255,160,80,0) 45%,rgba(90,20,60,.14));mix-blend-mode:multiply}
 </style>
 <link rel="stylesheet" href="assets/home/home.css?v=city88">
 <script type="importmap">
@@ -1291,9 +1292,10 @@ const hex6=c=>'#'+c.toString(16).padStart(6,'0');
 function shopList(){
   if(shopTab==='paint')return[['p_def','Orijinal',null,0],...PAINTS].map(x=>({id:x[0],name:x[1],sw:x[2]==null?'linear-gradient(135deg,#888,#ddd)':hex6(x[2]),price:x[3],own:x[0]==='p_def'||prog.own.includes(x[0]),eq:(prog.eq.paint[shopMode]||'p_def')===x[0]}));
   if(shopTab==='fx')return FXS.map(x=>({id:x[0],name:x[1],sw:x[2]?'radial-gradient(circle at 35% 35%,'+hex6(x[3][1])+','+hex6(x[3][0])+')':'conic-gradient(#ff5a5a,#ffc233,#6cff3a,#00e5ff,#7b4bd6,#ff5a5a)',price:x[4],own:prog.own.includes(x[0]),eq:prog.eq.fx===x[0]}));
-  if(shopTab==='map'){const t=isMapTest();return[{id:'m_klasik',name:'Klasik şehir',sw:'linear-gradient(135deg,#d9b25a 0 50%,#8a97a6 50%)',own:true,eq:!THEME_REQ&&!LDN_REQ,img:'assets/map_klasik.webp?v=2'},
+  if(shopTab==='map'){const t=isMapTest();return[{id:'m_klasik',name:'Klasik şehir',sw:'linear-gradient(135deg,#d9b25a 0 50%,#8a97a6 50%)',own:true,eq:!THEME_REQ&&!LDN_REQ&&!GB_REQ,img:'assets/map_klasik.webp?v=2'},
     {id:'m_ist',name:'İstanbul Sahili',sw:'linear-gradient(135deg,#d8643a 0 50%,#2aa6c9 50%)',own:t,soon:!t,eq:t&&THEME_REQ,img:'assets/map_ist.webp?v=2'},
-    {id:'m_ldn',name:'Londra',sw:'linear-gradient(135deg,#c8102e 0 50%,#1d3c78 50%)',own:t,soon:!t,eq:t&&LDN_REQ,img:'test/ldn/map_ldn.webp?v=1'}]}
+    {id:'m_ldn',name:'Londra',sw:'linear-gradient(135deg,#c8102e 0 50%,#1d3c78 50%)',own:t,soon:!t,eq:t&&LDN_REQ,img:'test/ldn/map_ldn.webp?v=1'},
+    {id:'m_gb',name:'Gün Batımı',sw:'linear-gradient(135deg,#ff9a4a 0 50%,#7a2446 50%)',own:t,soon:!t,eq:t&&GB_REQ,img:'test/ldn/map_gb.webp?v=1'}]}
   return RIDERS.map(x=>({id:x[0],name:x[1],sw:x[2]==null?'linear-gradient(135deg,#2e6fd1,#d8452e)':hex6(x[2]),price:x[3],own:prog.own.includes(x[0]),eq:prog.eq.rider===x[0]}))}
 function renderShop(){$('shopCoins').textContent=coins;document.querySelectorAll('#shopTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===shopTab));
   $('shopModes').style.display=shopTab==='map'?'none':'';$('shop').querySelector('.pv').classList.toggle('map',shopTab==='map');
@@ -1301,7 +1303,7 @@ function renderShop(){$('shopCoins').textContent=coins;document.querySelectorAll
   $('shopModes').innerHTML=ms.map(m=>'<button data-m="'+m+'" class="'+(m===shopMode?'on':'')+'">'+NAMES[m]+'</button>').join('');{const on=$('shopModes').querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'})}
   const list=shopList();if(!shopSel||!list.some(x=>x.id===shopSel))shopSel=(list.find(x=>x.eq)||list[0]).id;
   $('shopItems').innerHTML=list.map(it=>'<button class="item'+(it.soon?' soon':it.eq?' eq':it.own?' own':'')+(it.id===shopSel&&!it.eq?' sel':'')+'" data-id="'+it.id+'"><i class="sw" style="background:'+it.sw+'"></i><b>'+it.name+'</b><small>'+(it.soon?'Yakında':it.eq?'Kullanılıyor':it.own?(it.id!=='m_klasik'?'Test':'Sende'):'<i class="coin"></i>'+it.price)+'</small></button>').join('');
-  $('shopNote').textContent=shopTab==='map'?(isMapTest()?(shopSel==='m_ldn'?'Londra: trafik soldan akar. ':'')+'Taslak harita, test modu. Taksi, Bisiklet ve Scooter modlarında geçerli.':'Yeni şehir haritaları yakında. İlk sırada İstanbul Sahili var.'):shopTab==='paint'?'Bir boyayı bir kez alınca bütün araçlarda kullanabilirsin.':shopTab==='fx'?'Nitro alevi ve egzoz dumanı, tüm araçlarda.':'Motor, Scooter ve Bisiklet sürücüsünün montu.';
+  $('shopNote').textContent=shopTab==='map'?(isMapTest()?(shopSel==='m_gb'?'Gün Batımı: klasik şehir, akşam ışığında. Görünüm testi, tüm modlarda.':(shopSel==='m_ldn'?'Londra: trafik soldan akar. ':'')+'Taslak harita, test modu. Taksi, Bisiklet ve Scooter modlarında geçerli.'):'Yeni şehir haritaları yakında. İlk sırada İstanbul Sahili var.'):shopTab==='paint'?'Bir boyayı bir kez alınca bütün araçlarda kullanabilirsin.':shopTab==='fx'?'Nitro alevi ve egzoz dumanı, tüm araçlarda.':'Motor, Scooter ve Bisiklet sürücüsünün montu.';
   const it=list.find(x=>x.id===shopSel),a=$('shopAct');a.disabled=it.eq||it.soon;a.innerHTML=it.soon?'Yakında':it.eq?'Kullanılıyor':it.own?'Kullan':'Satın al · <i class="coin" style="width:15px;height:15px;vertical-align:-2px"></i> '+it.price;
   if(shopTab==='map'){$('pvName').textContent=it.name;const im=$('mapPv');if(!im.src.endsWith(it.img))im.src=it.img;return}
   $('pvName').textContent=NAMES[shopMode]+' · '+it.name;prevApply()}
@@ -1323,7 +1325,7 @@ function thumbOne(m){try{prevInit();const o=cloneVehicleForPreview(players[m]);o
 $('shopModes').onclick=e=>{const b=e.target.closest('button');if(b){shopMode=b.dataset.m;shopSel=null;renderShop()}};
 $('shopTabs').onclick=e=>{const b=e.target.closest('button');if(b){shopTab=b.dataset.t;shopSel=null;renderShop()}};
 $('shopItems').onclick=e=>{const b=e.target.closest('.item');if(!b)return;shopSel=b.dataset.id;vib(8);renderShop()};
-function shopEquip(id){if(shopTab==='map'){setTheme(id==='m_ist'?'istanbul':id==='m_ldn'?'londra':'');renderShop();return}if(shopTab==='paint'){if(id==='p_def')delete prog.eq.paint[shopMode];else prog.eq.paint[shopMode]=id}else if(shopTab==='fx')prog.eq.fx=id;else prog.eq.rider=id;saveProg();
+function shopEquip(id){if(shopTab==='map'){setTheme(id==='m_ist'?'istanbul':id==='m_ldn'?'londra':id==='m_gb'?'gunbatimi':'');renderShop();return}if(shopTab==='paint'){if(id==='p_def')delete prog.eq.paint[shopMode];else prog.eq.paint[shopMode]=id}else if(shopTab==='fx')prog.eq.fx=id;else prog.eq.rider=id;saveProg();
   const ms=shopTab==='fx'?[]:shopTab==='rider'?TWO:[shopMode];for(const m of ms){applyCos(m);thumbOne(m)}renderShop()}
 $('shopAct').onclick=()=>{const it=shopList().find(x=>x.id===shopSel);if(!it||it.eq||it.soon)return;
   if(it.own){shopEquip(it.id);msg(it.name+' kullanılıyor',true);return}
@@ -1401,7 +1403,7 @@ function countryProp(side,z){const r=Math.random(),x=side*(ROAD_W/2+3+Math.rando
   else{o=(r<0.8?M.rock:M.rocks).clone();const k=0.7+Math.random()*1.6;o.scale.setScalar(k);o.rotation.y=Math.random()*6.3}
   o.position.set(x,0,z);add(o);decor.push(o)}
 /* ---------- TASLAK TEMA: İstanbul sahili (Taksi, Bisiklet, Scooter). ?tema=istanbul açar, ?tema=yok kapatır ---------- */
-let THEME_REQ=false,LDN_REQ=false;try{const q=new URLSearchParams(location.search).get('tema');if(q==='istanbul'||q==='londra'){localStorage.setItem('yol_tema',q);localStorage.setItem('yol_tema_test','1')}else if(q==='yok')localStorage.removeItem('yol_tema');const tt=localStorage.getItem('yol_tema_test')==='1',tv=localStorage.getItem('yol_tema');THEME_REQ=tt&&tv==='istanbul';LDN_REQ=tt&&tv==='londra'}catch(e){}
+let THEME_REQ=false,LDN_REQ=false,GB_REQ=false;try{const q=new URLSearchParams(location.search).get('tema');if(q==='istanbul'||q==='londra'||q==='gunbatimi'){localStorage.setItem('yol_tema',q);localStorage.setItem('yol_tema_test','1')}else if(q==='yok')localStorage.removeItem('yol_tema');const tt=localStorage.getItem('yol_tema_test')==='1',tv=localStorage.getItem('yol_tema');THEME_REQ=tt&&tv==='istanbul';LDN_REQ=tt&&tv==='londra';GB_REQ=tt&&tv==='gunbatimi'}catch(e){}
 const IST={segs:[],bz:0,vb:150,spans:[],on:false,ready:false,loading:false,M:{},objs:[],nz:0,seaZ:0,farZ:0,kizZ:0,cloudZ:0,seg:0,bridgeEnd:Infinity,ferries:[],birds:[],t:0};
 const IST_MODES=['taksi','bisiklet','kurye'];
 const IST_FILES=['Sahil-Yolu','Rihtim-Kaldirim','Durak-Cebi','Durak-Levhasi','Vapur-Duragi','Sahil-Feneri','Rihtim-Banki','Cinar','Cumbali-Konak','Mavi-Yali','Sahil-Lokantasi','Iskele-Bufesi','Bogaz-Koprusu','Bogaz-Denizi','Dalga-Pariltilari','Kiz-Kulesi','Karsi-Yaka','Sehir-Hatlari-Vapuru','Vapur-Izi','Marti','Ufuk-Bulutu','Ceviz-Cumbali-Konak','Mor-Bogaz-Yalisi','Sahil-Camii'];
@@ -1413,7 +1415,7 @@ async function loadIst(){if(IST.loading||IST.ready)return;IST.loading=true;
 if(THEME_REQ)setTimeout(loadIst,1500);
 // harita testi: ?tema=istanbul ile bir kez açılınca markette seçilebilir; diğer herkese "Yakında"
 function isMapTest(){try{return localStorage.getItem('yol_tema_test')==='1'}catch(e){return false}}
-function setTheme(t){if(!isMapTest())t='';if(t===true)t='istanbul';THEME_REQ=t==='istanbul';LDN_REQ=t==='londra';try{t?localStorage.setItem('yol_tema',t):localStorage.removeItem('yol_tema')}catch(e){}if(THEME_REQ)loadIst();if(LDN_REQ)loadLdn()}
+function setTheme(t){if(!isMapTest())t='';if(t===true)t='istanbul';THEME_REQ=t==='istanbul';LDN_REQ=t==='londra';GB_REQ=t==='gunbatimi';try{t?localStorage.setItem('yol_tema',t):localStorage.removeItem('yol_tema')}catch(e){}if(THEME_REQ)loadIst();if(LDN_REQ)loadLdn()}
 // zMin: nesnenin en ileri (en negatif) noktası; tamamı kameranın arkasında kalınca silinir
 // cami: bina hizasında, cümle kapısı gelen sürücüye bakar
 function istCami(z1){const zf=IST.bz;istPut('Sahil-Camii',-9.4-6.06,0.26,zf-8.78,0,1,z1);istSpZ=zf}
@@ -1562,6 +1564,15 @@ function ldnTick(dt){if(!LDN.on)return;if(state==='menu'){ldnOff();return}
   for(let i=LDN.eyes.length-1;i>=0;i--){const e=LDN.eyes[i];if(!e.parent){LDN.eyes.splice(i,1);continue}e.userData.mx.update(dt)}
   for(let i=LDN.spans.length-1;i>=0;i--)if(LDN.spans[i][1]>carZ+60)LDN.spans.splice(i,1)}
 function mirTxt(t){return t.replace(/(?<![A-Za-zÇĞİÖŞÜçğıöşü])(Sağ|sağ|Sol|sol)/g,w=>({'Sağ':'Sol','sağ':'sol','Sol':'Sağ','sol':'sağ'})[w]).replace(/[→←]/g,a=>a==='→'?'←':'→')}
+
+/* ---------- TASLAK GÖRÜNÜM: Gün Batımı (klasik şehir, alçak güneş, sıcak sis, uzun gölgeler, renk filtresi) ---------- */
+const GB={on:false};
+SKIES.gunbatimi={top:0x7d2a4d,hor:0xffa45c,sun:0xffa060,si:3.1,hc:0xffb48a,hi:0.55,env:0.22,cl:0.28,gl:1.0,sc:0xffc070,sy:0.05};
+function gbApply(on){GB.on=on;hemi.groundColor.set(on?0x4a2a3a:0x8a7f6a);
+  scene.fog.near=on?(lowQ?20:28):FOGNEAR;scene.fog.far=on?(lowQ?120:150):FOGFAR;
+  renderer.toneMappingExposure=on?1.08:1;
+  let fx=document.getElementById('gbFx');if(on&&!fx){fx=document.createElement('div');fx.id='gbFx';document.body.insertBefore(fx,document.getElementById('c').nextSibling)}
+  if(fx)fx.style.display=on?'':'none'}
 function spawnBuildings(){
   if(IST.on){spawnIst();return}
   if(LDN.on){spawnLdn();return}
@@ -1653,10 +1664,10 @@ function spawnTraffic(dt){if(!TPOOL)TPOOL=[M.car1,M.car2,M.police,M.family_wagon
   const mot=(mode==='motor'||mode==='spor')&&state==='play';
   const free=(x,z)=>!traffic.some(t=>t.o.position.x===x&&Math.abs(t.o.position.z-z)<14);
   if(nextCarT<=0){const x=ONC[Math.random()<0.5?0:1],z=carZ-140;if(free(x,z)){const o=srcs[Math.floor(Math.random()*srcs.length)].clone();o.position.set(x,0,z);add(o);
-    if(nightOn)carLights(o,true);traffic.push({o,sp:x===ONC[0]?12:10,...hb(o)})}nextCarT=mot?0.8+Math.random()*1.1:1.6+Math.random()*2.4}
+    if(nightOn||GB.on)carLights(o,true);traffic.push({o,sp:x===ONC[0]?12:10,...hb(o)})}nextCarT=mot?0.8+Math.random()*1.1:1.6+Math.random()*2.4}
   const busy=mot||(mode==='tirg'&&state==='play');
   if(nextSameT<=0){const x=busy&&Math.random()<0.5?LANE:INNER,z=carZ-90-Math.random()*40;if(free(x,z)&&!(mode==='planor'&&pl.zone&&!pl.zone.done&&Math.abs(x-pl.zone.x)<1)){const o=srcs[Math.floor(Math.random()*srcs.length)].clone();o.rotation.y=Math.PI;o.position.set(x,0,z);add(o);
-    if(nightOn)carLights(o,false);traffic.push({o,sp:-8,...hb(o)})}nextSameT=mot?1.1+Math.random()*1.3:busy?1.6+Math.random()*1.6:3+Math.random()*4}
+    if(nightOn||GB.on)carLights(o,false);traffic.push({o,sp:-8,...hb(o)})}nextSameT=mot?1.1+Math.random()*1.3:busy?1.6+Math.random()*1.6:3+Math.random()*4}
   const travelTime=mode==='helicopter'&&state==='play'?dt*HELICOPTER_CONFIG.trafficSpeedScale:dt;
   for(const t of traffic){t.o.position.z+=t.sp*travelTime;if(t.tx!==undefined)t.o.position.x+=(t.tx-t.o.position.x)*Math.min(1,dt*2.2);if(t.wob>0){t.wob-=dt;t.o.rotation.y=(t.sp>0?0:Math.PI)+Math.sin(t.wob*16)*0.18*t.wob}if(t.knock){t.o.position.x+=t.kx*dt;t.kx*=Math.pow(0.1,dt);t.o.rotation.y+=t.ks*dt;t.ks*=Math.pow(0.2,dt)}}
   traffic=traffic.filter(t=>{const z=t.o.position.z;if(z>carZ+35||z<carZ-170){scene.remove(t.o);return false}return true});
@@ -2709,7 +2720,7 @@ function start(m){
   if(m==='taksi')spawnPassenger();
   if(m==='otobus')spawnStop();
   lives=3;invT=0;updLives();nitroLeft=3;nitroCh=0;nextNitroZ=-220;crates=6;nextCrateZ=-40;
-  raceT=0;race.makas=0;race.hits=0;const sp_=m==='spor';$('loadP').className='chip';$('livesP').style.display='';$('heatP').style.display='none';document.body.classList.toggle('tankm',m==='tank');kills=0;fireCd=0;nextThiefT=0.5;ammo=8;nextAmmoZ=-50;nextRestZ=-45;setSnow(m==='buldozer');if(!nightOn&&!snowOn)applySky(IST.on?(Math.random()<0.7?'acik':'bulutlu'):LDN.on?(Math.random()<0.55?'bulutlu':'acik'):pickSky());snowReset();darkObs=[];nextDarkZ=-90;sw=null;swQ=0;trk=1;wg=[];hist=[];if(m==='tren'){carX=tgtX=0}mks=[];nextMkZ=-60;tobs=[];stn=null;splan=[];planStn();xings=[];nextXZ=-420;greenT=0;earlyP=false;stopT=0;loadT=0;selCd=0;beamT=0;revealT=0;tYaw=INNER;yields=0;pl={ph:'ground',alt:0,fuel:100,zone:null,z0:0};smoke=-1;$('actB').dataset.k='';hoops=[];document.body.classList.toggle('actm',m==='tirg'||m==='planor'||m==='tren');tBrk=false;{const ab=$('actB');ab.style.display=m==='tirg'?'flex':'none';ab.classList.remove('ready','off');ab.style.setProperty('--c',m==='planor'?'90,220,255':'255,214,90');$('actL').textContent=m==='planor'?'KALK':m==='tren'?'FREN':'SELEKTÖR';$('hornB').style.display=m==='tren'?'flex':'none';if(m==='tren'){ab.style.display='flex';ab.style.setProperty('--c','255,90,80');ab.style.setProperty('--p','0%')}$('actP').setAttribute('d',m==='tren'?'M6 4h12M6 20h12M8 4v16M16 4v16M8 12h8':m==='planor'?'M12 19V5M5 12l7-7 7 7':'M3 9h6M3 13h6M3 17h5M13 6c5 0 8 3 8 6s-3 6-8 6z');if(DESK)$('actL').textContent=(m==='tren'?'S · ':'F · ')+$('actL').textContent}blade=0;cleared=0;nextPileZ=-40;nextStuckZ=-60;jumpT=0;jumpY=0;nextObZ=-55;stars=0;distPts=0;if(m==='bisiklet')nextConeZ=-200;aim.visible=false;document.querySelector('#scoreBox small').textContent=sp_?'SÜRE':'PUAN';
+  raceT=0;race.makas=0;race.hits=0;const sp_=m==='spor';$('loadP').className='chip';$('livesP').style.display='';$('heatP').style.display='none';document.body.classList.toggle('tankm',m==='tank');kills=0;fireCd=0;nextThiefT=0.5;ammo=8;nextAmmoZ=-50;nextRestZ=-45;setSnow(m==='buldozer');gbApply(GB_REQ&&!IST.on&&!LDN.on&&!nightOn&&!snowOn);if(!nightOn&&!snowOn)applySky(GB.on?'gunbatimi':IST.on?(Math.random()<0.7?'acik':'bulutlu'):LDN.on?(Math.random()<0.55?'bulutlu':'acik'):pickSky());snowReset();darkObs=[];nextDarkZ=-90;sw=null;swQ=0;trk=1;wg=[];hist=[];if(m==='tren'){carX=tgtX=0}mks=[];nextMkZ=-60;tobs=[];stn=null;splan=[];planStn();xings=[];nextXZ=-420;greenT=0;earlyP=false;stopT=0;loadT=0;selCd=0;beamT=0;revealT=0;tYaw=INNER;yields=0;pl={ph:'ground',alt:0,fuel:100,zone:null,z0:0};smoke=-1;$('actB').dataset.k='';hoops=[];document.body.classList.toggle('actm',m==='tirg'||m==='planor'||m==='tren');tBrk=false;{const ab=$('actB');ab.style.display=m==='tirg'?'flex':'none';ab.classList.remove('ready','off');ab.style.setProperty('--c',m==='planor'?'90,220,255':'255,214,90');$('actL').textContent=m==='planor'?'KALK':m==='tren'?'FREN':'SELEKTÖR';$('hornB').style.display=m==='tren'?'flex':'none';if(m==='tren'){ab.style.display='flex';ab.style.setProperty('--c','255,90,80');ab.style.setProperty('--p','0%')}$('actP').setAttribute('d',m==='tren'?'M6 4h12M6 20h12M8 4v16M16 4v16M8 12h8':m==='planor'?'M12 19V5M5 12l7-7 7 7':'M3 9h6M3 13h6M3 17h5M13 6c5 0 8 3 8 6s-3 6-8 6z');if(DESK)$('actL').textContent=(m==='tren'?'S · ':'F · ')+$('actL').textContent}blade=0;cleared=0;nextPileZ=-40;nextStuckZ=-60;jumpT=0;jumpY=0;nextObZ=-55;stars=0;distPts=0;if(m==='bisiklet')nextConeZ=-200;aim.visible=false;document.querySelector('#scoreBox small').textContent=sp_?'SÜRE':'PUAN';
   water=100;nextWaterZ=-50;nextDStopZ=-60;$('req').style.display='none';fuel=100;gap=45;polV=21;boostT=0;distPts=0;nextCanZ=-60;nextConeZ=-150;endReason='';if(sp_){buildFinish();nitroLeft=99;nitroCh=1;nextNitroZ=-90;nextConeZ=-120}
   if(m==='bisiklet'||m==='kurye'){nitroLeft=99;nitroCh=1;nextNitroZ=-60}if(m==='tirg'||m==='planor'||m==='tren')nitroLeft=0;chaser.visible=m==='motor';chaser.position.set(INNER,0,gap);$('siren').style.opacity=0;
   $('loadP').style.display='';$('timeL').textContent=m==='motor'?'YAKIT':sp_?'REKOR':'SÜRE';$('loadL').textContent=m==='tren'?'İSTASYON':m==='tirg'?'YOL':m==='planor'?'YAKIT':m==='buldozer'?'KEPÇE':m==='motor'?'POLİS':sp_?'KALAN':m==='tank'?'HIRSIZ':m==='kurye'?'PAKET':m==='bisiklet'?'YILDIZ':m==='itfaiye'?'SU':m==='tir'?'KOLİ':'YOLCU';lastT=-1;
@@ -3181,7 +3192,7 @@ function place(dt){
     if(state==='play')cam.rotateZ(-roll*0.035*chaseK);
   }
   const tf=(55+sp*8)+(chaseOn()?4+sp*8:0);fov+=(tf-fov)*Math.min(1,dt*4);if(Math.abs(cam.fov-fov)>0.01){cam.fov=fov;cam.updateProjectionMatrix()}
-  sun.position.set(-14,28,camZ+10);sun.target.position.set(2,0,camZ-8);
+  if(GB.on){sun.position.set(-9,8,camZ-46);sun.target.position.set(2,0,camZ-6)}else{sun.position.set(-14,28,camZ+10);sun.target.position.set(2,0,camZ-8)}
   sky.position.set(cam.position.x,0,cam.position.z);sky.material.uniforms.tm.value+=dt;
 }
 function resize(){const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);
