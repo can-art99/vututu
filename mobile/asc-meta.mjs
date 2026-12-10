@@ -69,6 +69,9 @@ if (!DRY) {
   else { const r = await api('POST', '/v1/appStoreVersionLocalizations', { data: { type: 'appStoreVersionLocalizations', attributes: { locale: 'en-US', ...vattr }, relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: ver.id } } } } }); console.log(r ? '✓ en-US sürüm dili oluşturuldu ve dolduruldu' : '✗ en-US oluşturulamadı'); }
 }
 
+// --- Telif satırı
+if (!DRY) { const r = await api('PATCH', `/v1/appStoreVersions/${ver.id}`, { data: { type: 'appStoreVersions', id: ver.id, attributes: { copyright: '2026 Vututu' } } }); console.log(r ? '✓ copyright: 2026 Vututu' : '✗ copyright'); }
+
 // --- Uygulama bilgisi (alt başlık, gizlilik)
 const infos = await api('GET', `/v1/apps/${app.id}/appInfos`);
 const info = (infos?.data || []).find((i) => !['READY_FOR_DISTRIBUTION', 'REPLACED_WITH_NEW_INFO'].includes(i.attributes.appStoreState || i.attributes.state)) || infos?.data?.[0];
