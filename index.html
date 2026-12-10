@@ -650,9 +650,17 @@ const cam=new THREE.PerspectiveCamera(50,1,1.5,320);
 /* sky dome */
 {
   const g=new THREE.SphereGeometry(300,32,16);
-  const m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:new THREE.Color(0x4f9fe0)},bot:{value:HORIZON}},
+  const m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:new THREE.Color(0x4f9fe0)},bot:{value:HORIZON},sunCol:{value:new THREE.Color(0xfff2d6)},sunDir:{value:new THREE.Vector3(-0.42,0.3,-0.86).normalize()},cloud:{value:0.35},glow:{value:0.25},tm:{value:0}},
     vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'uniform vec3 top;uniform vec3 bot;varying vec3 p;void main(){float h=clamp(p.y*1.6,0.,1.);gl_FragColor=vec4(mix(bot,top,pow(h,.7)),1.);}'});
+    // Gökyüzü: dikey renk geçişi + güneş parlaması + yavaşça kayan hafif bulutlar (tek geçişte, ucuz)
+    fragmentShader:'uniform vec3 top,bot,sunCol,sunDir;uniform float cloud,glow,tm;varying vec3 p;'+
+      'float h2(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}'+
+      'float n2(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}'+
+      'void main(){float h=clamp(p.y*1.6,0.,1.);vec3 c=mix(bot,top,pow(h,.7));'+
+      'float sd=max(dot(p,sunDir),0.);c+=sunCol*(pow(sd,220.)*1.1+pow(sd,10.)*glow);'+
+      'if(cloud>0.01&&p.y>0.){vec2 uv=p.xz/(p.y+.18)*1.3+vec2(tm*.012,tm*.005);float f=n2(uv)*.55+n2(uv*2.1)*.3+n2(uv*4.3)*.15;'+
+      'float m=smoothstep(.72-cloud*.32,.9-cloud*.2,f)*smoothstep(.0,.22,p.y);vec3 cc=mix(vec3(1.),bot,.3)+sunCol*.06;c=mix(c,cc,m*.82);}'+
+      'gl_FragColor=vec4(c,1.);}'});
   var sky=new THREE.Mesh(g,m);sky.renderOrder=-1;scene.add(sky);
 }
 // Düşük kalitede görüş mesafesi kısalır: uzaktaki binalar/araçlar hiç çizilmez (sis bunu gizler)
@@ -662,6 +670,15 @@ function applyViewDistance(level){const low=level===0;cam.far=low?150:320;cam.up
 applyViewDistance(qualityLevel);
 
 const hemi=new THREE.HemisphereLight(0xdff0ff,0x8a7f6a,0.9);scene.add(hemi);
+// Her sürüşte hafif farklı bir gökyüzü: açık, parçalı bulutlu, ikindi güneşi ya da hafif kapalı. Gece modu kadar karanlık değil, sadece hava hissi verir.
+const SKIES={acik:{top:0x4f9fe0,hor:0xcfe6f3,sun:0xfff0d8,si:2.6,hc:0xdff0ff,hi:0.9,env:0.35,cl:0.25,gl:0.22,sc:0xfff2d6,sy:0.3},
+  bulutlu:{top:0x5f95cf,hor:0xd6e3ec,sun:0xfff3e2,si:2.3,hc:0xe3eef8,hi:0.9,env:0.33,cl:0.75,gl:0.15,sc:0xffffff,sy:0.32},
+  ikindi:{top:0x5683c4,hor:0xf1dcc3,sun:0xffd8a8,si:2.35,hc:0xffecd8,hi:0.85,env:0.32,cl:0.35,gl:0.55,sc:0xffc98a,sy:0.12},
+  kapali:{top:0x7891ab,hor:0xc8d1da,sun:0xeef0ff,si:1.75,hc:0xdbe3ee,hi:0.85,env:0.3,cl:0.95,gl:0.06,sc:0xe8ecf4,sy:0.3}};
+let skyNow='acik';
+function applySky(k){const S=SKIES[k]||SKIES.acik;skyNow=k;const u=sky.material.uniforms;u.top.value.set(S.top);HORIZON.set(S.hor);scene.fog.color.set(S.hor);
+  sun.intensity=S.si;sun.color.set(S.sun);hemi.color.set(S.hc);hemi.intensity=S.hi;scene.environmentIntensity=S.env;u.cloud.value=S.cl;u.glow.value=S.gl;u.sunCol.value.set(S.sc);u.sunDir.value.set(-0.42,S.sy,-0.86).normalize()}
+function pickSky(){const r=Math.random();return r<0.38?'acik':r<0.68?'bulutlu':r<0.85?'ikindi':'kapali'}
 const sun=new THREE.DirectionalLight(0xfff0d8,2.6);
 sun.shadow.autoUpdate=!(MOBILE_RENDERER&&qset==='auto');
 sun.castShadow=renderPolicy.shadows;sun.shadow.mapSize.set(renderPolicy.shadowSize,renderPolicy.shadowSize);
@@ -1789,7 +1806,7 @@ function carLights(o,onc){const b=o.userData.box||new THREE.Box3(new THREE.Vecto
 function setNight(on){if(on===nightOn)return;nightOn=on;
   sky.material.uniforms.top.value.set(on?0x060b1c:0x4f9fe0);HORIZON.set(on?0x121a2e:0xcfe6f3);scene.fog.near=on?20:FOGNEAR;scene.fog.far=on?115:FOGFAR;scene.fog.color.set(on?0x0c1222:0xcfe6f3);
   sun.intensity=on?0.22:2.6;sun.color.set(on?0x8fa8ff:0xfff0d8);hemi.intensity=on?0.22:0.9;hemi.color.set(on?0x5a6c9c:0xdff0ff);scene.environmentIntensity=on?0.06:0.35;
-  lampHead.emissiveIntensity=on?5:2.2;if(headL)headL.intensity=on?1:0}
+  lampHead.emissiveIntensity=on?5:2.2;if(headL)headL.intensity=on?1:0;sky.material.uniforms.cloud.value=on?0:SKIES[skyNow].cl;sky.material.uniforms.glow.value=on?0:SKIES[skyNow].gl;if(!on)applySky(skyNow)}
 function selektor(){if(state!=='play'||mode!=='tirg')return;if(selCd>0)return;selCd=1.1;beamT=0.5;SND.play('beam');revealT=2.4;vib(12);
   let ahead=null;for(const t of traffic)if(t.sp<0&&!t.yld&&Math.abs(t.o.position.x-carX)<1.7&&t.o.position.z<carZ-4&&t.o.position.z>carZ-55&&(!ahead||t.o.position.z>ahead.o.position.z))ahead=t;
   if(ahead){const nx=ahead.o.position.x>3.2?INNER:LANE;if(!traffic.some(q=>q!==ahead&&Math.abs(q.o.position.x-nx)<1&&Math.abs(q.o.position.z-ahead.o.position.z)<12)){ahead.tx=nx;ahead.yld=true;ahead.sp=-6;yields++;score+=10;stat('yield');floatText('+10',tmp.set(ahead.o.position.x,3,ahead.o.position.z),'#ffe08a');msg('Yol verdi!',true)}else msg('Yanında yer yok')}
@@ -2427,7 +2444,7 @@ function start(m){
   if(m==='taksi')spawnPassenger();
   if(m==='otobus')spawnStop();
   lives=3;invT=0;updLives();nitroLeft=3;nitroCh=0;nextNitroZ=-220;crates=6;nextCrateZ=-40;
-  raceT=0;race.makas=0;race.hits=0;const sp_=m==='spor';$('loadP').className='chip';$('livesP').style.display='';$('heatP').style.display='none';document.body.classList.toggle('tankm',m==='tank');kills=0;fireCd=0;nextThiefT=0.5;ammo=8;nextAmmoZ=-50;nextRestZ=-45;setSnow(m==='buldozer');snowReset();darkObs=[];nextDarkZ=-90;sw=null;swQ=0;trk=1;wg=[];hist=[];if(m==='tren'){carX=tgtX=0}mks=[];nextMkZ=-60;tobs=[];stn=null;splan=[];planStn();xings=[];nextXZ=-420;greenT=0;earlyP=false;stopT=0;loadT=0;selCd=0;beamT=0;revealT=0;tYaw=INNER;yields=0;pl={ph:'ground',alt:0,fuel:100,zone:null,z0:0};smoke=-1;$('actB').dataset.k='';hoops=[];document.body.classList.toggle('actm',m==='tirg'||m==='planor'||m==='tren');tBrk=false;{const ab=$('actB');ab.style.display=m==='tirg'?'flex':'none';ab.classList.remove('ready','off');ab.style.setProperty('--c',m==='planor'?'90,220,255':'255,214,90');$('actL').textContent=m==='planor'?'KALK':m==='tren'?'FREN':'SELEKTÖR';$('hornB').style.display=m==='tren'?'flex':'none';if(m==='tren'){ab.style.display='flex';ab.style.setProperty('--c','255,90,80');ab.style.setProperty('--p','0%')}$('actP').setAttribute('d',m==='tren'?'M6 4h12M6 20h12M8 4v16M16 4v16M8 12h8':m==='planor'?'M12 19V5M5 12l7-7 7 7':'M3 9h6M3 13h6M3 17h5M13 6c5 0 8 3 8 6s-3 6-8 6z');if(DESK)$('actL').textContent=(m==='tren'?'S · ':'F · ')+$('actL').textContent}blade=0;cleared=0;nextPileZ=-40;nextStuckZ=-60;jumpT=0;jumpY=0;nextObZ=-55;stars=0;distPts=0;if(m==='bisiklet')nextConeZ=-200;aim.visible=false;document.querySelector('#scoreBox small').textContent=sp_?'SÜRE':'PUAN';
+  raceT=0;race.makas=0;race.hits=0;const sp_=m==='spor';$('loadP').className='chip';$('livesP').style.display='';$('heatP').style.display='none';document.body.classList.toggle('tankm',m==='tank');kills=0;fireCd=0;nextThiefT=0.5;ammo=8;nextAmmoZ=-50;nextRestZ=-45;setSnow(m==='buldozer');if(!nightOn&&!snowOn)applySky(pickSky());snowReset();darkObs=[];nextDarkZ=-90;sw=null;swQ=0;trk=1;wg=[];hist=[];if(m==='tren'){carX=tgtX=0}mks=[];nextMkZ=-60;tobs=[];stn=null;splan=[];planStn();xings=[];nextXZ=-420;greenT=0;earlyP=false;stopT=0;loadT=0;selCd=0;beamT=0;revealT=0;tYaw=INNER;yields=0;pl={ph:'ground',alt:0,fuel:100,zone:null,z0:0};smoke=-1;$('actB').dataset.k='';hoops=[];document.body.classList.toggle('actm',m==='tirg'||m==='planor'||m==='tren');tBrk=false;{const ab=$('actB');ab.style.display=m==='tirg'?'flex':'none';ab.classList.remove('ready','off');ab.style.setProperty('--c',m==='planor'?'90,220,255':'255,214,90');$('actL').textContent=m==='planor'?'KALK':m==='tren'?'FREN':'SELEKTÖR';$('hornB').style.display=m==='tren'?'flex':'none';if(m==='tren'){ab.style.display='flex';ab.style.setProperty('--c','255,90,80');ab.style.setProperty('--p','0%')}$('actP').setAttribute('d',m==='tren'?'M6 4h12M6 20h12M8 4v16M16 4v16M8 12h8':m==='planor'?'M12 19V5M5 12l7-7 7 7':'M3 9h6M3 13h6M3 17h5M13 6c5 0 8 3 8 6s-3 6-8 6z');if(DESK)$('actL').textContent=(m==='tren'?'S · ':'F · ')+$('actL').textContent}blade=0;cleared=0;nextPileZ=-40;nextStuckZ=-60;jumpT=0;jumpY=0;nextObZ=-55;stars=0;distPts=0;if(m==='bisiklet')nextConeZ=-200;aim.visible=false;document.querySelector('#scoreBox small').textContent=sp_?'SÜRE':'PUAN';
   water=100;nextWaterZ=-50;nextDStopZ=-60;$('req').style.display='none';fuel=100;gap=45;polV=21;boostT=0;distPts=0;nextCanZ=-60;nextConeZ=-150;endReason='';if(sp_){buildFinish();nitroLeft=99;nitroCh=1;nextNitroZ=-90;nextConeZ=-120}
   if(m==='bisiklet'||m==='kurye'){nitroLeft=99;nitroCh=1;nextNitroZ=-60}if(m==='tirg'||m==='planor'||m==='tren')nitroLeft=0;chaser.visible=m==='motor';chaser.position.set(INNER,0,gap);$('siren').style.opacity=0;
   $('loadP').style.display='';$('timeL').textContent=m==='motor'?'YAKIT':sp_?'REKOR':'SÜRE';$('loadL').textContent=m==='tren'?'İSTASYON':m==='tirg'?'YOL':m==='planor'?'YAKIT':m==='buldozer'?'KEPÇE':m==='motor'?'POLİS':sp_?'KALAN':m==='tank'?'HIRSIZ':m==='kurye'?'PAKET':m==='bisiklet'?'YILDIZ':m==='itfaiye'?'SU':m==='tir'?'KOLİ':'YOLCU';lastT=-1;
@@ -2898,7 +2915,7 @@ function place(dt){
   }
   const tf=(55+sp*8)+(chaseOn()?4+sp*8:0);fov+=(tf-fov)*Math.min(1,dt*4);if(Math.abs(cam.fov-fov)>0.01){cam.fov=fov;cam.updateProjectionMatrix()}
   sun.position.set(-14,28,camZ+10);sun.target.position.set(2,0,camZ-8);
-  sky.position.set(cam.position.x,0,cam.position.z);
+  sky.position.set(cam.position.x,0,cam.position.z);sky.material.uniforms.tm.value+=dt;
 }
 function resize(){const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);
   renderer.setSize(w,h,false);
