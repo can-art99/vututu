@@ -1415,7 +1415,10 @@ if(THEME_REQ)setTimeout(loadIst,1500);
 function isMapTest(){try{return localStorage.getItem('yol_tema_test')==='1'}catch(e){return false}}
 function setTheme(t){if(!isMapTest())t='';if(t===true)t='istanbul';THEME_REQ=t==='istanbul';LDN_REQ=t==='londra';try{t?localStorage.setItem('yol_tema',t):localStorage.removeItem('yol_tema')}catch(e){}if(THEME_REQ)loadIst();if(LDN_REQ)loadLdn()}
 // zMin: nesnenin en ileri (en negatif) noktası; tamamı kameranın arkasında kalınca silinir
-function istPut(n,x,y,z,ry=0,k=1,zMin=z){const o=IST.M[n].clone();o.position.set(x,y,z);o.rotation.y=ry;if(k!==1)o.scale.setScalar(k);o.userData.zMin=zMin;scene.add(o);IST.objs.push(o);return o}
+// cami: avlusu kaldırıma kadar gelir, cümle kapısı gelen sürücüye bakar; önündeki çınarlar kalkar
+function istCami(z1){const zf=IST.bz;istPut('Sahil-Camii',-7.3-6.06,0.26,zf-8.78,0,1,z1);istSpZ=zf;
+  for(let i=IST.objs.length-1;i>=0;i--){const o=IST.objs[i];if(o.userData.n==='Cinar'&&o.position.z<zf+2&&o.position.z>z1-2){scene.remove(o);IST.objs.splice(i,1)}}}
+function istPut(n,x,y,z,ry=0,k=1,zMin=z){const o=IST.M[n].clone();o.userData.n=n;o.position.set(x,y,z);o.rotation.y=ry;if(k!==1)o.scale.setScalar(k);o.userData.zMin=zMin;scene.add(o);IST.objs.push(o);return o}
 function istClear(){for(const o of IST.objs)scene.remove(o);IST.objs.length=0;for(const f of IST.ferries)scene.remove(f.o);IST.ferries.length=0;for(const b of IST.birds)scene.remove(b.o);IST.birds.length=0}
 function istGround(on){for(const o of cityG)if(o!==ground)o.visible=!on&&!railOn;ground.position.x=on?-124.5:0;road.visible=!on&&!snowOn&&!railOn}
 function istFog(on){istGround(on);IST.vb=lowQ?135:190;scene.fog.near=on?(lowQ?50:75):FOGNEAR;scene.fog.far=on?IST.vb-(lowQ?5:10):FOGFAR;cam.far=on?Math.max(cam.far,IST.vb+60):(lowQ?150:320);cam.updateProjectionMatrix()}
@@ -1424,7 +1427,7 @@ function istStart(m){istClear();IST.on=THEME_REQ&&IST.ready&&IST_MODES.includes(
   for(let i=0;i<3;i++){const b=istPut('Marti',18+i*4,11+Math.random()*2,carZ-30-i*4,0,0.88,-1e9);IST.birds.push({o:b,p:Math.random()*6.3,r:5+Math.random()*4})}IST.objs.splice(IST.objs.length-3,3)}
 function istOff(){if(!IST.on)return;IST.on=false;istClear();istFog(false);roadTiles.visible=!snowOn&&!railOn}
 // sol bina sırası: n model, k ölçek, h yarı genişlik (yol boyunca), f ön cephe derinliği, w seçilme ağırlığı
-const BLD=[{n:'Cumbali-Konak',k:0.94,h:3.49,f:3.62,w:2},{n:'Mavi-Yali',k:1,h:4.14,f:3.62,w:2},{n:'Sahil-Lokantasi',k:1,h:3.59,f:3.85,w:1.5},{n:'Ceviz-Cumbali-Konak',k:0.94,h:3.58,f:4.08,w:2},{n:'Mor-Bogaz-Yalisi',k:0.92,h:5.57,f:4.54,w:1.3},{n:'Sahil-Camii',k:1,h:6.05,f:8.78,w:0.45,sp:1}];
+const BLD=[{n:'Cumbali-Konak',k:0.94,h:3.49,f:3.62,w:2},{n:'Mavi-Yali',k:1,h:4.14,f:3.62,w:2},{n:'Sahil-Lokantasi',k:1,h:3.59,f:3.85,w:1.5},{n:'Ceviz-Cumbali-Konak',k:0.94,h:3.58,f:4.08,w:2},{n:'Mor-Bogaz-Yalisi',k:0.92,h:5.57,f:4.54,w:1.3},{n:'Sahil-Camii',k:1,h:7.3,f:8.78,w:0.45,sp:1}];
 let istLastB=-1,istSpZ=1e9;function istPickB(){const no=i=>i===istLastB||(BLD[i].sp&&istSpZ-IST.bz<170);const t=BLD.reduce((a,b,i)=>a+(no(i)?0:b.w),0);let r=Math.random()*t;for(let i=0;i<BLD.length;i++){if(no(i))continue;r-=BLD[i].w;if(r<=0){istLastB=i;return BLD[i]}}istLastB=0;return BLD[0]}
 // her 18 m'lik parça kaydedilir: durak cebi yalnızca taksi yolcu/iniş noktasına sonradan takılır
 function istSegment(z0){const s=IST.seg++,bridge=z0<=IST.nextBridge+18&&z0>IST.nextBridge-18&&IST.bridgeEnd===Infinity;
@@ -1448,7 +1451,7 @@ const istInSpan=(z0,z1)=>IST.spans.some(([a,b])=>z0>b&&z1<a-18);
 // sol: kesintisiz bina sırası (ön cephe x=-9.4), arkasında ikinci sıra
 function istBuildings(){while(IST.bz>IST.nz+20){const B=istPickB(),h=B.h*B.k;
     const z1=IST.bz-2*h;if(istInSpan(IST.bz,z1)){const sp=IST.spans.find(([a,b])=>IST.bz>b&&z1<a-18);IST.bz=sp[1]-2;continue}
-    const zc=IST.bz-h;istPut(B.n,-9.4-B.f*B.k,0.26,zc,Math.PI/2,B.k,z1);if(B.sp)istSpZ=IST.bz;
+    const zc=IST.bz-h;if(B.sp){istCami(z1)}else istPut(B.n,-9.4-B.f*B.k,0.26,zc,Math.PI/2,B.k,z1);
     if(!lowQ&&!B.sp){const C=BLD[Math.floor(Math.random()*3)];const o=istPut(C.n,-18-C.f*C.k,0.26,zc-1.5,Math.PI/2,C.k*1.05,z1-3);o.traverse(q=>{if(q.isMesh)q.castShadow=false})}
     IST.bz=z1-0.15}}
 function spawnIst(){const VB=IST.vb;
@@ -1472,7 +1475,7 @@ function istTick(dt){if(!IST.on)return;if(state==='menu'){istOff();return}IST.t+
 const LDN={on:false,ready:false,loading:false,M:{},anim:null,objs:[],spans:[],nz:0,bzL:0,bzR:0,eyeZ:0,boxNext:0,spZ:{},bbSide:0,nextBridge:0,bridgeEnd:Infinity,seg:0,vb:170,eyes:[],pl:null,lastB:{},tpool:null};
 const LDN_FILES=['Georgian-Sira-Evi','Chelsea-Cumbali-Ev','Kose-Pub','Kirmizi-Telefon-Kulubesi','London-Eye','Tower-Bridge','Big-Ben-Saat-Kulesi','Londra-Kirmizi-Cift-Katli','Londra-Mahalle-Kilisesi'];
 // h: yol boyunca yarı genişlik, f: ön cephe derinliği, w: seçilme ağırlığı, sp: seyrek (kilise)
-const LDN_BLD=[{n:'Georgian-Sira-Evi',h:3.3,f:3.74,w:3},{n:'Chelsea-Cumbali-Ev',h:3.58,f:3.74,w:2.4},{n:'Kose-Pub',h:3.8,f:3.79,w:1},{n:'Londra-Mahalle-Kilisesi',h:4.25,f:6.65,w:0.5,sp:1}];
+const LDN_BLD=[{n:'Georgian-Sira-Evi',h:3.3,f:3.74,w:3},{n:'Chelsea-Cumbali-Ev',h:3.58,f:3.74,w:2.4},{n:'Kose-Pub',h:3.8,f:3.79,w:1},{n:'Londra-Mahalle-Kilisesi',h:7.02,f:6.65,w:0.5,sp:1}];
 async function tModel(path){const r=await fetch(path+'?v=2');if(!r.ok)throw new Error('Model yok: '+path);const g=await loader.parseAsync(await r.arrayBuffer(),'');dequantize(g.scene);lambertize(g.scene);return g}
 function ldnRoadTex(){const W=512,H=720,px=m=>m/ROAD_W*W,py=m=>m/18*H,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   x.fillStyle='#5a5d63';x.fillRect(0,0,W,H);
@@ -1527,7 +1530,9 @@ function ldnRow(side){const key=side>0?'bzR':'bzL';let guard=0;
     // köprüden çıkınca ilk bina: Big Ben
     if(LDN.bbSide===side&&LDN.bridgeEnd!==Infinity&&LDN[key]<=LDN.bridgeEnd-4){const h=3.4,z1=LDN[key]-2*h-6;ldnPut('Big-Ben-Saat-Kulesi',side*(10.45+3.9),0.26,LDN[key]-h-3,0,z1-30);LDN.bbSide=0;LDN[key]=z1;continue}
     const B=ldnPick(side,LDN[key]),z1=LDN[key]-2*B.h;const sp=ldnInSpan(LDN[key],z1,6);if(sp){LDN[key]=sp[1]-6;continue}
-    ldnPut(B.n,side*(10.45+B.f),0.26,LDN[key]-B.h,side>0?-Math.PI/2:Math.PI/2,z1);if(B.sp)LDN.spZ[side]=LDN[key];
+    // kilise: avlusu kaldırıma kadar gelir, çan kulesi gelen sürücüye bakar; önündeki lamba/ağaç kalkar
+    if(B.sp){ldnPut(B.n,side*(7.3+4.25),0.26,LDN[key]-6.65,0,z1);reserveCurb(side,LDN[key]-7,8.5);LDN.spZ[side]=LDN[key]}
+    else ldnPut(B.n,side*(10.45+B.f),0.26,LDN[key]-B.h,side>0?-Math.PI/2:Math.PI/2,z1);
     // kırmızı telefon kulübesi: seyrek, 70-140 m'de bir
     if(!B.sp&&LDN[key]-B.h<LDN.boxNext&&Math.random()<0.5){ldnPut('Kirmizi-Telefon-Kulubesi',side*9.55,0.26,LDN[key]-B.h,side>0?-Math.PI/2:Math.PI/2,z1);LDN.boxNext=LDN[key]-70-Math.random()*70}
     LDN[key]=z1-0.08}}
