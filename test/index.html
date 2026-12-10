@@ -674,13 +674,13 @@ function initialQualityLevel(mode,mobile){
   if(mode==='low'||(mode==='auto'&&LOWEND))return 0;
   if(mode==='mid')return 1;
   if(mode==='high')return 2;
-  return IN_APP&&mobile?1:2; // uygulamada orta kaliteden başla: telefon daha az ısınır
+  return mobile?1:2; // telefonda (uygulama ve tarayıcı) orta kaliteden başla: daha az ısınır
 }
 function qualityPolicy(level,mobile,deviceDpr,mode){
   const dpr=Number.isFinite(deviceDpr)&&deviceDpr>0?deviceDpr:1;
   if(eco&&mobile)return {dpr:Math.min(dpr,1),post:false,shadows:false,shadowSize:512,samples:0};
   if(mobile&&mode==='auto'){
-    const resolution=(IN_APP?[1,1.15,1.3]:[1,1.2,1.4])[level];
+    const resolution=[1,1.15,1.3][level];
     return {dpr:Math.min(dpr,resolution),post:false,shadows:level>0,shadowSize:level===2?1024:512,samples:0};
   }
   return {dpr:Math.min(dpr,level===2?2:level===1?(mobile?1.1:1.5):1),post:level===2,shadows:level>0,shadowSize:level===2?2048:level===1?1024:512,samples:level===2?4:0};
