@@ -456,7 +456,7 @@ img:not([src]),img[src=""]{visibility:hidden}
 .mode.locked.can{box-shadow:inset 0 0 0 1.5px #ffc233!important}
 .mode.soon{opacity:.5!important}
 .mode.soon .thumb img{filter:grayscale(1) brightness(.6)!important}
-#gbFx{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 90% at 50% 38%,rgba(255,170,90,0) 45%,rgba(70,15,40,.42) 100%),linear-gradient(180deg,rgba(255,120,60,.16),rgba(255,160,80,0) 45%,rgba(90,20,60,.14));mix-blend-mode:multiply}
+#gbFx{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 90% at 50% 38%,rgba(255,170,90,0) 45%,rgba(70,15,40,.28) 100%),linear-gradient(180deg,rgba(255,120,60,.06),rgba(255,160,80,0) 40%,rgba(90,20,60,.08));mix-blend-mode:multiply}
 </style>
 <link rel="stylesheet" href="assets/home/home.css?v=city88">
 <script type="importmap">
@@ -1567,10 +1567,10 @@ function mirTxt(t){return t.replace(/(?<![A-Za-zÇĞİÖŞÜçğıöşü])(Sağ|
 
 /* ---------- TASLAK GÖRÜNÜM: Gün Batımı (klasik şehir, alçak güneş, sıcak sis, uzun gölgeler, renk filtresi) ---------- */
 const GB={on:false};
-SKIES.gunbatimi={top:0x7d2a4d,hor:0xffa45c,sun:0xffa060,si:3.1,hc:0xffb48a,hi:0.55,env:0.22,cl:0.28,gl:1.0,sc:0xffc070,sy:0.05};
+SKIES.gunbatimi={top:0x7d2a4d,hor:0xffa45c,sun:0xffb070,si:2.5,hc:0xffd2b0,hi:0.75,env:0.26,cl:0.28,gl:0.45,sc:0xffc070,sy:0.05};
 function gbApply(on){GB.on=on;hemi.groundColor.set(on?0x4a2a3a:0x8a7f6a);
   const mia=typeof MIA!=='undefined'&&MIA.on;scene.fog.near=on?(mia?(lowQ?45:70):(lowQ?20:28)):FOGNEAR;scene.fog.far=on?(mia?(lowQ?125:165):(lowQ?120:150)):FOGFAR;   /* Miami'de pus daha hafif: deniz ve villalar net */
-  renderer.toneMappingExposure=on?1.08:1;
+  renderer.toneMappingExposure=1;
   let fx=document.getElementById('gbFx');if(on&&!fx){fx=document.createElement('div');fx.id='gbFx';document.body.insertBefore(fx,document.getElementById('c').nextSibling)}
   if(fx)fx.style.display=on?'':'none'}
 
@@ -1713,10 +1713,10 @@ function spawnTraffic(dt){if(!TPOOL)TPOOL=[M.car1,M.car2,M.police,M.family_wagon
   const mot=(mode==='motor'||mode==='spor')&&state==='play';
   const free=(x,z)=>!traffic.some(t=>t.o.position.x===x&&Math.abs(t.o.position.z-z)<14);
   if(nextCarT<=0){const x=ONC[Math.random()<0.5?0:1],z=carZ-140;if(free(x,z)){const o=srcs[Math.floor(Math.random()*srcs.length)].clone();o.position.set(x,0,z);add(o);
-    if(nightOn||GB.on)carLights(o,true);traffic.push({o,sp:x===ONC[0]?12:10,...hb(o)})}nextCarT=mot?0.8+Math.random()*1.1:1.6+Math.random()*2.4}
+    if(nightOn)carLights(o,true);traffic.push({o,sp:x===ONC[0]?12:10,...hb(o)})}nextCarT=mot?0.8+Math.random()*1.1:1.6+Math.random()*2.4}
   const busy=mot||(mode==='tirg'&&state==='play');
   if(nextSameT<=0){const x=busy&&Math.random()<0.5?LANE:INNER,z=carZ-90-Math.random()*40;if(free(x,z)&&!(mode==='planor'&&pl.zone&&!pl.zone.done&&Math.abs(x-pl.zone.x)<1)){const o=srcs[Math.floor(Math.random()*srcs.length)].clone();o.rotation.y=Math.PI;o.position.set(x,0,z);add(o);
-    if(nightOn||GB.on)carLights(o,false);traffic.push({o,sp:-8,...hb(o)})}nextSameT=mot?1.1+Math.random()*1.3:busy?1.6+Math.random()*1.6:3+Math.random()*4}
+    if(nightOn)carLights(o,false);traffic.push({o,sp:-8,...hb(o)})}nextSameT=mot?1.1+Math.random()*1.3:busy?1.6+Math.random()*1.6:3+Math.random()*4}
   const travelTime=mode==='helicopter'&&state==='play'?dt*HELICOPTER_CONFIG.trafficSpeedScale:dt;
   for(const t of traffic){t.o.position.z+=t.sp*travelTime;if(t.tx!==undefined)t.o.position.x+=(t.tx-t.o.position.x)*Math.min(1,dt*2.2);if(t.wob>0){t.wob-=dt;t.o.rotation.y=(t.sp>0?0:Math.PI)+Math.sin(t.wob*16)*0.18*t.wob}if(t.knock){t.o.position.x+=t.kx*dt;t.kx*=Math.pow(0.1,dt);t.o.rotation.y+=t.ks*dt;t.ks*=Math.pow(0.2,dt)}}
   traffic=traffic.filter(t=>{const z=t.o.position.z;if(z>carZ+35||z<carZ-170){scene.remove(t.o);return false}return true});
