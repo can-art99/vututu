@@ -1404,10 +1404,10 @@ function countryProp(side,z){const r=Math.random(),x=side*(ROAD_W/2+3+Math.rando
 let THEME_REQ=false,LDN_REQ=false;try{const q=new URLSearchParams(location.search).get('tema');if(q==='istanbul'||q==='londra'){localStorage.setItem('yol_tema',q);localStorage.setItem('yol_tema_test','1')}else if(q==='yok')localStorage.removeItem('yol_tema');const tt=localStorage.getItem('yol_tema_test')==='1',tv=localStorage.getItem('yol_tema');THEME_REQ=tt&&tv==='istanbul';LDN_REQ=tt&&tv==='londra'}catch(e){}
 const IST={segs:[],bz:0,vb:150,spans:[],on:false,ready:false,loading:false,M:{},objs:[],nz:0,seaZ:0,farZ:0,kizZ:0,cloudZ:0,seg:0,bridgeEnd:Infinity,ferries:[],birds:[],t:0};
 const IST_MODES=['taksi','bisiklet','kurye'];
-const IST_FILES=['Sahil-Yolu','Rihtim-Kaldirim','Durak-Cebi','Durak-Levhasi','Vapur-Duragi','Sahil-Feneri','Rihtim-Banki','Cinar','Cumbali-Konak','Mavi-Yali','Sahil-Lokantasi','Iskele-Bufesi','Bogaz-Koprusu','Bogaz-Denizi','Dalga-Pariltilari','Kiz-Kulesi','Karsi-Yaka','Sehir-Hatlari-Vapuru','Vapur-Izi','Marti','Ufuk-Bulutu','Ceviz-Cumbali-Konak','Mor-Bogaz-Yalisi'];
+const IST_FILES=['Sahil-Yolu','Rihtim-Kaldirim','Durak-Cebi','Durak-Levhasi','Vapur-Duragi','Sahil-Feneri','Rihtim-Banki','Cinar','Cumbali-Konak','Mavi-Yali','Sahil-Lokantasi','Iskele-Bufesi','Bogaz-Koprusu','Bogaz-Denizi','Dalga-Pariltilari','Kiz-Kulesi','Karsi-Yaka','Sehir-Hatlari-Vapuru','Vapur-Izi','Marti','Ufuk-Bulutu','Ceviz-Cumbali-Konak','Mor-Bogaz-Yalisi','Sahil-Camii'];
 const IST_CAST=new Set(['Cumbali-Konak','Ceviz-Cumbali-Konak','Mor-Bogaz-Yalisi','Mavi-Yali','Sahil-Lokantasi','Iskele-Bufesi','Bogaz-Koprusu','Cinar','Sahil-Feneri','Kiz-Kulesi','Vapur-Duragi']);
 async function loadIst(){if(IST.loading||IST.ready)return;IST.loading=true;
-  try{await Promise.all(IST_FILES.map(async n=>{const g=await loadModelFile('ist_'+n);const o=g.scene;const cast=IST_CAST.has(n)&&!lowQ;
+  try{await Promise.all(IST_FILES.map(async n=>{const g=await (n==='Sahil-Camii'?tModel('test/ist/ist_Sahil-Camii.glb'):loadModelFile('ist_'+n));const o=g.scene;const cast=IST_CAST.has(n)&&!lowQ;
       o.traverse(m=>{if(m.isMesh){m.castShadow=cast;m.receiveShadow=n!=='Bogaz-Denizi'&&n!=='Ufuk-Bulutu'&&n!=='Karsi-Yaka';m.matrixAutoUpdate=true}});IST.M[n]=o}));
     IST.ready=true}catch(e){console.warn('İstanbul teması yüklenemedi',e)}IST.loading=false}
 if(THEME_REQ)setTimeout(loadIst,1500);
@@ -1424,8 +1424,8 @@ function istStart(m){istClear();IST.on=THEME_REQ&&IST.ready&&IST_MODES.includes(
   for(let i=0;i<3;i++){const b=istPut('Marti',18+i*4,11+Math.random()*2,carZ-30-i*4,0,0.88,-1e9);IST.birds.push({o:b,p:Math.random()*6.3,r:5+Math.random()*4})}IST.objs.splice(IST.objs.length-3,3)}
 function istOff(){if(!IST.on)return;IST.on=false;istClear();istFog(false);roadTiles.visible=!snowOn&&!railOn}
 // sol bina sırası: n model, k ölçek, h yarı genişlik (yol boyunca), f ön cephe derinliği, w seçilme ağırlığı
-const BLD=[{n:'Cumbali-Konak',k:0.94,h:3.49,f:3.62,w:2},{n:'Mavi-Yali',k:1,h:4.14,f:3.62,w:2},{n:'Sahil-Lokantasi',k:1,h:3.59,f:3.85,w:1.5},{n:'Ceviz-Cumbali-Konak',k:0.94,h:3.58,f:4.08,w:2},{n:'Mor-Bogaz-Yalisi',k:0.92,h:5.57,f:4.54,w:1.3}];
-let istLastB=-1;function istPickB(){const t=BLD.reduce((a,b,i)=>a+(i===istLastB?0:b.w),0);let r=Math.random()*t;for(let i=0;i<BLD.length;i++){if(i===istLastB)continue;r-=BLD[i].w;if(r<=0){istLastB=i;return BLD[i]}}istLastB=0;return BLD[0]}
+const BLD=[{n:'Cumbali-Konak',k:0.94,h:3.49,f:3.62,w:2},{n:'Mavi-Yali',k:1,h:4.14,f:3.62,w:2},{n:'Sahil-Lokantasi',k:1,h:3.59,f:3.85,w:1.5},{n:'Ceviz-Cumbali-Konak',k:0.94,h:3.58,f:4.08,w:2},{n:'Mor-Bogaz-Yalisi',k:0.92,h:5.57,f:4.54,w:1.3},{n:'Sahil-Camii',k:1,h:6.05,f:8.78,w:0.45,sp:1}];
+let istLastB=-1,istSpZ=1e9;function istPickB(){const no=i=>i===istLastB||(BLD[i].sp&&istSpZ-IST.bz<170);const t=BLD.reduce((a,b,i)=>a+(no(i)?0:b.w),0);let r=Math.random()*t;for(let i=0;i<BLD.length;i++){if(no(i))continue;r-=BLD[i].w;if(r<=0){istLastB=i;return BLD[i]}}istLastB=0;return BLD[0]}
 // her 18 m'lik parça kaydedilir: durak cebi yalnızca taksi yolcu/iniş noktasına sonradan takılır
 function istSegment(z0){const s=IST.seg++,bridge=z0<=IST.nextBridge+18&&z0>IST.nextBridge-18&&IST.bridgeEnd===Infinity;
   if(bridge){istPut('Bogaz-Koprusu',0,0,z0,0,1,z0-96);IST.bridgeEnd=z0-96;IST.spans.push([z0+18,z0-114]);IST.nextBridge=z0-96-420-Math.random()*260;IST.segs.push({z0,len:96,bridge:true});return 96}
@@ -1448,8 +1448,8 @@ const istInSpan=(z0,z1)=>IST.spans.some(([a,b])=>z0>b&&z1<a-18);
 // sol: kesintisiz bina sırası (ön cephe x=-9.4), arkasında ikinci sıra
 function istBuildings(){while(IST.bz>IST.nz+20){const B=istPickB(),h=B.h*B.k;
     const z1=IST.bz-2*h;if(istInSpan(IST.bz,z1)){const sp=IST.spans.find(([a,b])=>IST.bz>b&&z1<a-18);IST.bz=sp[1]-2;continue}
-    const zc=IST.bz-h;istPut(B.n,-9.4-B.f*B.k,0.26,zc,Math.PI/2,B.k,z1);
-    if(!lowQ){const C=BLD[Math.floor(Math.random()*3)];const o=istPut(C.n,-18-C.f*C.k,0.26,zc-1.5,Math.PI/2,C.k*1.05,z1-3);o.traverse(q=>{if(q.isMesh)q.castShadow=false})}
+    const zc=IST.bz-h;istPut(B.n,-9.4-B.f*B.k,0.26,zc,Math.PI/2,B.k,z1);if(B.sp)istSpZ=IST.bz;
+    if(!lowQ&&!B.sp){const C=BLD[Math.floor(Math.random()*3)];const o=istPut(C.n,-18-C.f*C.k,0.26,zc-1.5,Math.PI/2,C.k*1.05,z1-3);o.traverse(q=>{if(q.isMesh)q.castShadow=false})}
     IST.bz=z1-0.15}}
 function spawnIst(){const VB=IST.vb;
   while(IST.nz>carZ-VB){IST.nz-=istSegment(IST.nz)}
@@ -1469,13 +1469,13 @@ function istTick(dt){if(!IST.on)return;if(state==='menu'){istOff();return}IST.t+
   for(let i=IST.ferries.length-1;i>=0;i--){const f=IST.ferries[i];f.o.position.z-=f.sp*dt;if(f.o.position.z>carZ+60){scene.remove(f.o);IST.ferries.splice(i,1)}}
   for(const b of IST.birds){b.p+=dt*0.7;b.o.position.set(20+Math.cos(b.p)*b.r,11.5+Math.sin(b.p*2)*0.6,carZ-36+Math.sin(b.p)*b.r);b.o.rotation.y=-b.p}}
 /* ---------- TASLAK TEMA: Londra (Taksi, Bisiklet, Scooter). Trafik soldan akar: oyun mantığı aynı kalır, görüntü yatayda aynalanır ---------- */
-const LDN={on:false,ready:false,loading:false,M:{},anim:null,objs:[],spans:[],nz:0,bzL:0,bzR:0,eyeZ:0,boxZ:0,nextBridge:0,bridgeEnd:Infinity,seg:0,vb:170,eyes:[],pl:null,lastB:{}};
-const LDN_FILES=['Georgian-Sira-Evi','Chelsea-Cumbali-Ev','Kose-Pub','Kirmizi-Telefon-Kulubesi','London-Eye','Tower-Bridge'];
-// h: yol boyunca yarı genişlik, f: ön cephe derinliği, w: seçilme ağırlığı
-const LDN_BLD=[{n:'Georgian-Sira-Evi',h:3.3,f:3.74,w:3},{n:'Chelsea-Cumbali-Ev',h:3.58,f:3.74,w:2.4},{n:'Kose-Pub',h:3.8,f:3.79,w:1}];
-async function ldnModel(n){const r=await fetch('test/ldn/ldn_'+n+'.glb?v=1');if(!r.ok)throw new Error('Londra modeli yok: '+n);const g=await loader.parseAsync(await r.arrayBuffer(),'');dequantize(g.scene);lambertize(g.scene);return g}
+const LDN={on:false,ready:false,loading:false,M:{},anim:null,objs:[],spans:[],nz:0,bzL:0,bzR:0,eyeZ:0,boxNext:0,spZ:{},bbSide:0,nextBridge:0,bridgeEnd:Infinity,seg:0,vb:170,eyes:[],pl:null,lastB:{},tpool:null};
+const LDN_FILES=['Georgian-Sira-Evi','Chelsea-Cumbali-Ev','Kose-Pub','Kirmizi-Telefon-Kulubesi','London-Eye','Tower-Bridge','Big-Ben-Saat-Kulesi','Londra-Kirmizi-Cift-Katli','Londra-Mahalle-Kilisesi'];
+// h: yol boyunca yarı genişlik, f: ön cephe derinliği, w: seçilme ağırlığı, sp: seyrek (kilise)
+const LDN_BLD=[{n:'Georgian-Sira-Evi',h:3.3,f:3.74,w:3},{n:'Chelsea-Cumbali-Ev',h:3.58,f:3.74,w:2.4},{n:'Kose-Pub',h:3.8,f:3.79,w:1},{n:'Londra-Mahalle-Kilisesi',h:4.25,f:6.65,w:0.5,sp:1}];
+async function tModel(path){const r=await fetch(path+'?v=2');if(!r.ok)throw new Error('Model yok: '+path);const g=await loader.parseAsync(await r.arrayBuffer(),'');dequantize(g.scene);lambertize(g.scene);return g}
 function ldnRoadTex(){const W=512,H=720,px=m=>m/ROAD_W*W,py=m=>m/18*H,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
-  x.fillStyle='#3a3d43';x.fillRect(0,0,W,H);
+  x.fillStyle='#5a5d63';x.fillRect(0,0,W,H);
   for(let i=0;i<8000;i++){const v=Math.random();x.fillStyle=v<.5?`rgba(255,255,255,${Math.random()*.05})`:`rgba(0,0,0,${Math.random()*.08})`;x.fillRect(Math.random()*W,Math.random()*H,1+Math.random()*2,1+Math.random()*2)}
   x.fillStyle='#f4f1ea';
   for(let y=0;y<18;y+=9)x.fillRect(W/2-px(.07),py(y),px(.14),py(6));                 // orta çizgi: uzun kesik beyaz
@@ -1483,49 +1483,58 @@ function ldnRoadTex(){const W=512,H=720,px=m=>m/ROAD_W*W,py=m=>m/18*H,cv=documen
   x.fillStyle='#f2c12e';for(const m of [.3,.5,ROAD_W-.4,ROAD_W-.6])x.fillRect(px(m)-px(.05),0,px(.1),H);   // kaldırım dibi çift sarı
   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t}
 async function loadLdn(){if(LDN.loading||LDN.ready)return;LDN.loading=true;
-  try{await Promise.all(LDN_FILES.map(async n=>{const g=await ldnModel(n);const o=g.scene;const cast=!lowQ&&n!=='London-Eye'&&n!=='Tower-Bridge';
+  try{await Promise.all(LDN_FILES.map(async n=>{const g=await tModel('test/ldn/ldn_'+n+'.glb');const o=g.scene;const cast=!lowQ&&n!=='London-Eye'&&n!=='Tower-Bridge';
       o.traverse(m=>{if(m.isMesh){m.castShadow=cast;m.receiveShadow=n!=='London-Eye';m.matrixAutoUpdate=true}});LDN.M[n]=o;if(n==='London-Eye')LDN.anim=g.animations[0]}));
+    // Thames: İstanbul'un dalgalı deniz karoları
+    for(const n of ['Bogaz-Denizi','Dalga-Pariltilari']){const g=await loadModelFile('ist_'+n);g.scene.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=false}});LDN.M[n]=g.scene}
+    // kırmızı çift katlı otobüs: trafikte, ön yüzü +Z, yazısı düz okunsun diye içte aynalı
+    {const b=LDN.M['Londra-Kirmizi-Cift-Katli'].clone();b.scale.x=-1;const g=new THREE.Group();g.add(b);g.userData.size={x:2.86,y:4.35,z:11.1};g.userData.box=new THREE.Box3(new THREE.Vector3(-1.43,0,-5.55),new THREE.Vector3(1.43,4.35,5.57));LDN.bus=g}
     LDN.roadG=new THREE.PlaneGeometry(ROAD_W,18).rotateX(-Math.PI/2);LDN.roadM=std(0xffffff,{map:ldnRoadTex(),roughness:0.92});
-    LDN.walkG=new THREE.BoxGeometry(4,0.26,18);LDN.walkM=std(0xbab4a8,{roughness:0.95});
-    LDN.curbG=new THREE.BoxGeometry(0.26,0.28,18);LDN.curbM=std(0xd9d4c9,{roughness:0.8});
-    LDN.backG=new THREE.PlaneGeometry(60,18).rotateX(-Math.PI/2);LDN.backM=std(0x8e8a80,{roughness:1});
-    LDN.waterG=new THREE.PlaneGeometry(260,150).rotateX(-Math.PI/2);LDN.waterM=std(0x4d6f7d,{roughness:0.35,metalness:0.1});
+    LDN.walkG=new THREE.BoxGeometry(4,0.26,18);LDN.walkM=std(0x2c2e33,{roughness:0.95});
+    LDN.curbG=new THREE.BoxGeometry(0.26,0.28,18);LDN.curbM=std(0x6a6d73,{roughness:0.8});
+    LDN.backG=new THREE.PlaneGeometry(60,18).rotateX(-Math.PI/2);LDN.backM=std(0x55534e,{roughness:1});
     LDN.ready=true}catch(e){console.warn('Londra teması yüklenemedi',e)}LDN.loading=false}
 if(LDN_REQ)setTimeout(loadLdn,1500);
 // Londra modelleri yazıları düz okunsun diye kendi içinde aynalanır (görüntü aynası bunu geri çevirir)
-function ldnPut(n,x,y,z,ry=0,zMin=z){const o=LDN.M[n].clone();o.position.set(x,y,z);o.rotation.y=ry;o.scale.x=-1;o.userData.zMin=zMin;scene.add(o);LDN.objs.push(o);return o}
+function ldnPut(n,x,y,z,ry=0,zMin=z,k=1){const o=LDN.M[n].clone();o.position.set(x,y,z);o.rotation.y=ry;if(k!==1)o.scale.setScalar(k);o.scale.x=-o.scale.x;o.userData.zMin=zMin;scene.add(o);LDN.objs.push(o);return o}
 function ldnMesh(g,m,x,y,z,zMin){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.receiveShadow=true;o.userData.zMin=zMin;scene.add(o);LDN.objs.push(o);return o}
 function ldnClear(){for(const o of LDN.objs)scene.remove(o);LDN.objs.length=0;LDN.eyes.length=0;LDN.spans.length=0}
 function ldnGround(on){for(const o of cityG)o.visible=!on&&!railOn;ground.position.x=0;roadTiles.visible=!on&&!snowOn&&!railOn}
 function ldnFog(on){LDN.vb=lowQ?130:170;scene.fog.near=on?(lowQ?50:70):FOGNEAR;scene.fog.far=on?LDN.vb-(lowQ?5:10):FOGFAR;cam.far=on?Math.max(cam.far,LDN.vb+60):(lowQ?150:320);cam.updateProjectionMatrix()}
 function ldnStart(m){ldnOff(true);LDN.on=LDN_REQ&&LDN.ready&&IST_MODES.includes(m);if(!LDN.on)return;MIR=true;ldnGround(true);ldnFog(true);
-  LDN.nz=carZ+36;LDN.bzL=LDN.bzR=carZ+30;LDN.eyeZ=carZ-150-Math.random()*60;LDN.seg=0;LDN.bridgeEnd=Infinity;LDN.nextBridge=carZ-150-Math.random()*60;LDN.lastB={};
+  LDN.nz=carZ+36;LDN.bzL=LDN.bzR=carZ+30;LDN.eyeZ=carZ-420-Math.random()*200;LDN.boxNext=carZ-20;LDN.spZ={};LDN.bbSide=0;LDN.seg=0;LDN.bridgeEnd=Infinity;LDN.nextBridge=carZ-150-Math.random()*60;LDN.lastB={};
+  if(!TPOOL)spawnTraffic(0);LDN.tpool=[...TPOOL,LDN.bus,LDN.bus,LDN.bus];
   LDN.pl=player;player.scale.x=-Math.abs(player.scale.x)}
 function ldnOff(force){if(!LDN.on&&!force)return;const was=LDN.on;LDN.on=false;MIR=false;ldnClear();if(LDN.pl){LDN.pl.scale.x=Math.abs(LDN.pl.scale.x);LDN.pl=null}if(was){ldnGround(false);ldnFog(false)}}
 const ldnInSpan=(hi,lo,pad=0)=>LDN.spans.find(([a,b])=>hi>b-pad&&lo<a+pad);
 function ldnFix(z){if(!LDN.on)return z;const sp=ldnInSpan(z+4,z-4,10)||(z<LDN.nextBridge+14&&z>LDN.nextBridge-110?[LDN.nextBridge,LDN.nextBridge-96]:null);return sp?sp[1]-16:z}
-function ldnEye(x,z){const o=ldnPut('London-Eye',x,0,z,x>0?-0.35:0.35,z-20);if(LDN.anim){const mx=new THREE.AnimationMixer(o);mx.clipAction(LDN.anim).play();mx.setTime(Math.random()*60);o.userData.mx=mx;LDN.eyes.push(o)}}
+function ldnEye(x,z){const o=ldnPut('London-Eye',x,0,z,x>0?-0.25:0.25,z-20);if(LDN.anim){const mx=new THREE.AnimationMixer(o);mx.clipAction(LDN.anim).play();mx.setTime(Math.random()*60);o.userData.mx=mx;LDN.eyes.push(o)}}
 function ldnSegment(z0){const s=LDN.seg++;
   if(z0<=LDN.nextBridge+18&&z0>LDN.nextBridge-18&&LDN.bridgeEnd===Infinity){
     ldnPut('Tower-Bridge',0,0,z0,0,z0-96);LDN.bridgeEnd=z0-96;LDN.spans.push([z0,z0-96]);
-    ldnMesh(LDN.waterG,LDN.waterM,0,-2.4,z0-48,z0-130).receiveShadow=false;
-    ldnEye(Math.random()<0.5?48:-48,z0-58);
+    // Thames: 36 m'lik dalgalı karolar, köprünün iki yanı ve altı
+    for(let tz=z0+18;tz>z0-132;tz-=36)for(const tx of [-90,-54,-18,18,54,90]){ldnPut('Bogaz-Denizi',tx,-1.6,tz-18,0,tz-36);if(Math.abs(tx)<60)ldnPut('Dalga-Pariltilari',tx,-1.59,tz-18,0,tz-36)}
+    const es=Math.random()<0.5?1:-1;ldnEye(es*27,z0-62);
+    LDN.bbSide=Math.random()<0.5?1:-1;   // köprü çıkışında Big Ben bu tarafta
     LDN.nextBridge=z0-96-520-Math.random()*260;return 96}
   const zc=z0-9;ldnMesh(LDN.roadG,LDN.roadM,0,0.005,zc,z0-18);
   for(const sd of [1,-1]){ldnMesh(LDN.walkG,LDN.walkM,sd*8.45,0.13,zc,z0-18);ldnMesh(LDN.curbG,LDN.curbM,sd*6.55,0.14,zc,z0-18);ldnMesh(LDN.backG,LDN.backM,sd*40.4,0.02,zc,z0-18)}
   if(s%2===0){lamp(1,z0-4);tree(-1,z0-13)}else{lamp(-1,z0-4);tree(1,z0-13)}
   return 18}
-function ldnPick(side){const last=LDN.lastB[side];const pool=LDN_BLD.filter(b=>b!==last);const t=pool.reduce((a,b)=>a+b.w,0);let r=Math.random()*t;for(const b of pool){r-=b.w;if(r<=0){LDN.lastB[side]=b;return b}}LDN.lastB[side]=pool[0];return pool[0]}
+function ldnPick(side,z){const last=LDN.lastB[side];const pool=LDN_BLD.filter(b=>b!==last&&!(b.sp&&(LDN.spZ[side]??1e9)-z<200));const t=pool.reduce((a,b)=>a+b.w,0);let r=Math.random()*t;for(const b of pool){r-=b.w;if(r<=0){LDN.lastB[side]=b;return b}}LDN.lastB[side]=pool[0];return pool[0]}
 function ldnRow(side){const key=side>0?'bzR':'bzL';let guard=0;
-  while(LDN[key]>LDN.nz+20&&guard++<40){const B=ldnPick(side),z1=LDN[key]-2*B.h;const sp=ldnInSpan(LDN[key],z1,6);if(sp){LDN[key]=sp[1]-6;continue}
-    ldnPut(B.n,side*(10.45+B.f),0.26,LDN[key]-B.h,side>0?-Math.PI/2:Math.PI/2,z1);
-    // ara sıra kırmızı telefon kulübesi (bina önünde, durak alanlarına uzak)
-    if(Math.random()<0.16)ldnPut('Kirmizi-Telefon-Kulubesi',side*9.55,0.26,LDN[key]-B.h,side>0?-Math.PI/2:Math.PI/2,z1);
+  while(LDN[key]>LDN.nz+20&&guard++<40){
+    // köprüden çıkınca ilk bina: Big Ben
+    if(LDN.bbSide===side&&LDN.bridgeEnd!==Infinity&&LDN[key]<=LDN.bridgeEnd-4){const h=3.4,z1=LDN[key]-2*h-6;ldnPut('Big-Ben-Saat-Kulesi',side*(10.45+3.9),0.26,LDN[key]-h-3,0,z1-30);LDN.bbSide=0;LDN[key]=z1;continue}
+    const B=ldnPick(side,LDN[key]),z1=LDN[key]-2*B.h;const sp=ldnInSpan(LDN[key],z1,6);if(sp){LDN[key]=sp[1]-6;continue}
+    ldnPut(B.n,side*(10.45+B.f),0.26,LDN[key]-B.h,side>0?-Math.PI/2:Math.PI/2,z1);if(B.sp)LDN.spZ[side]=LDN[key];
+    // kırmızı telefon kulübesi: seyrek, 70-140 m'de bir
+    if(!B.sp&&LDN[key]-B.h<LDN.boxNext&&Math.random()<0.5){ldnPut('Kirmizi-Telefon-Kulubesi',side*9.55,0.26,LDN[key]-B.h,side>0?-Math.PI/2:Math.PI/2,z1);LDN.boxNext=LDN[key]-70-Math.random()*70}
     LDN[key]=z1-0.08}}
 function spawnLdn(){const VB=LDN.vb;let g=0;
   while(LDN.nz>carZ-VB&&g++<30)LDN.nz-=ldnSegment(LDN.nz);
   ldnRow(1);ldnRow(-1);
-  if(LDN.eyeZ>carZ-VB){if(!ldnInSpan(LDN.eyeZ+20,LDN.eyeZ-20,30))ldnEye(Math.random()<0.5?44:-44,LDN.eyeZ);LDN.eyeZ-=650+Math.random()*350}}
+  if(LDN.eyeZ>carZ-VB){if(!ldnInSpan(LDN.eyeZ+20,LDN.eyeZ-20,40))ldnEye(Math.random()<0.5?32:-32,LDN.eyeZ);LDN.eyeZ-=600+Math.random()*300}}
 function ldnTick(dt){if(!LDN.on)return;if(state==='menu'){ldnOff();return}
   if(LDN.bridgeEnd!==Infinity&&carZ<LDN.bridgeEnd-60)LDN.bridgeEnd=Infinity;
   for(let i=LDN.objs.length-1;i>=0;i--){const o=LDN.objs[i];if(o.userData.zMin>carZ+45){scene.remove(o);LDN.objs.splice(i,1)}}
@@ -1619,7 +1628,7 @@ function spawnDecor(){
 let TPOOL=null;
 function spawnTraffic(dt){if(!TPOOL)TPOOL=[M.car1,M.car2,M.police,M.family_wagon,M.car2,M.vespa,M.ambulance,M.sportq,M.pickup,M.van2,M.scooter,M.cabrio,M.pickup,M.van2,M.car1,M.car2,M.moped,Math.random()<0.4?M.poodle:M.scooter];
   if((mode==='buldozer'||mode==='tren')&&state!=='menu')return;
-  nextCarT-=dt;nextSameT-=dt;const srcs=TPOOL;
+  nextCarT-=dt;nextSameT-=dt;const srcs=LDN.on&&LDN.tpool?LDN.tpool:TPOOL;
   const mot=(mode==='motor'||mode==='spor')&&state==='play';
   const free=(x,z)=>!traffic.some(t=>t.o.position.x===x&&Math.abs(t.o.position.z-z)<14);
   if(nextCarT<=0){const x=ONC[Math.random()<0.5?0:1],z=carZ-140;if(free(x,z)){const o=srcs[Math.floor(Math.random()*srcs.length)].clone();o.position.set(x,0,z);add(o);
