@@ -1569,7 +1569,7 @@ function mirTxt(t){return t.replace(/(?<![A-Za-zÇĞİÖŞÜçğıöşü])(Sağ|
 const GB={on:false};
 SKIES.gunbatimi={top:0x7d2a4d,hor:0xffa45c,sun:0xffa060,si:3.1,hc:0xffb48a,hi:0.55,env:0.22,cl:0.28,gl:1.0,sc:0xffc070,sy:0.05};
 function gbApply(on){GB.on=on;hemi.groundColor.set(on?0x4a2a3a:0x8a7f6a);
-  scene.fog.near=on?(lowQ?20:28):FOGNEAR;scene.fog.far=on?(lowQ?120:150):FOGFAR;
+  const mia=typeof MIA!=='undefined'&&MIA.on;scene.fog.near=on?(mia?(lowQ?45:70):(lowQ?20:28)):FOGNEAR;scene.fog.far=on?(mia?(lowQ?125:165):(lowQ?120:150)):FOGFAR;   /* Miami'de pus daha hafif: deniz ve villalar net */
   renderer.toneMappingExposure=on?1.08:1;
   let fx=document.getElementById('gbFx');if(on&&!fx){fx=document.createElement('div');fx.id='gbFx';document.body.insertBefore(fx,document.getElementById('c').nextSibling)}
   if(fx)fx.style.display=on?'':'none'}
