@@ -377,6 +377,67 @@ img:not([src]),img[src=""]{visibility:hidden}
 #patrolSight[data-state="success"]{--ink:#67ffa4}
 #patrolSight[data-state="miss"]{--ink:#ff776a}
 #patrolScan[hidden],#patrolSight[hidden]{display:none}
+
+/* ===== Oyun içi paneller: renkli arka plan, krem kartlar, iri başlıklar (Ayarlar / Market / Başarımlar) ===== */
+.pp{--pp-bg:#6b5be6;--pp-card:#f5f3ee;--pp-ink:#1d1a2e;--pp-sub:#6e6b7b;--pp-line:#e2ded5;background:var(--pp-bg)!important;padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bottom) + 16px)}
+.pp .card{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;width:min(94vw,440px)!important;margin:0 auto!important;padding:0 2px 8px!important;max-height:none!important;text-align:left}
+#shop.pp .card,#ach.pp .card{display:flex;flex-direction:column;height:100%;min-height:0}
+.pp .pphead{display:flex;align-items:center;min-height:56px;margin:4px 0 2px}
+.pp .ppback{width:54px;height:54px;border-radius:50%;border:0;background:#2a2061;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 16px rgba(20,10,60,.3);padding:0}
+.pp .ppback svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.pp .ttl{font:900 40px/1.05 Rubik,Fredoka,sans-serif!important;letter-spacing:-.5px;color:#fff;margin:6px 6px 14px!important}
+.pp .pph{font:900 30px/1.1 Rubik,Fredoka,sans-serif;color:#fff;letter-spacing:-.3px;margin:22px 6px 12px}
+.pp .ppc{background:var(--pp-card);border-radius:34px;padding:6px 20px;color:var(--pp-ink);box-shadow:0 10px 30px rgba(30,15,90,.18)}
+.pp .ppc .set{margin:14px 0 6px}
+.pp .seg{background:#e7e3da;border-radius:18px;padding:5px}
+.pp .seg button{color:var(--pp-ink);font-weight:800;border-radius:14px;padding:11px 0}
+.pp .seg button.on{background:var(--pp-ink);color:#fff}
+.pp .swl{background:transparent;padding:0}
+.pp .swr,.pp .pprow{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:76px;padding:12px 0;border-bottom:1.5px solid var(--pp-line);color:var(--pp-ink);font:800 18px/1.2 Rubik,Fredoka,sans-serif;text-decoration:none;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;cursor:pointer;box-sizing:border-box}
+.pp .ppc>:last-child{border-bottom:0}
+.pp .swr span,.pp .pprow span{min-width:0}
+.pp .swr em,.pp .pprow em{display:block;font:600 14px/1.35 Rubik,sans-serif;font-style:normal;color:var(--pp-sub);margin-top:4px}
+.pp .sw{width:66px;height:38px;border-radius:19px;background:#c9c6c0;flex:none;position:relative}
+.pp .sw::before{content:'';position:absolute;right:13px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.75);transition:opacity .2s}
+.pp .sw::after{top:4px;left:4px;width:42px;height:30px;border-radius:15px;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+.pp .sw.on,.pp #fpsToggle:checked+.sw{background:#0a8f76}
+.pp .sw.on::after,.pp #fpsToggle:checked+.sw::after{transform:translateX(16px)}
+.pp .sw.on::before,.pp #fpsToggle:checked+.sw::before{right:auto;left:15px;width:2.5px;height:13px;margin-top:-6.5px;border-radius:2px;background:rgba(255,255,255,.85);box-shadow:none}
+.pp .swr.kan>span{color:var(--pp-ink)!important;opacity:1!important}.pp .rstep{background:#e7e3da}.pp .rstep b{color:var(--pp-ink)}.pp .rstep button{background:#fff}.pp .rstep svg{stroke:var(--pp-ink)}
+.pp .pptile{flex:none;width:72px;height:72px;border-radius:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 16px rgba(30,20,60,.16)}
+.pp .pptile svg{width:34px;height:34px}
+.pp .pptile.red{background:#f07473}.pp .pptile.green{background:#0a8f76}.pp .pptile.white{background:#fff}.pp .pptile.blue{background:#7fb0fb}.pp .pptile.ink{background:#2a2061}.pp .pptile.yellow{background:#ffc233}
+.pp .cr{color:rgba(255,255,255,.75)!important}.pp details.cr{margin:22px 6px 0}.pp details.cr summary{font-weight:800;cursor:pointer}
+.pp .ppfoot{text-align:center;color:rgba(255,255,255,.6)!important;font-size:12px;margin:10px 0 6px}
+.pp .btn{border-radius:22px;padding:17px;font-size:18px;box-shadow:0 6px 0 rgba(30,15,90,.25)}
+.pp .btn.sec{background:#2a2061;color:#fff}
+/* Market */
+.pp .shead{margin:0 6px 12px}.pp .shead .ttl{margin:0!important}
+.pp .coins{background:var(--pp-card)!important;color:var(--pp-ink)!important;box-shadow:none!important}
+.pp .tabs{background:rgba(255,255,255,.18);border-radius:22px;padding:5px;margin:0 2px 12px}
+.pp .tabs button{color:#fff;font-weight:800;font-size:16px;border-radius:17px;padding:11px 0}
+.pp .tabs button.on{background:var(--pp-card);color:var(--pp-ink)}
+.pp .chips{padding:0 2px 10px}
+.pp .chips button{background:rgba(255,255,255,.18);color:#fff;font-size:15px;padding:10px 16px;font-weight:800}
+.pp .chips button.on{background:#ffc233;color:var(--pp-ink)}
+.pp .pv{background:radial-gradient(80% 90% at 50% 70%,#3a2f8a,#211a52);border-radius:30px;height:190px;margin:0 2px 12px}
+.pp .pv b{color:#fff}
+.pp .items{gap:10px;padding:0 2px}
+.pp .item{background:var(--pp-card);color:var(--pp-ink);border-radius:24px;box-shadow:0 6px 14px rgba(30,15,90,.16);padding:14px 6px 12px}
+.pp .item b{font-size:14px;font-weight:800}
+.pp .item small{color:#a26a00}.pp .item.own small{color:var(--pp-sub)}
+.pp .item.eq{background:#fff3cf;box-shadow:inset 0 0 0 3px #ffc233,0 6px 14px rgba(30,15,90,.16)}.pp .item.eq small{color:#a26a00}
+.pp .item.sel{box-shadow:inset 0 0 0 3px var(--pp-ink),0 6px 14px rgba(30,15,90,.16);background:#fff}
+.pp .item .sw{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 3px rgba(0,0,0,.08)}
+.pp .item .sw::before,.pp .item .sw::after{display:none}
+.pp .snote{color:rgba(255,255,255,.8)}
+.pp .row2{gap:10px;margin-top:4px}
+/* Başarımlar */
+.pp .ach{background:var(--pp-card);color:var(--pp-ink);border-radius:24px;padding:14px;margin-bottom:10px;box-shadow:0 6px 14px rgba(30,15,90,.14)}
+.pp .ach .ic{background:#e7e3da;color:var(--pp-sub);border-radius:16px;width:46px;height:46px}
+.pp .ach.done .ic{background:#ffc233;color:var(--pp-ink)}
+.pp .ach .tx span{color:var(--pp-sub)}.pp .ach .pb{background:#e7e3da}.pp .ach .rw{color:#a26a00}.pp .ach.done .rw{color:var(--pp-sub)}
+.pp #achCount{color:#fff!important;font-size:16px!important}
 </style>
 <link rel="stylesheet" href="assets/home/home.css?v=city88">
 <script type="importmap">
@@ -471,32 +532,46 @@ img:not([src]),img[src=""]{visibility:hidden}
     <button class="btn sec" id="pMenuB">Menü</button>
   </div>
 </div>
-<div class="panel hide" id="settings">
+<div class="panel hide pp" id="settings">
   <div class="card">
+    <div class="pphead"><button class="ppback" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
     <p class="ttl">Ayarlar</p>
-    <div class="set"><small>Görüntü</small><div class="seg" id="qSeg"><button data-q="auto">Otomatik</button><button data-q="low">Düşük</button><button data-q="mid">Orta</button><button data-q="high">Yüksek</button></div>
-    <div class="swl" style="margin-top:8px"><div class="swr" data-k="cam" id="camRow"><span>Yakın kamera <em style="font-style:normal;color:#8d93a1;font-weight:600;font-size:13px">· aracın arkasından</em></span><i class="sw"></i></div><div class="swr" data-k="eco"><span>Pil tasarrufu <em style="font-style:normal;color:#8d93a1;font-weight:600;font-size:13px">· 30 FPS, daha az ısınır</em></span><i class="sw"></i></div><div class="swr" data-k="fps120"><span>120 FPS <em style="font-style:normal;color:#8d93a1;font-weight:600;font-size:13px">· akıcı ekranlarda</em></span><i class="sw"></i></div>
-    <label class="swr" for="fpsToggle"><span>FPS göstergesi</span><input type="checkbox" id="fpsToggle" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"><i class="sw"></i></label></div></div>
-    <div class="set"><small>Ses, titreşim ve bildirim</small><div class="swl">
-      <div class="swr" data-k="sfx"><span>Ses efektleri</span><i class="sw"></i></div>
-      <div class="swr" data-k="mus"><span>Radyo</span><i class="sw"></i></div>
+    <h3 class="pph">Görüntü</h3>
+    <div class="ppc"><div class="set"><div class="seg" id="qSeg"><button data-q="auto">Otomatik</button><button data-q="low">Düşük</button><button data-q="mid">Orta</button><button data-q="high">Yüksek</button></div></div>
+      <div class="swr" data-k="cam"><span>Yakın kamera<em>Aracı arkasından takip eder</em></span><i class="sw"></i></div>
+      <div class="swr" data-k="eco"><span>Pil tasarrufu<em>30 FPS, telefon daha az ısınır</em></span><i class="sw"></i></div>
+      <label class="swr" for="fpsToggle"><span>FPS göstergesi<em>Saniyedeki kare sayısını gösterir</em></span><input type="checkbox" id="fpsToggle" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"><i class="sw"></i></label>
+    </div>
+    <h3 class="pph">Ses ve titreşim</h3>
+    <div class="ppc">
+      <div class="swr" data-k="sfx"><span>Ses efektleri<em>Motor, korna ve oyun sesleri</em></span><i class="sw"></i></div>
+      <div class="swr" data-k="mus"><span>Radyo<em>Sürerken müzik çalar</em></span><i class="sw"></i></div>
       <div class="swr kan" id="kanR"><span>Kanal</span><div class="rstep" id="rStep"><button id="stPrev" aria-label="Önceki kanal"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="stName">Karışık</b><button id="stNext" aria-label="Sonraki kanal"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
-      <div class="swr" data-k="city"><span>Şehir sesi</span><i class="sw"></i></div>
-      <div class="swr" data-k="vib"><span>Titreşim</span><i class="sw"></i></div>
-      <div class="swr" data-k="notif"><span>Bildirimler</span><i class="sw"></i></div>
-    </div></div>
-    <button class="btn sec" id="tutReset">Öğreticiyi tekrar göster</button>
+      <div class="swr" data-k="city"><span>Şehir sesi<em>Trafik ve sokak ambiyansı</em></span><i class="sw"></i></div>
+      <div class="swr" data-k="vib"><span>Titreşim<em>Çarpma ve ödüllerde hafif titreşim</em></span><i class="sw"></i></div>
+    </div>
+    <div id="notifSec"><h3 class="pph">Bildirimler</h3>
+    <div class="ppc"><div class="swr" data-k="notif"><span>Bildirimleri etkinleştir<em>Uzun süre girmediğinde küçük hatırlatmalar</em></span><i class="sw"></i></div></div></div>
+    <h3 class="pph">Destek</h3>
+    <div class="ppc">
+      <a class="pprow"  href="mailto:tursucuerolcan2@gmail.com?subject=Vututu%20-%20Sorun" target="_blank" rel="noopener"><span>Sorun bildir<em>Bir şeyler yolunda değil mi? Hemen bakalım</em></span><i class="pptile red"><svg viewBox="0 0 24 24"><path d="M12 3.5 2.8 19.5h18.4z" fill="#fff"/><path d="M12 9.5v4.6M12 16.9v.2" stroke="#f07473" stroke-width="2.4" stroke-linecap="round"/></svg></i></a>
+      <a class="pprow"  href="mailto:tursucuerolcan2@gmail.com?subject=Vututu%20-%20Geri%20bildirim" target="_blank" rel="noopener"><span>Geri bildirim<em>Fikrin mi var? Bize yaz</em></span><i class="pptile green"><svg viewBox="0 0 24 24"><path d="M5 5.5h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7l-4.5 3.5V16.5H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z" fill="#fff"/></svg></i></a>
+      <a class="pprow" id="rateRow" href="https://apps.apple.com/app/id6845244563?action=write-review" target="_blank" rel="noopener"><span>Bizi destekle<em>Mağazada bize puan ver</em></span><i class="pptile white"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.3A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.6c0 5.7-7.5 10.3-7.5 10.3z" fill="#f06b6b"/></svg></i></a>
+      <a class="pprow"  href="https://can-art99.github.io/vututu/support.html" target="_blank" rel="noopener"><span>SSS<em>Sık sorulan sorular</em></span><i class="pptile blue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#fff"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8M12 16.6v.2" stroke="#7aa8f8" stroke-width="2.3" stroke-linecap="round" fill="none"/></svg></i></a>
+      <a class="pprow"  href="https://can-art99.github.io/vututu/privacy.html" target="_blank" rel="noopener"><span>Gizlilik politikası<em>Verilerin sadece cihazında kalır</em></span><i class="pptile ink"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="#fff"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" stroke="#fff" stroke-width="2.4" fill="none"/></svg></i></a>
+      <button class="pprow" id="tutReset"><span>Öğreticiyi tekrar göster<em>Nasıl oynanır ekranları yeniden çıkar</em></span><i class="pptile yellow"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="#1d1a2e"/></svg></i></button>
+    </div>
     <details class="cr"><summary>Emeği geçenler</summary><div id="credits">3D modeller (Poly Pizza, CC-BY / CC0; Taksi, Kamyon, Tank, Otobüs, Motor, İtfaiye, Dolmuş, Buldozer, Tır, Planör, Tren, Spor Araba, Scooter, Bisiklet, egzoz dumanı: Vututu özel tasarım): Truck (Zsky), Bus (Poly by Google), Character Animated, Car, Police Car, Traffic Light, Path Straight, Traffic Cone (Quaternius), Car, Stop sign, Fire hydrant (Poly by Google), Bus stop sign (dook), Building Red Corner, Brown Building (J-Toastie), Large Building (Kenney), Building (Kay Lousberg), Trash Can, Flower Pot (Zsky), Tree (Marc Solà), SD Macross Factory Worker (Tipatat Chennavasin), Vespa (Jasmine Roberts), Fire Truck (Ivan Klus), Ambulance (Poly by Google), Town Sign (Quaternius), Van (jeremy), Spor araba (Ignition Labs), Tank (KolosStudios), Old Car (Attila Dobák), Sports Car, Pickup Truck, Big Building (Quaternius), Van, Football helmet (Poly by Google), Large Building (Kenney), Bench (Ev Amitay), Bus Stop (Zsky), poodle on motorcycle (Syl), VR-Mobil (Vladimir Ilic), Scooter, Bike (Poly by Google), Package (Quaternius), Cargo Train (Quaternius), High Speed Train (Quaternius), Railroad Crossing (Jair Trejo), Rock (Quaternius), Rocks (Pixel), Mountain (Poly by Google), Bulldozer (Poly by Google), Cargo Truck (J-Toastie), Small Airplane (Vojtěch Balák), Stationwagon (Kay Lousberg), Convertible (Poly by Google).</div></details>
-    <a class="cr" style="display:block;color:rgba(255,255,255,.55);text-decoration:underline" href="https://can-art99.github.io/vututu/privacy.html" target="_blank" rel="noopener">Gizlilik politikası</a>
-    <p class="cr" style="text-align:center;color:rgba(255,255,255,.4);font-size:12px;margin:6px 0 10px">© 2026 Vututu · Sürüm 1.0.0</p>
+    <p class="cr ppfoot">© 2026 Vututu · Sürüm 1.0.0</p>
     <button class="btn" id="setClose">Kapat</button>
   </div>
 </div>
 
 <div id="count"></div>
 <div id="rot"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg>Telefonu dik tut</div>
-<div class="panel hide" id="shop">
+<div class="panel hide pp" id="shop">
   <div class="card">
+    <div class="pphead"><button class="ppback" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
     <div class="shead"><p class="ttl">Market</p><div class="coins"><i class="coin"></i><span id="shopCoins">0</span></div></div>
     <div class="tabs" id="shopTabs"><button data-t="paint" class="on">Boya</button><button data-t="fx">Efekt</button><button data-t="rider">Sürücü</button></div>
     <div class="chips" id="shopModes"></div>
@@ -505,8 +580,9 @@ img:not([src]),img[src=""]{visibility:hidden}
     <div class="row2"><button class="btn sec" id="shopClose">Kapat</button><button class="btn" id="shopAct">Kullanılıyor</button></div>
   </div>
 </div>
-<div class="panel hide" id="ach">
+<div class="panel hide pp" id="ach">
   <div class="card">
+    <div class="pphead"><button class="ppback" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
     <div class="shead"><p class="ttl">Başarımlar</p><span id="achCount" style="font-size:14px;font-weight:800;color:#ffd77a"></span></div>
     <div class="sbody" id="achList"></div>
     <button class="btn sec" id="achClose">Kapat</button>
@@ -2506,7 +2582,7 @@ const NOTIF=(()=>{const LN=NATIVE&&NATIVE.LocalNotifications;let on=store.get('y
   async function toggle(){if(!LN)return;if(on){on=false}else{let g=await granted();if(!g){try{g=(await LN.requestPermissions()).display==='granted'}catch(e){}}on=g;if(!g){const sp=document.querySelector('.swr[data-k="notif"] span');if(sp)sp.innerHTML='Bildirimler <em style="font-style:normal;color:#ff9a7a;font-weight:600;font-size:13px">· iPhone Ayarlar › Vututu’dan izin ver</em>'}}store.set('yol_notif',on);schedule();drawSet()}
   if(LN){document.addEventListener('visibilitychange',()=>{if(document.hidden)schedule()});schedule()}
   return {get on(){return !!(LN&&on)},ask,toggle,schedule,available:!!LN}})();
-if(!NOTIF.available){const r=document.querySelector('.swr[data-k="notif"]');r&&r.remove()}
+if(!NOTIF.available){const r=document.getElementById('notifSec');r&&r.remove()}
 /* ---------- Yönlendirmeli ilk giriş: araç tanıtımı, aracın üstünde el işareti, sıradaki araç silüeti (?deneme=sifirla baştan gösterir) ---------- */
 const BETA=true;try{if(new URLSearchParams(location.search).get('deneme')==='sifirla')['yol_onb','yol_tut'].forEach(k=>localStorage.removeItem(k))}catch(e){}
 document.body.classList.toggle('beta',BETA);
@@ -2533,6 +2609,8 @@ setTimeout(()=>ONB.first(),0);
 function drawSet(){drawRad();document.querySelectorAll('#sSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.s===(SND.sfx?1:0)));document.querySelectorAll('#mSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.m===(SND.mus?1:0)));document.querySelectorAll('#qSeg button').forEach(b=>b.classList.toggle('on',b.dataset.q===qset));const SWV={sfx:SND.sfx,mus:SND.mus,city:SND.city,vib:!!vibOn,fps120,eco,cam:CHASE,notif:typeof NOTIF!=='undefined'&&NOTIF.on};document.querySelectorAll('.swr[data-k]').forEach(r=>r.querySelector('.sw').classList.toggle('on',!!SWV[r.dataset.k]));$('kanR').classList.toggle('dim',!SND.mus);$('stName').textContent=SND.station?'Kanal '+SND.station:'Karışık';document.querySelectorAll('#cSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.c===(SND.city?1:0)));document.querySelectorAll('#vSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.v===+vibOn))}
 $('gearB').onclick=()=>{drawSet();$('settings').classList.remove('hide')};
 $('setClose').onclick=()=>$('settings').classList.add('hide');
+document.querySelectorAll('.pp .ppback').forEach(b=>b.onclick=()=>{const p=b.closest('.panel');const c=p.querySelector('#setClose,#shopClose,#achClose');c&&c.click()});
+try{if(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='android')$('rateRow').href='https://play.google.com/store/apps/details?id=com.canart.vututu'}catch(e){}
 document.querySelectorAll('#qSeg button').forEach(b=>b.onclick=()=>{if(b.dataset.q===qset)return;setQualityMode(b.dataset.q);drawSet()});
 document.querySelectorAll('#sSeg button').forEach(b=>b.onclick=()=>{SND.setSfx(!!+b.dataset.s);drawSet();SND.play('click')});
 document.querySelectorAll('#mSeg button').forEach(b=>b.onclick=()=>{SND.setMus(!!+b.dataset.m);drawSet()});
