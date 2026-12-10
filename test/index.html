@@ -1511,7 +1511,7 @@ function ldnFix(z){if(!LDN.on)return z;const sp=ldnInSpan(z+4,z-4,10)||(z<LDN.ne
 function ldnEye(x,z){const o=ldnPut('London-Eye',x,0,z,x>0?-0.25:0.25,z-20);if(LDN.anim){const mx=new THREE.AnimationMixer(o);mx.clipAction(LDN.anim).play();mx.setTime(Math.random()*60);o.userData.mx=mx;LDN.eyes.push(o)}}
 function ldnSegment(z0){const s=LDN.seg++;
   if(z0<=LDN.nextBridge+18&&z0>LDN.nextBridge-18&&LDN.bridgeEnd===Infinity){
-    ldnPut('Tower-Bridge',0,0,z0,0,z0-96);LDN.bridgeEnd=z0-96;LDN.spans.push([z0,z0-96]);
+    ldnPut('Tower-Bridge',0,0,z0,0,z0-96).scale.x*=1.16;   // kule ayakları dış şeride taşmasınLDN.bridgeEnd=z0-96;LDN.spans.push([z0,z0-96]);
     // Thames: 36 m'lik dalgalı karolar, köprünün iki yanı ve altı
     for(let tz=z0+18;tz>z0-132;tz-=36)for(const tx of [-90,-54,-18,18,54,90]){ldnPut('Bogaz-Denizi',tx,-1.6,tz-18,0,tz-36);if(Math.abs(tx)<60)ldnPut('Dalga-Pariltilari',tx,-1.59,tz-18,0,tz-36)}
     const es=Math.random()<0.5?1:-1;ldnEye(es*27,z0-62);
@@ -3234,7 +3234,7 @@ function loop(t){
   if(state==='play')update(dt);
   if(IST.on)istTick(dt);if(LDN.on)ldnTick(dt);
   if(BETA)try{ONB.tick(dt)}catch(e){}
-  else if(state==='crash')updCrash(dt);
+  if(state==='crash')updCrash(dt);
   else if(state==='fin')updFin(dt);
   else if(state==='menu'){v=6;carZ-=v*dt;player.position.z=carZ;spawnBuildings();spawnDecor();spawnTraffic(dt);vehicleFx(dt,false);cull();v=0}
   for(const m of mixers)m.update(dt);
