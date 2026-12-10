@@ -1201,7 +1201,7 @@ function shopList(){
   if(shopTab==='fx')return FXS.map(x=>({id:x[0],name:x[1],sw:x[2]?'radial-gradient(circle at 35% 35%,'+hex6(x[3][1])+','+hex6(x[3][0])+')':'conic-gradient(#ff5a5a,#ffc233,#6cff3a,#00e5ff,#7b4bd6,#ff5a5a)',price:x[4],own:prog.own.includes(x[0]),eq:prog.eq.fx===x[0]}));
   return RIDERS.map(x=>({id:x[0],name:x[1],sw:x[2]==null?'linear-gradient(135deg,#2e6fd1,#d8452e)':hex6(x[2]),price:x[3],own:prog.own.includes(x[0]),eq:prog.eq.rider===x[0]}))}
 function renderShop(){$('shopCoins').textContent=coins;document.querySelectorAll('#shopTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===shopTab));
-  const ms=shopTab==='rider'?TWO:Object.keys(NAMES);if(!ms.includes(shopMode))shopMode=ms[0];
+  const ms=(shopTab==='rider'?TWO:Object.keys(NAMES)).filter(m=>!isSoon(m));if(!ms.includes(shopMode))shopMode=ms.includes('taksi')?'taksi':ms[0];
   $('shopModes').innerHTML=ms.map(m=>'<button data-m="'+m+'" class="'+(m===shopMode?'on':'')+'">'+NAMES[m]+'</button>').join('');{const on=$('shopModes').querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'})}
   const list=shopList();if(!shopSel||!list.some(x=>x.id===shopSel))shopSel=(list.find(x=>x.eq)||list[0]).id;
   $('shopItems').innerHTML=list.map(it=>'<button class="item'+(it.eq?' eq':it.own?' own':'')+(it.id===shopSel&&!it.eq?' sel':'')+'" data-id="'+it.id+'"><i class="sw" style="background:'+it.sw+'"></i><b>'+it.name+'</b><small>'+(it.eq?'Kullanılıyor':it.own?'Sende':'<i class="coin"></i>'+it.price)+'</small></button>').join('');
@@ -1235,7 +1235,7 @@ $('shopAct').onclick=()=>{const it=shopList().find(x=>x.id===shopSel);if(!it||it
   $('dlgOk').textContent='Satın al';$('dlg').classList.remove('hide');
   $('dlgOk').onclick=()=>{$('dlg').classList.add('hide');$('dlgOk').textContent='Aç';coins-=it.price;store.set('yol_coins',coins);prog.own.push(it.id);vib(30);msg(it.name+' alındı!',true);shopEquip(it.id);renderMenu()};
   $('dlgNo').onclick=()=>{$('dlg').classList.add('hide');$('dlgOk').textContent='Aç'}};
-$('shopB').onclick=()=>{shopMode=Object.keys(NAMES).includes(mode)?mode:'taksi';shopSel=null;$('shop').classList.remove('hide');renderShop()};
+$('shopB').onclick=()=>{shopMode=Object.keys(NAMES).includes(mode)&&!isSoon(mode)?mode:'taksi';shopSel=null;$('shop').classList.remove('hide');renderShop()};
 $('shopClose').onclick=()=>{$('shop').classList.add('hide');for(const m of Object.keys(NAMES))applyCos(m)};
 const ACH=[['ilk','İlk sürüş','Bir oyun bitir','games',1,20],['g25','Müdavim','25 oyun bitir','games',25,100],['km10','Yol kurdu','Toplam 10 km yol yap','km',10,150],['km50','Uzun yol','Toplam 50 km yol yap','km',50,400],
   ['pax','Şoför','Taksi, otobüs ve dolmuşta 50 yolcu indir','pax',50,150],['box','Nakliyeci','Kamyonla 30 koli teslim et','box',30,150],['fire','İtfaiyeci','20 yangın söndür','fire',20,150],
