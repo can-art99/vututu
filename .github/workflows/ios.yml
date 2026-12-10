@@ -1,19 +1,8 @@
 name: iOS TestFlight
 
+# Otomatik yükleme kapalı: TestFlight'a yalnızca elle (Actions > Run workflow) gönderilir.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'index.html'
-      - 'models/**'
-      - 'sounds/**'
-      - 'assets/**'
-      - 'mobile/**'
-      - '!mobile/asc-meta.mjs'
-      - '!mobile/asc-beta.mjs'
-      - '!mobile/asc-beta-add.mjs'
-      - '.github/workflows/ios.yml'
 
 concurrency:
   group: ios-testflight
