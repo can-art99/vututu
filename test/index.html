@@ -771,7 +771,7 @@ const SKIES={acik:{top:0x4f9fe0,hor:0xcfe6f3,sun:0xfff0d8,si:2.6,hc:0xdff0ff,hi:
   kapali:{top:0x7891ab,hor:0xc8d1da,sun:0xeef0ff,si:1.75,hc:0xdbe3ee,hi:0.85,env:0.3,cl:0.95,gl:0.06,sc:0xe8ecf4,sy:0.3}};
 let skyNow='acik';
 function applySky(k){const S=SKIES[k]||SKIES.acik;skyNow=k;const u=sky.material.uniforms;u.top.value.set(S.top);HORIZON.set(S.hor);scene.fog.color.set(S.hor);
-  sun.intensity=S.si;sun.color.set(S.sun);hemi.color.set(S.hc);hemi.intensity=S.hi;scene.environmentIntensity=S.env;u.cloud.value=S.cl;u.glow.value=S.gl;u.sunCol.value.set(S.sc);u.sunDir.value.set(-0.42,S.sy,-0.86).normalize()}
+  sun.intensity=S.si;sun.color.set(S.sun);hemi.color.set(S.hc);hemi.intensity=S.hi;scene.environmentIntensity=S.env;u.cloud.value=S.cl;u.glow.value=S.gl;u.sunCol.value.set(S.sc);u.sunDir.value.set(S.sx??-0.42,S.sy,-0.86).normalize()}
 function pickSky(){const r=Math.random();return r<0.38?'acik':r<0.68?'bulutlu':r<0.85?'ikindi':'kapali'}
 const sun=new THREE.DirectionalLight(0xfff0d8,2.6);
 sun.shadow.autoUpdate=!(MOBILE_RENDERER&&qset==='auto');
@@ -1567,12 +1567,18 @@ function mirTxt(t){return t.replace(/(?<![A-Za-zÇĞİÖŞÜçğıöşü])(Sağ|
 
 /* ---------- TASLAK GÖRÜNÜM: Gün Batımı (klasik şehir, alçak güneş, sıcak sis, uzun gölgeler, renk filtresi) ---------- */
 const GB={on:false};
-SKIES.gunbatimi={top:0x7d2a4d,hor:0xffa45c,sun:0xffb070,si:2.5,hc:0xffd2b0,hi:0.75,env:0.26,cl:0.28,gl:0.45,sc:0xffc070,sy:0.05};
+SKIES.gunbatimi={top:0x7d2a4d,hor:0xffa45c,sun:0xffb070,si:2.5,hc:0xffd2b0,hi:0.75,env:0.26,cl:0.28,gl:0.45,sc:0xffc070,sy:0.04,sx:-0.14};
 function gbApply(on){GB.on=on;hemi.groundColor.set(on?0x4a2a3a:0x8a7f6a);
-  const mia=typeof MIA!=='undefined'&&MIA.on;scene.fog.near=on?(mia?(lowQ?45:70):(lowQ?20:28)):FOGNEAR;scene.fog.far=on?(mia?(lowQ?125:165):(lowQ?120:150)):FOGFAR;   /* Miami'de pus daha hafif: deniz ve villalar net */
+  const mia=typeof MIA!=='undefined'&&MIA.on;scene.fog.near=on?(mia?(lowQ?70:110):(lowQ?20:28)):FOGNEAR;scene.fog.far=on?(mia?(lowQ?145:200):(lowQ?120:150)):FOGFAR;   /* Miami'de pus daha hafif: deniz ve villalar net */
   renderer.toneMappingExposure=1;
   let fx=document.getElementById('gbFx');if(on&&!fx){fx=document.createElement('div');fx.id='gbFx';document.body.insertBefore(fx,document.getElementById('c').nextSibling)}
-  if(fx)fx.style.display=on?'':'none'}
+  if(fx)fx.style.display=on?'':'none';if(GB.sun)GB.sun.visible=on}
+// batan güneş: ufukta, yolun biraz solunda; binalar ve palmiyeler önünden geçince siluet olur
+const GB_DIR=new THREE.Vector3(-0.14,0.035,-0.99).normalize();
+function gbTick(){if(!GB.sun){const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d'),g=x.createRadialGradient(128,128,0,128,128,128);
+    g.addColorStop(0,'rgba(255,252,230,1)');g.addColorStop(0.24,'rgba(255,236,170,1)');g.addColorStop(0.3,'rgba(255,196,110,0.92)');g.addColorStop(0.5,'rgba(255,140,70,0.36)');g.addColorStop(1,'rgba(255,120,60,0)');x.fillStyle=g;x.fillRect(0,0,256,256);
+    const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;GB.sun=new THREE.Sprite(new THREE.SpriteMaterial({map:t,fog:false,depthWrite:false,transparent:true}));GB.sun.renderOrder=-1;GB.sun.scale.setScalar(66);scene.add(GB.sun)}
+  GB.sun.visible=GB.on;if(GB.on)GB.sun.position.copy(cam.position).addScaledVector(GB_DIR,235)}
 
 /* ---------- TASLAK TEMA: Miami sahili (Taksi, Bisiklet, Scooter), gün batımında. Sağda palmiyeli kaldırım, kumsal, deniz; solda bisiklet yolu ve havuzlu villalar ---------- */
 const MIA={on:false,ready:false,loading:false,M:{},objs:[],nz:0,seg:0,vb:170,lastV:0,boats:[]};
@@ -1600,7 +1606,7 @@ function miaPut(n,x,y,z,ry=0,zMin=z){const o=MIA.M[n].clone();o.position.set(x,y
 function miaMesh(g,m,x,y,z,zMin){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.receiveShadow=true;o.userData.zMin=zMin;scene.add(o);MIA.objs.push(o);return o}
 function miaClear(){for(const o of MIA.objs)scene.remove(o);MIA.objs.length=0;for(const b of MIA.boats)scene.remove(b.o);MIA.boats.length=0}
 function miaStart(m){miaOff(true);MIA.on=MIA_REQ&&MIA.ready&&IST_MODES.includes(m);if(!MIA.on)return;ldnGround(true);
-  MIA.vb=lowQ?130:170;cam.far=Math.max(cam.far,MIA.vb+60);cam.updateProjectionMatrix();MIA.nz=carZ+40;MIA.seg=0;MIA.lastV=0}
+  MIA.vb=lowQ?150:210;cam.far=Math.max(cam.far,MIA.vb+60);cam.updateProjectionMatrix();MIA.nz=carZ+40;MIA.seg=0;MIA.lastV=0}
 function miaOff(force){if(!MIA.on&&!force)return;const was=MIA.on;MIA.on=false;miaClear();if(was){ldnGround(false);cam.far=lowQ?150:320;cam.updateProjectionMatrix()}}
 const MIA_R=(a,b)=>a+Math.random()*(b-a);
 function miaSegment(z0){const s=MIA.seg++,zc=z0-8;
@@ -3313,7 +3319,7 @@ function loop(t){
     if(countT<=0){state='play';$('count').classList.remove('go');if(CHASE){const g=$('goBig');g.classList.remove('on');void g.offsetWidth;g.classList.add('on')}else msg('BAŞLA!',true);last=t;updNitroB();updFireB()}
     if(state==='count'&&cWarm<3){try{update(0)}catch(e){}if(++cWarm===1){try{const r=renderer.compileAsync&&renderer.compileAsync(scene,cam);r&&r.catch&&r.catch(()=>{})}catch(e){}}}}
   if(state==='play')update(dt);
-  if(IST.on)istTick(dt);if(LDN.on)ldnTick(dt);if(MIA.on)miaTick(dt);
+  if(IST.on)istTick(dt);if(LDN.on)ldnTick(dt);if(MIA.on)miaTick(dt);if(GB.on||GB.sun)gbTick();
   if(BETA)try{ONB.tick(dt)}catch(e){}
   if(state==='crash')updCrash(dt);
   else if(state==='fin')updFin(dt);
