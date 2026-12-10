@@ -1387,7 +1387,7 @@ function countryProp(side,z){const r=Math.random(),x=side*(ROAD_W/2+3+Math.rando
   o.position.set(x,0,z);add(o);decor.push(o)}
 /* ---------- TASLAK TEMA: İstanbul sahili (Taksi, Bisiklet, Scooter). ?tema=istanbul açar, ?tema=yok kapatır ---------- */
 let THEME_REQ=false;try{const q=new URLSearchParams(location.search).get('tema');if(q==='istanbul'){localStorage.setItem('yol_tema','istanbul');localStorage.setItem('yol_tema_test','1')}else if(q==='yok')localStorage.removeItem('yol_tema');THEME_REQ=localStorage.getItem('yol_tema')==='istanbul'}catch(e){}
-const IST={spans:[],on:false,ready:false,loading:false,M:{},objs:[],nz:0,seaZ:0,farZ:0,kizZ:0,cloudZ:0,seg:0,bridgeEnd:Infinity,ferries:[],birds:[],t:0};
+const IST={segs:[],bz:0,vb:150,spans:[],on:false,ready:false,loading:false,M:{},objs:[],nz:0,seaZ:0,farZ:0,kizZ:0,cloudZ:0,seg:0,bridgeEnd:Infinity,ferries:[],birds:[],t:0};
 const IST_MODES=['taksi','bisiklet','kurye'];
 const IST_FILES=['Sahil-Yolu','Rihtim-Kaldirim','Durak-Cebi','Durak-Levhasi','Vapur-Duragi','Sahil-Feneri','Rihtim-Banki','Cinar','Cumbali-Konak','Mavi-Yali','Sahil-Lokantasi','Iskele-Bufesi','Bogaz-Koprusu','Bogaz-Denizi','Dalga-Pariltilari','Kiz-Kulesi','Karsi-Yaka','Sehir-Hatlari-Vapuru','Vapur-Izi','Marti','Ufuk-Bulutu'];
 const IST_CAST=new Set(['Cumbali-Konak','Mavi-Yali','Sahil-Lokantasi','Iskele-Bufesi','Bogaz-Koprusu','Cinar','Sahil-Feneri','Kiz-Kulesi','Vapur-Duragi']);
@@ -1400,24 +1400,41 @@ if(THEME_REQ)setTimeout(loadIst,1500);
 function istPut(n,x,y,z,ry=0,k=1,zMin=z){const o=IST.M[n].clone();o.position.set(x,y,z);o.rotation.y=ry;if(k!==1)o.scale.setScalar(k);o.userData.zMin=zMin;scene.add(o);IST.objs.push(o);return o}
 function istClear(){for(const o of IST.objs)scene.remove(o);IST.objs.length=0;for(const f of IST.ferries)scene.remove(f.o);IST.ferries.length=0;for(const b of IST.birds)scene.remove(b.o);IST.birds.length=0}
 function istGround(on){for(const o of cityG)if(o!==ground)o.visible=!on&&!railOn;ground.position.x=on?-124.5:0;road.visible=!on&&!snowOn&&!railOn}
-function istFog(on){istGround(on);scene.fog.near=on?FOGNEAR*2.2:FOGNEAR;scene.fog.far=on?FOGFAR*1.9:FOGFAR;cam.far=on?Math.max(cam.far,300):(lowQ?150:320);cam.updateProjectionMatrix()}
+function istFog(on){istGround(on);IST.vb=lowQ?135:190;scene.fog.near=on?(lowQ?50:75):FOGNEAR;scene.fog.far=on?IST.vb-(lowQ?5:10):FOGFAR;cam.far=on?Math.max(cam.far,IST.vb+60):(lowQ?150:320);cam.updateProjectionMatrix()}
 function istStart(m){istClear();IST.on=THEME_REQ&&IST.ready&&IST_MODES.includes(m);roadTiles.visible=!IST.on&&!snowOn&&!railOn;istFog(IST.on);if(!IST.on)return;
-  IST.nz=carZ+36;IST.seaZ=carZ+54;IST.farZ=carZ+60;IST.kizZ=carZ-120-Math.random()*80;IST.cloudZ=carZ-40;IST.seg=0;IST.bridgeEnd=Infinity;IST.spans.length=0;IST.nextBridge=carZ-260-Math.random()*120;
+  IST.nz=carZ+36;IST.seaZ=carZ+54;IST.farZ=carZ+60;IST.kizZ=carZ-120-Math.random()*80;IST.cloudZ=carZ-40;IST.seg=0;IST.segs=[];IST.bz=carZ+40;IST.bridgeEnd=Infinity;IST.spans.length=0;IST.nextBridge=carZ-260-Math.random()*120;
   for(let i=0;i<3;i++){const b=istPut('Marti',18+i*4,11+Math.random()*2,carZ-30-i*4,0,0.88,-1e9);IST.birds.push({o:b,p:Math.random()*6.3,r:5+Math.random()*4})}IST.objs.splice(IST.objs.length-3,3)}
 function istOff(){if(!IST.on)return;IST.on=false;istClear();istFog(false);roadTiles.visible=!snowOn&&!railOn}
 const BLD=['Cumbali-Konak','Mavi-Yali','Cumbali-Konak','Sahil-Lokantasi'];
+// her 18 m'lik parça kaydedilir: durak cebi yalnızca taksi yolcu/iniş noktasına sonradan takılır
 function istSegment(z0){const s=IST.seg++,bridge=z0<=IST.nextBridge+18&&z0>IST.nextBridge-18&&IST.bridgeEnd===Infinity;
-  if(bridge){istPut('Bogaz-Koprusu',0,0,z0,0,1,z0-96);IST.bridgeEnd=z0-96;IST.spans.push([z0+18,z0-114]);IST.nextBridge=z0-96-420-Math.random()*260;return 96}
+  if(bridge){istPut('Bogaz-Koprusu',0,0,z0,0,1,z0-96);IST.bridgeEnd=z0-96;IST.spans.push([z0+18,z0-114]);IST.nextBridge=z0-96-420-Math.random()*260;IST.segs.push({z0,len:96,bridge:true});return 96}
   istPut('Sahil-Yolu',0,0,z0,0,1,z0-18);
-  const cep=s%6===3;istPut(cep?'Durak-Cebi':'Rihtim-Kaldirim',6.4,0,z0,0,1,z0-18);
-  istPut('Rihtim-Kaldirim',-6.4,0,z0-18,Math.PI,1,z0-18);
-  if(cep){istPut('Durak-Levhasi',9.5,0.26,z0-1);istPut('Vapur-Duragi',10.7,0.26,z0-4)}
-  else{istPut('Sahil-Feneri',13.1,0.26,z0-4.5);istPut('Rihtim-Banki',12.6,0.26,z0-11,Math.PI);if(s%5===1)istPut('Iskele-Bufesi',10,0.26,z0-15,-Math.PI/2)}
-  istPut('Cinar',-7.35,0.26,z0-8);
-  for(const dz of [3,12]){const n=BLD[Math.floor(Math.random()*BLD.length)];istPut(n,n==='Cumbali-Konak'?-10.7:-10.6,0.26,z0-dz,Math.PI/2,n==='Cumbali-Konak'?0.94:1,z0-dz-4)}
-  return 18}
-function spawnIst(){const VB=lowQ?110:150;
+  const R=istPut('Rihtim-Kaldirim',6.4,0,z0,0,1,z0-18),L=istPut('Rihtim-Kaldirim',-6.4,0,z0-18,Math.PI,1,z0-18),rx=[],lx=[];
+  rx.push(istPut('Sahil-Feneri',13.1,0.26,z0-4.5),istPut('Rihtim-Banki',12.6,0.26,z0-11,Math.PI));if(s%5===1)rx.push(istPut('Iskele-Bufesi',10,0.26,z0-15,-Math.PI/2));
+  lx.push(istPut('Cinar',-7.9,0.26,z0-9,s*1.7,0.72));
+  IST.segs.push({z0,len:18,R,L,rx,lx});return 18}
+function istDrop(o){const i=IST.objs.indexOf(o);if(i>=0)IST.objs.splice(i,1);scene.remove(o)}
+// taksi noktası: z'yi içeren parçaya durak cebi koy, noktayı cebin ortasına hizala
+function istCep(z,side){if(!IST.on)return z;
+  while(IST.nz>z-120)IST.nz-=istSegment(IST.nz);
+  let s=IST.segs.find(q=>z<=q.z0&&z>q.z0-q.len);
+  if(s&&s.bridge){const i=IST.segs.indexOf(s);s=IST.segs.slice(i+1).find(q=>!q.bridge)}
+  if(!s)return z;
+  if(side>0&&!s.cepR){s.cepR=1;istDrop(s.R);s.rx.forEach(istDrop);s.R=istPut('Durak-Cebi',6.4,0,s.z0,0,1,s.z0-18);s.rx=[istPut('Durak-Levhasi',9.6,0.26,s.z0-12.8),istPut('Vapur-Duragi',11.3,0.26,s.z0-9)]}
+  if(side<0&&!s.cepL){s.cepL=1;istDrop(s.L);s.lx.forEach(istDrop);s.L=istPut('Durak-Cebi',-6.4,0,s.z0-18,Math.PI,1,s.z0-18);s.lx=[istPut('Durak-Levhasi',-9.6,0.26,s.z0-5.2,Math.PI),istPut('Vapur-Duragi',-11.3,0.26,s.z0-9,Math.PI)]}
+  return s.z0-9}
+const istInSpan=(z0,z1)=>IST.spans.some(([a,b])=>z0>b&&z1<a-18);
+// sol: kesintisiz bina sırası (ön cephe x=-9.4), arkasında ikinci sıra
+function istBuildings(){while(IST.bz>IST.nz+20){const n=BLD[Math.floor(Math.random()*BLD.length)],k=n==='Cumbali-Konak'?0.94:1,h=(n==='Mavi-Yali'?4.14:n==='Sahil-Lokantasi'?3.59:3.49)*k;
+    const z1=IST.bz-2*h;if(istInSpan(IST.bz,z1)){const sp=IST.spans.find(([a,b])=>IST.bz>b&&z1<a-18);IST.bz=sp[1]-2;continue}
+    const zc=IST.bz-h;istPut(n,-9.4-3.62*k,0.26,zc,Math.PI/2,k,z1);
+    if(!lowQ){const m=BLD[Math.floor(Math.random()*BLD.length)],km=m==='Cumbali-Konak'?0.94:1;const o=istPut(m,-17.4-3.62*km,0.26,zc-1.5,Math.PI/2,km*1.05,z1-3);o.traverse(q=>{if(q.isMesh)q.castShadow=false})}
+    IST.bz=z1-0.15}}
+function spawnIst(){const VB=IST.vb;
   while(IST.nz>carZ-VB){IST.nz-=istSegment(IST.nz)}
+  istBuildings();
+  for(let i=IST.segs.length-1;i>=0;i--)if(IST.segs[i].z0-IST.segs[i].len>carZ+45)IST.segs.splice(i,1);
   // deniz: sağda iki sıra karo; köprüde sol tarafı ve köprünün altını da doldur
   while(IST.seaZ>carZ-VB-20){const z=IST.seaZ-18;for(const x of [32.4,68.4])istPut('Bogaz-Denizi',x,-1.35,z,0,1,z-18);istPut('Dalga-Pariltilari',32.4,-1.34,z,0,1,z-18);
     if(IST.spans.some(([a,b])=>z<a+18&&z>b-18)||(z<IST.nextBridge+36&&z>IST.nextBridge-132)){istPut('Bogaz-Denizi',-3.6,-1.36,z,0,1,z-18);istPut('Bogaz-Denizi',-39.6,-1.35,z,0,1,z-18)}IST.seaZ-=36}
@@ -2275,16 +2292,16 @@ const face=side=>side>0?-Math.PI/2:Math.PI/2;
 const inLane=side=>Math.abs(carX-side*LANE)<1.8;
 /* taxi */
 function spawnPassenger(){
-  const z=carZ-(70+Math.random()*60),side=rndSide(0.3);
+  let z=carZ-(70+Math.random()*60);const side=rndSide(0.3);z=istCep(z,side);const px=IST.on?9.2:PASS_X;
   reserveCurb(side,z,5);
-  const p=makePerson();p.o.position.set(side*PASS_X,0.2,z);p.o.rotation.y=face(side);add(p.o);p.play('Idle');
+  const p=makePerson();p.o.position.set(side*px,IST.on?0.26:0.2,z);p.o.rotation.y=face(side);add(p.o);p.play('Idle');
   zPick.position.set(side*LANE,0.03,z);zPick.scale.x=side;zPick.visible=true;
-  pass={...p,z,side,glow:pinGlow(side<0?0xff9a3c:0xffc940,side,z)};
+  pass={...p,z,side,glow:pinGlow(side<0?0xff9a3c:0xffc940,side,z)};if(IST.on)pass.glow.position.x=side*px;
 }
 function spawnDrop(){
-  const z=carZ-(90+Math.random()*90),side=rndSide(0.3),g=dropModel,fl=dropFlag;fl.rotation.y=0;reserveCurb(side,z,5);
+  let z=carZ-(90+Math.random()*90);const side=rndSide(0.3),g=dropModel,fl=dropFlag;z=istCep(z,side);fl.rotation.y=0;reserveCurb(side,z,5);
   zDrop.position.set(side*LANE,0.03,z);zDrop.scale.x=side;zDrop.visible=true;
-  drop={z,side,g,fl,glow:pinGlow(0x6cff9a,side,z)};
+  drop={z,side,g,fl,glow:pinGlow(0x6cff9a,side,z)};if(IST.on)drop.glow.position.x=side*9.2;
 }
 function clearDrop(){if(drop){scene.remove(drop.glow);drop=null}zDrop.visible=false}
 const nearPass=()=>pass&&Math.abs(pass.z-carZ)<2.6&&inLane(pass.side);
@@ -2577,7 +2594,7 @@ function start(m){
   if(m==='taksi')spawnPassenger();
   if(m==='otobus')spawnStop();
   lives=3;invT=0;updLives();nitroLeft=3;nitroCh=0;nextNitroZ=-220;crates=6;nextCrateZ=-40;
-  raceT=0;race.makas=0;race.hits=0;const sp_=m==='spor';$('loadP').className='chip';$('livesP').style.display='';$('heatP').style.display='none';document.body.classList.toggle('tankm',m==='tank');kills=0;fireCd=0;nextThiefT=0.5;ammo=8;nextAmmoZ=-50;nextRestZ=-45;setSnow(m==='buldozer');if(!nightOn&&!snowOn)applySky(pickSky());snowReset();darkObs=[];nextDarkZ=-90;sw=null;swQ=0;trk=1;wg=[];hist=[];if(m==='tren'){carX=tgtX=0}mks=[];nextMkZ=-60;tobs=[];stn=null;splan=[];planStn();xings=[];nextXZ=-420;greenT=0;earlyP=false;stopT=0;loadT=0;selCd=0;beamT=0;revealT=0;tYaw=INNER;yields=0;pl={ph:'ground',alt:0,fuel:100,zone:null,z0:0};smoke=-1;$('actB').dataset.k='';hoops=[];document.body.classList.toggle('actm',m==='tirg'||m==='planor'||m==='tren');tBrk=false;{const ab=$('actB');ab.style.display=m==='tirg'?'flex':'none';ab.classList.remove('ready','off');ab.style.setProperty('--c',m==='planor'?'90,220,255':'255,214,90');$('actL').textContent=m==='planor'?'KALK':m==='tren'?'FREN':'SELEKTÖR';$('hornB').style.display=m==='tren'?'flex':'none';if(m==='tren'){ab.style.display='flex';ab.style.setProperty('--c','255,90,80');ab.style.setProperty('--p','0%')}$('actP').setAttribute('d',m==='tren'?'M6 4h12M6 20h12M8 4v16M16 4v16M8 12h8':m==='planor'?'M12 19V5M5 12l7-7 7 7':'M3 9h6M3 13h6M3 17h5M13 6c5 0 8 3 8 6s-3 6-8 6z');if(DESK)$('actL').textContent=(m==='tren'?'S · ':'F · ')+$('actL').textContent}blade=0;cleared=0;nextPileZ=-40;nextStuckZ=-60;jumpT=0;jumpY=0;nextObZ=-55;stars=0;distPts=0;if(m==='bisiklet')nextConeZ=-200;aim.visible=false;document.querySelector('#scoreBox small').textContent=sp_?'SÜRE':'PUAN';
+  raceT=0;race.makas=0;race.hits=0;const sp_=m==='spor';$('loadP').className='chip';$('livesP').style.display='';$('heatP').style.display='none';document.body.classList.toggle('tankm',m==='tank');kills=0;fireCd=0;nextThiefT=0.5;ammo=8;nextAmmoZ=-50;nextRestZ=-45;setSnow(m==='buldozer');if(!nightOn&&!snowOn)applySky(IST.on?(Math.random()<0.7?'acik':'bulutlu'):pickSky());snowReset();darkObs=[];nextDarkZ=-90;sw=null;swQ=0;trk=1;wg=[];hist=[];if(m==='tren'){carX=tgtX=0}mks=[];nextMkZ=-60;tobs=[];stn=null;splan=[];planStn();xings=[];nextXZ=-420;greenT=0;earlyP=false;stopT=0;loadT=0;selCd=0;beamT=0;revealT=0;tYaw=INNER;yields=0;pl={ph:'ground',alt:0,fuel:100,zone:null,z0:0};smoke=-1;$('actB').dataset.k='';hoops=[];document.body.classList.toggle('actm',m==='tirg'||m==='planor'||m==='tren');tBrk=false;{const ab=$('actB');ab.style.display=m==='tirg'?'flex':'none';ab.classList.remove('ready','off');ab.style.setProperty('--c',m==='planor'?'90,220,255':'255,214,90');$('actL').textContent=m==='planor'?'KALK':m==='tren'?'FREN':'SELEKTÖR';$('hornB').style.display=m==='tren'?'flex':'none';if(m==='tren'){ab.style.display='flex';ab.style.setProperty('--c','255,90,80');ab.style.setProperty('--p','0%')}$('actP').setAttribute('d',m==='tren'?'M6 4h12M6 20h12M8 4v16M16 4v16M8 12h8':m==='planor'?'M12 19V5M5 12l7-7 7 7':'M3 9h6M3 13h6M3 17h5M13 6c5 0 8 3 8 6s-3 6-8 6z');if(DESK)$('actL').textContent=(m==='tren'?'S · ':'F · ')+$('actL').textContent}blade=0;cleared=0;nextPileZ=-40;nextStuckZ=-60;jumpT=0;jumpY=0;nextObZ=-55;stars=0;distPts=0;if(m==='bisiklet')nextConeZ=-200;aim.visible=false;document.querySelector('#scoreBox small').textContent=sp_?'SÜRE':'PUAN';
   water=100;nextWaterZ=-50;nextDStopZ=-60;$('req').style.display='none';fuel=100;gap=45;polV=21;boostT=0;distPts=0;nextCanZ=-60;nextConeZ=-150;endReason='';if(sp_){buildFinish();nitroLeft=99;nitroCh=1;nextNitroZ=-90;nextConeZ=-120}
   if(m==='bisiklet'||m==='kurye'){nitroLeft=99;nitroCh=1;nextNitroZ=-60}if(m==='tirg'||m==='planor'||m==='tren')nitroLeft=0;chaser.visible=m==='motor';chaser.position.set(INNER,0,gap);$('siren').style.opacity=0;
   $('loadP').style.display='';$('timeL').textContent=m==='motor'?'YAKIT':sp_?'REKOR':'SÜRE';$('loadL').textContent=m==='tren'?'İSTASYON':m==='tirg'?'YOL':m==='planor'?'YAKIT':m==='buldozer'?'KEPÇE':m==='motor'?'POLİS':sp_?'KALAN':m==='tank'?'HIRSIZ':m==='kurye'?'PAKET':m==='bisiklet'?'YILDIZ':m==='itfaiye'?'SU':m==='tir'?'KOLİ':'YOLCU';lastT=-1;
