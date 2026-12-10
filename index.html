@@ -1283,8 +1283,8 @@ const hex6=c=>'#'+c.toString(16).padStart(6,'0');
 function shopList(){
   if(shopTab==='paint')return[['p_def','Orijinal',null,0],...PAINTS].map(x=>({id:x[0],name:x[1],sw:x[2]==null?'linear-gradient(135deg,#888,#ddd)':hex6(x[2]),price:x[3],own:x[0]==='p_def'||prog.own.includes(x[0]),eq:(prog.eq.paint[shopMode]||'p_def')===x[0]}));
   if(shopTab==='fx')return FXS.map(x=>({id:x[0],name:x[1],sw:x[2]?'radial-gradient(circle at 35% 35%,'+hex6(x[3][1])+','+hex6(x[3][0])+')':'conic-gradient(#ff5a5a,#ffc233,#6cff3a,#00e5ff,#7b4bd6,#ff5a5a)',price:x[4],own:prog.own.includes(x[0]),eq:prog.eq.fx===x[0]}));
-  if(shopTab==='map'){const t=isMapTest();return[{id:'m_klasik',name:'Klasik şehir',sw:'linear-gradient(135deg,#d9b25a 0 50%,#8a97a6 50%)',own:true,eq:!THEME_REQ,img:'assets/map_klasik.webp'},
-    {id:'m_ist',name:'İstanbul Sahili',sw:'linear-gradient(135deg,#d8643a 0 50%,#2aa6c9 50%)',own:t,soon:!t,eq:t&&THEME_REQ,img:'assets/map_ist.webp'}]}
+  if(shopTab==='map'){const t=isMapTest();return[{id:'m_klasik',name:'Klasik şehir',sw:'linear-gradient(135deg,#d9b25a 0 50%,#8a97a6 50%)',own:true,eq:!THEME_REQ,img:'assets/map_klasik.webp?v=2'},
+    {id:'m_ist',name:'İstanbul Sahili',sw:'linear-gradient(135deg,#d8643a 0 50%,#2aa6c9 50%)',own:t,soon:!t,eq:t&&THEME_REQ,img:'assets/map_ist.webp?v=2'}]}
   return RIDERS.map(x=>({id:x[0],name:x[1],sw:x[2]==null?'linear-gradient(135deg,#2e6fd1,#d8452e)':hex6(x[2]),price:x[3],own:prog.own.includes(x[0]),eq:prog.eq.rider===x[0]}))}
 function renderShop(){$('shopCoins').textContent=coins;document.querySelectorAll('#shopTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===shopTab));
   $('shopModes').style.display=shopTab==='map'?'none':'';$('shop').querySelector('.pv').classList.toggle('map',shopTab==='map');
