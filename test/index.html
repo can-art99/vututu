@@ -1566,6 +1566,14 @@ function ldnTick(dt){if(!LDN.on)return;if(state==='menu'){ldnOff();return}
   for(let i=LDN.spans.length-1;i>=0;i--)if(LDN.spans[i][1]>carZ+60)LDN.spans.splice(i,1)}
 function mirTxt(t){return t.replace(/(?<![A-Za-zÇĞİÖŞÜçğıöşü])(Sağ|sağ|Sol|sol)/g,w=>({'Sağ':'Sol','sağ':'sol','Sol':'Sağ','sol':'sağ'})[w]).replace(/[→←]/g,a=>a==='→'?'←':'→')}
 
+/* Kamera üstten bakarken (klasik) araç köprü / Eyfel altındaysa yapı yarı saydam olur: kamera platformun içinde kalıp ekranı kapatmasın, araç kaybolmasın */
+const OCC=[];
+function occAdd(o,a,b){const ms=[];o.traverse(m=>{if(m.isMesh)for(const x of (Array.isArray(m.material)?m.material:[m.material]))if(!ms.includes(x))ms.push(x)});OCC.push({o,a,b,ms,op:1})}
+function occTick(dt){for(let i=OCC.length-1;i>=0;i--){const e=OCC[i];
+    if(!e.o.parent){if(e.op<1)for(const m of e.ms){m.opacity=1;m.transparent=false;m.depthWrite=true}OCC.splice(i,1);continue}
+    const t=(!chaseOn()&&carZ<e.a&&carZ>e.b)?0.2:1;if(e.op===t)continue;
+    e.op+=(t-e.op)*Math.min(1,dt*7);if(Math.abs(e.op-t)<0.02)e.op=t;
+    for(const m of e.ms){m.transparent=e.op<1;m.opacity=e.op;m.depthWrite=e.op>=1}}}
 /* ---------- TASLAK GÖRÜNÜM: Gün Batımı (klasik şehir, alçak güneş, sıcak sis, uzun gölgeler, renk filtresi) ---------- */
 const GB={on:false};
 SKIES.gunbatimi={top:0x7d2a4d,hor:0xffa45c,sun:0xffb070,si:2.5,hc:0xffd2b0,hi:0.75,env:0.26,cl:0.28,gl:0.45,sc:0xffc070,sy:0.04,sx:-0.14};
@@ -1665,7 +1673,7 @@ function parSegment(z0){const s=PAR.seg++,zc=z0-8;
   // Eyfel: iki parça (32 m) boyunca meydan; yol iki ayağın arasından geçer
   if(z0<=PAR.nextE+16&&z0>PAR.nextE-16){parMesh(PAR.roadG,PAR.roadM,0,0.005,z0-24,z0-32);
     for(const sd of [1,-1])parPut('Meydan',sd*12.9,0,z0-16,0,z0-32);
-    parPut('Eyfel',0,0,z0-16,0,z0-40).scale.setScalar(1.85);PAR.spans.push([z0,z0-32]);
+    {const E=parPut('Eyfel',0,0,z0-16,0,z0-40);E.scale.setScalar(1.85);occAdd(E,z0+14,z0-46)}PAR.spans.push([z0,z0-32]);
     for(const sd of [1,-1])parPut('Paris-Feneri',sd*7.0,0.06,z0-1,0,z0-2),parPut('Paris-Feneri',sd*7.0,0.06,z0-31,0,z0-32);
     PAR.nextE=z0-32-560-Math.random()*260;return 32}
   if(PAR.baseG)parMesh(PAR.baseG,PAR.baseM,0,0,zc,z0-16);
@@ -3378,7 +3386,7 @@ function loop(t){
     if(countT<=0){state='play';$('count').classList.remove('go');if(CHASE){const g=$('goBig');g.classList.remove('on');void g.offsetWidth;g.classList.add('on')}else msg('BAŞLA!',true);last=t;updNitroB();updFireB()}
     if(state==='count'&&cWarm<3){try{update(0)}catch(e){}if(++cWarm===1){try{const r=renderer.compileAsync&&renderer.compileAsync(scene,cam);r&&r.catch&&r.catch(()=>{})}catch(e){}}}}
   if(state==='play')update(dt);
-  if(IST.on)istTick(dt);if(LDN.on)ldnTick(dt);if(MIA.on)miaTick(dt);if(PAR.on)parTick(dt);if(GB.on||GB.sun)gbTick();
+  if(IST.on)istTick(dt);if(LDN.on)ldnTick(dt);if(MIA.on)miaTick(dt);if(PAR.on)parTick(dt);if(GB.on||GB.sun)gbTick();if(OCC.length)occTick(dt);
   if(BETA)try{ONB.tick(dt)}catch(e){}
   if(state==='crash')updCrash(dt);
   else if(state==='fin')updFin(dt);
