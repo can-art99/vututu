@@ -262,12 +262,10 @@ html,body{overscroll-behavior:none}
 .rvSub{font:600 15px/1.4 Rubik,sans-serif;opacity:.92;margin:10px 16px 18px;min-height:21px}
 #rvGo{max-width:260px;margin:0 auto;font-size:20px;background:#fff;color:#0a73e0;box-shadow:0 6px 0 rgba(0,0,0,.18);opacity:0;transform:translateY(12px);transition:.35s .15s}
 #reveal.lit #rvGo{opacity:1;transform:none}
-#goal{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 104px);transform:translateX(-50%);z-index:12;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.94);color:#0e1220;border-radius:999px;padding:7px 14px 7px 8px;font:800 14px Rubik,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap;transition:background .3s}
-#goal.hide{display:none}#goal .gIc{font-size:16px}#goal em{font-style:normal;color:#6b7280;font-weight:700}
-#goal.done{background:#3ccf6e;color:#fff;animation:gPop .5s cubic-bezier(.2,1.6,.4,1)}#goal.done em{color:#fff}
-@keyframes gPop{from{transform:translateX(-50%) scale(1.3)}to{transform:translateX(-50%) scale(1)}}
 body.beta #tut{top:calc(env(safe-area-inset-top) + 150px)}
-#tHand{position:fixed;left:0;top:0;z-index:25;font-size:58px;line-height:1;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35));will-change:transform}
+#tHand{position:fixed;left:0;top:0;z-index:25;pointer-events:none;filter:drop-shadow(0 5px 6px rgba(0,0,0,.35));will-change:transform}
+#tHand .hd{fill:#fff;stroke:#0e1220;stroke-width:3.2;stroke-linejoin:round}#tHand .ln{stroke:#0e1220;stroke-width:2.6;stroke-linecap:round;opacity:.35}#tHand .tap{fill:#ffc233;opacity:0}
+#tHand .tap{transform-box:fill-box;transform-origin:center}#tHand.press .tap{animation:thT 1s ease-out infinite}@keyframes thT{0%,40%{opacity:0;transform:scale(.4)}55%{opacity:.85;transform:scale(.8)}100%{opacity:0;transform:scale(1.6)}}
 #tHand.hide{display:none}
 #tHand.press{animation:thP 1s ease-in-out infinite}#tHand.drag{animation:thD 1.6s ease-in-out infinite}#tHand.swl{animation:thL 1.1s ease-in infinite}#tHand.swr{animation:thR 1.1s ease-in infinite}
 @keyframes thP{0%,100%{translate:0 0;scale:1}50%{translate:0 10px;scale:.88}}
@@ -522,8 +520,7 @@ img:not([src]),img[src=""]{visibility:hidden}
   </div>
 </div>
 <div id="reveal" class="hide"><div class="rays"></div><div class="rvIn"><div class="rvTop" id="rvTop"></div><div class="rvCar"><img id="rvImg" alt=""></div><div class="rvName" id="rvName"></div><div class="rvSub" id="rvSub"></div><button class="btn" id="rvGo">▶ OYNA</button></div></div>
-<div id="goal" class="hide"><b class="gIc">🎯</b><span id="goalT"></span><em id="goalP"></em></div>
-<div id="tHand" class="hide">👆</div>
+<div id="tHand" class="hide"><svg viewBox="0 0 64 80" width="56" height="70"><circle class="tap" cx="24" cy="11" r="11"/><path class="hd" d="M18 14c0-3.3 2.7-6 6-6s6 2.7 6 6v17l2.6-.9c3-1 6.2.6 7.2 3.5l.4 1.1 2-.6c3-.9 6.1.8 7 3.7l.5 1.4 1.4-.3c3-.6 5.9 1.3 6.6 4.3l1.2 5.3c1.6 7.2-.5 14.7-5.6 20l-3.8 4H24.8l-11.6-15c-2-2.6-1.6-6.3 1-8.4 2.5-2 6.1-1.7 8.2.7L18 51z"/><path class="ln" d="M33 35.5v9M42 38.5v7M50.5 41.5v5"/></svg></div>
 <div id="goBig"><b>HA</b><b>Dİ!</b></div>
 <div class="panel hide" id="dlg">
   <div class="card">
@@ -1092,6 +1089,11 @@ function label(text,bg,fg,w=3.2,cw=320,fs=54){const key=text+'|'+bg+'|'+fg+'|'+c
 function relabel(spr,text,bg,fg,w,cw,fs){const n=label(text,bg,fg,w,cw,fs);if(spr.material.map&&spr.material.map.userData.tmp)spr.material.map.dispose();spr.material.dispose();spr.material=n.material}
 const floats=[];
 const ftCache=new Map();
+// Geçici efektlerin (yüzen yazı, halka) shader'ları hep hazır kalsın: silinip yeniden derlenince telefonda anlık takılma yapıyordu
+{const kp=new THREE.Group();kp.position.set(0,0,-3);kp.scale.setScalar(0.0004);
+ kp.add(new THREE.Sprite(new THREE.SpriteMaterial({map:label('·','#000','#000').material.map,depthTest:false,transparent:true})));
+ kp.add(new THREE.Mesh(new THREE.RingGeometry(0.8,1.05,8),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})));
+ kp.traverse(o=>o.frustumCulled=false);scene.add(cam);cam.add(kp)}
 function floatText(text,pos,color='#ffd45c'){if(text[0]==='+')SND.play('coin');else if(text[0]==='−'||text[0]==='-')SND.play('bad');const k=text+'|'+color;let tx=ftCache.get(k),own=false;if(!tx){tx=label(text,color,'#2a1a00',2.6).material.map;if(ftCache.size<80)ftCache.set(k,tx);else own=!!tx.userData.tmp}
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true}));s.scale.set(2.6,2.6*110/320,1);s.renderOrder=5;s.position.copy(pos);scene.add(s);floats.push({s,t:0,own})}
 function updFloats(dt){for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;f.s.position.y+=dt*2.2;f.s.material.opacity=1-Math.max(0,f.t-0.6)/0.5;if(f.t>1.1){scene.remove(f.s);if(f.own)f.s.material.map.dispose();f.s.material.dispose();floats.splice(i,1)}}}
@@ -2485,28 +2487,16 @@ const NOTIF=(()=>{const LN=NATIVE&&NATIVE.LocalNotifications;let on=store.get('y
   if(LN){document.addEventListener('visibilitychange',()=>{if(document.hidden)schedule()});schedule()}
   return {get on(){return !!(LN&&on)},ask,toggle,schedule,available:!!LN}})();
 if(!NOTIF.available){const r=document.querySelector('.swr[data-k="notif"]');r&&r.remove()}
-/* ---------- DENEME: yönlendirmeli ilk giriş (araç tanıtımı, görev çubuğu, el işareti) — ?deneme=1 açar, ?deneme=0 kapatır, ?deneme=sifirla baştan ---------- */
-let BETA=false;try{const q=new URLSearchParams(location.search).get('deneme');if(q==='1')localStorage.setItem('yol_beta','1');else if(q==='0')localStorage.removeItem('yol_beta');else if(q==='sifirla'){localStorage.setItem('yol_beta','1');['yol_onb','yol_goal','yol_tut'].forEach(k=>localStorage.removeItem(k))}BETA=localStorage.getItem('yol_beta')==='1'}catch(e){}
+/* ---------- Yönlendirmeli ilk giriş: araç tanıtımı, aracın üstünde el işareti, sıradaki araç silüeti (?deneme=sifirla baştan gösterir) ---------- */
+const BETA=true;try{if(new URLSearchParams(location.search).get('deneme')==='sifirla')['yol_onb','yol_tut'].forEach(k=>localStorage.removeItem(k))}catch(e){}
 document.body.classList.toggle('beta',BETA);
 const ONB=(()=>{
-  const GOALS=[['50 puan yap!','run',50,20],['3 oyun bitir','games',3,30],['Bir oyunda 120 puan yap','run',120,40],["Scooter'ı aç",'unl','kurye',50],['Bir oyunda 1 km git','dist',1000,60],["Motor'u aç",'unl','motor',80],['Toplam 5 km yol yap','km',5,100],["Taksi'yi aç",'unl','taksi',120]];
-  let gi=store.get('yol_goal',0),doneT=0,acc=0;const v3=new THREE.Vector3();
-  const cur=()=>GOALS[gi];
-  function pr(){const g=cur();if(!g)return [0,1];const [,k,n]=g;
-    if(k==='run')return [Math.min(score,n),n];if(k==='dist')return [Math.min(Math.round(Math.max(0,-carZ)),n),n];
-    if(k==='games')return [Math.min(prog.st.games||0,n),n];if(k==='km')return [Math.min(+(prog.st.km||0).toFixed(1),n),n];
-    if(k==='unl')return [unlocked.includes(n)?1:0,1];return [0,1]}
-  function label(){const g=cur();if(!g)return;const [a,b]=pr();$('goalT').textContent=g[0];
-    $('goalP').textContent=g[1]==='unl'?(coins>=PRICE[g[2]]?'· markete uğra':'· '+coins+'/'+PRICE[g[2]]):g[1]==='dist'?'· '+a+'/'+b+' m':g[1]==='km'?'· '+a+'/'+b+' km':'· '+a+'/'+b}
-  function check(){const g=cur();if(!g||doneT>0)return;const [a,b]=pr();if(a>=b){coins+=g[3];store.set('yol_coins',coins);gi++;store.set('yol_goal',gi);doneT=2.4;
-      const el=$('goal');el.classList.remove('hide');el.classList.add('done');$('goalT').textContent='Görev tamam!';$('goalP').textContent='+'+g[3]+' jeton';SND.play('coin');vib([20,30,20]);if(state==='menu')renderMenu()}}
-  function tick(dt){if(!BETA)return;const el=$('goal');const live=state==='play'||state==='count';
-    if(doneT>0){doneT-=dt;if(doneT<=0){el.classList.remove('done');if(!cur()||!live)el.classList.add('hide')}}
-    else{el.classList.toggle('hide',!live||!cur());if(live&&cur()&&(acc+=dt)>0.25){acc=0;label();check()}}
+  const v3=new THREE.Vector3();
+  function tick(dt){if(!BETA)return;
     const h=$('tHand');if(tut&&state==='play'&&player&&tut.step<3){const c=($('tutH').className.split(' ')[1])||'';if(!c){h.classList.add('hide');return}
-      player.getWorldPosition(v3);v3.project(cam);h.style.transform='translate('+((v3.x+1)/2*innerWidth-20)+'px,'+((1-v3.y)/2*innerHeight-6)+'px)';
+      player.getWorldPosition(v3);v3.project(cam);h.style.transform='translate3d('+((v3.x+1)/2*innerWidth-19)+'px,'+((1-v3.y)/2*innerHeight-10)+'px,0)';
       if(h.dataset.c!==c){h.className=c;h.dataset.c=c}}else if(!h.classList.contains('hide')){h.className='hide';h.dataset.c=''}}
-  function onEnd(){if(!BETA)return;check();setTimeout(check,50);
+  function onEnd(){if(!BETA)return;
     // Sıradaki araç: siyah silüet + ilerleme
     const nx=Object.keys(PRICE).filter(m=>!isOpen(m)&&!isSoon(m)).sort((a,b)=>PRICE[a]-PRICE[b])[0],nc=$('nextCar');
     if(!nx){nc.style.display='none';return}nc.style.display='';$('ncImg').src=$('th-'+nx).src||'';
@@ -2516,7 +2506,7 @@ const ONB=(()=>{
     r.classList.remove('hide','lit');SND.play('select');
     setTimeout(()=>{r.classList.add('lit');$('rvName').textContent=NAMES[m].toLocaleUpperCase('tr');$('rvSub').textContent=sub;SND.play('fanfare');vib([30,40,60])},1100);
     $('rvGo').onclick=()=>{r.classList.add('hide');r.classList.remove('lit');go&&go()}}
-  function first(){if(!BETA||store.get('yol_onb',0))return;const im=$('th-bisiklet');const show=()=>reveal('bisiklet','Sürücü belgeni aldın!','İlk aracın hazır. Hadi yola çık!',()=>{store.set('yol_onb',1);start('bisiklet')});
+  function first(){if(!BETA||store.get('yol_onb',0))return;if((prog.st.games||0)>0){store.set('yol_onb',1);return}const im=$('th-bisiklet');const show=()=>reveal('bisiklet','Sürücü belgeni aldın!','İlk aracın hazır. Hadi yola çık!',()=>{store.set('yol_onb',1);start('bisiklet')});
     if(im.src)setTimeout(show,400);else im.addEventListener('load',()=>setTimeout(show,300),{once:true})}
   return {tick,onEnd,reveal,first}})();
 setTimeout(()=>ONB.first(),0);
@@ -2763,7 +2753,7 @@ function update(dt){
   for(const q of ptrs.values())if(q.gas){const e=mot?6:10;if(q.lx<innerWidth*0.12)tgtX-=dt*e;else if(q.lx>innerWidth*0.88)tgtX+=dt*e}
   const a=(v-pv)/Math.max(dt,1e-3);pitch+=((-a*0.004)-pitch)*Math.min(1,dt*8);
   const lim=laneLim();tgtX=Math.max(-lim,Math.min(lim,tgtX));
-  const maxS=((mot?6:7)+v*(mot?0.18:0.3))*(mode==='tirg'?0.6:1),want=Math.max(-maxS,Math.min(maxS,(tgtX-carX)*(mot?4:5.2)));latV+=(want-latV)*Math.min(1,dt*(mot?5:6));carX+=latV*dt;
+  const maxS=((mot?6:7)+v*(mot?0.18:0.3))*(mode==='tirg'?0.6:1),want=Math.max(-maxS,Math.min(maxS,(tgtX-carX)*(mot?4:5.2)));latV+=(want-latV)*(1-Math.exp(-dt*(mot?5:6)));carX+=latV*dt;
   player.position.set(carX,jumpY,carZ);player.rotation.set(pitch-(jumpT>0?Math.sin(Math.min(1,jumpT)*Math.PI)*0.35:0),-latV*0.045*(v>1?1:0.3),latV*0.014);
   spawnBuildings();spawnDecor();spawnTraffic(dt);vehicleFx(dt,true,braking);
   invT=Math.max(0,invT-dt);player.visible=invT>0?Math.floor(invT*12)%2===0:true;
@@ -2883,14 +2873,14 @@ function place(dt){
   roadTiles.position.z=Math.round(world.position.z/ROAD_TILE)*ROAD_TILE-world.position.z;
   if(railG&&railOn)railG.position.z=Math.round(carZ/18)*18-80;
   road.material.map.offset.y=0;
-  camZ+=(carZ-camZ)*Math.min(1,dt*12);
+  camZ+=(carZ-camZ)*(1-Math.exp(-dt*12));
   const asp=innerWidth/innerHeight,far=(asp<0.75?1.42:1.1)*(state!=='menu'?(mode==='otobus'?1.12:mode==='motor'?0.82:mode==='spor'?0.95:mode==='tank'?1.05:mode==='bisiklet'||mode==='kurye'?0.85:mode==='buldozer'?1.05:mode==='tren'?1.95:mode==='tirg'?1.15:(mode==='planor'||mode==='helicopter')?1.2+Math.min(flightAltitude,11)*0.02:1):1);
   const sp=v/(mode==='helicopter'?CFG.planor.max:(CFG[mode]?.max||16));
   shake=Math.max(0,shake-dt);const sx=(Math.random()-.5)*shake*0.6,sy=(Math.random()-.5)*shake*0.6;
-  camX+=(carX-camX)*Math.min(1,dt*5);
+  camX+=(carX-camX)*(1-Math.exp(-dt*5));
   const pa=flightAltitude;
   const ox=camX-0.8+sx,oy=13*far+sy+pa*0.9,oz=camZ+10.5*far+sp*1.5+pa*0.3,lx=camX*1.25+0.4,ly=pa*0.55,lz=camZ-13;
-  chaseK+=((chaseOn()?1:0)-chaseK)*Math.min(1,dt*3);
+  chaseK+=((chaseOn()?1:0)-chaseK)*(1-Math.exp(-dt*3));
   if(chaseK<0.002){cam.position.set(ox,oy,oz);cam.lookAt(lx,ly,lz)}
   else{
     // Yakın takip: aracın arkasında, alçakta; ufka bakar. Geri sayımda önden arkaya süzülür, kazada etrafında döner.
