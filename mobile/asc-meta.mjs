@@ -80,5 +80,11 @@ if (!DRY) {
   if (ien) { const r = await api('PATCH', `/v1/appInfoLocalizations/${ien.id}`, { data: { type: 'appInfoLocalizations', id: ien.id, attributes: iattr } }); console.log(r ? '✓ en-US alt başlık ve gizlilik güncellendi' : '✗ en-US alt başlık'); }
   else { const r = await api('POST', '/v1/appInfoLocalizations', { data: { type: 'appInfoLocalizations', attributes: { locale: 'en-US', name: 'Vututu', ...iattr }, relationships: { appInfo: { data: { type: 'appInfos', id: info.id } } } } }); console.log(r ? '✓ en-US uygulama bilgisi oluşturuldu' : '✗ en-US uygulama bilgisi'); }
 }
-const cat = await api('GET', `/v1/appInfos/${info.id}?include=primaryCategory,secondaryCategory`);
+// Türkçe alt başlık + gizlilik, kategori (Oyunlar › Yarış, Rahat)
+const itr = ilocs.data.find((l) => l.attributes.locale === 'tr');
+if (!DRY && itr) { const r = await api('PATCH', `/v1/appInfoLocalizations/${itr.id}`, { data: { type: 'appInfoLocalizations', id: itr.id, attributes: { subtitle: 'Şehirde sür, görevleri tamamla', privacyPolicyUrl: EN.privacyPolicyUrl } } }); console.log(r ? '✓ tr alt başlık ve gizlilik güncellendi' : '✗ tr alt başlık'); }
+if (!DRY) { const r = await api('PATCH', `/v1/appInfos/${info.id}`, { data: { type: 'appInfos', id: info.id, relationships: {
+  primaryCategory: { data: { type: 'appCategories', id: 'GAMES' } }, primarySubcategoryOne: { data: { type: 'appCategories', id: 'GAMES_RACING' } }, primarySubcategoryTwo: { data: { type: 'appCategories', id: 'GAMES_CASUAL' } } } } }); console.log(r ? '✓ kategori: Games › Racing, Casual' : '✗ kategori'); }
+const cat = await api('GET', `/v1/appInfos/${info.id}?include=primaryCategory,primarySubcategoryOne,primarySubcategoryTwo`);
+console.log('Alt kategoriler:', cat?.data?.relationships?.primarySubcategoryOne?.data?.id || '-', cat?.data?.relationships?.primarySubcategoryTwo?.data?.id || '-');
 console.log('Kategori:', cat?.data?.relationships?.primaryCategory?.data?.id || 'YOK', '/', cat?.data?.relationships?.secondaryCategory?.data?.id || 'YOK');
