@@ -1643,7 +1643,7 @@ function updTank(dt){fireCd-=dt;
 /* ---------- kurye: sıcak paket ---------- */
 const KCAP=3;let rests=[],orders=[],nextRestZ=-50,kpk=[];
 function spawnRest(){const side=rndSide(0.3),z=nextRestZ,n=1+Math.floor(Math.random()*2);
-  const zn=makeZone(side<0?'255,150,40':'255,170,60',-side,5.2,0xffd08a);zn.position.set(side*LANE,0.03,z);zn.scale.x=side;addZoneModel(zn,'delivery',0,true);zn.visible=true;dyn.push(zn);
+  const zn=makeZone(side<0?'255,150,40':'255,170,60',-side,5.2,0xffd08a);zn.position.set(side*LANE,0.03,z);zn.scale.x=side;{const zm=addZoneModel(zn,'delivery',0,true),gz=zm.getObjectByName('Ground_Zone');if(gz)gz.scale.x*=-1}zn.visible=true;dyn.push(zn);
   const aw=M.restaurant.clone();aw.position.set(side*(FRONT-0.5),0.24,z);aw.rotation.y=face(side);add(aw);
   const lb=label('RESTORAN · '+n+' paket'+(side<0?' ×2':''),'#ff7a1a','#fff',4.6,520,40);lb.position.set(side*(PASS_X+0.4),4.6,z);add(lb);
   rests.push({z,side,n,zn,lb,glow:pinGlow(0xff9a3c,side,z)})}
@@ -1677,6 +1677,8 @@ function updKurye(dt){
   else if(nr&&nearK(nr)&&orders.length<KCAP)hint(nr.side>0?'←  Sola kaydır, paketi al':'Sağa kaydır, paketi al  →',true);
   else if(nd&&Math.abs(nd.z-carZ)<30&&!inLane(nd.side))hint(nd.side>0?'Teslimat sağda, sağ şeride geç  →':'←  Teslimat karşıda, sol şeride geç (×2)',false);
   else if(nr&&Math.abs(nr.z-carZ)<30&&!inLane(nr.side)&&orders.length<KCAP)hint(nr.side>0?'Restoran sağda  →':'←  Restoran karşıda (×2)',false);
+  else if(nd&&Math.abs(nd.z-carZ)<30)hint(nd.side>0?'Adres geliyor, sağa kaydır  →':'←  Adres geliyor, sola kaydır',false);
+  else if(nr&&Math.abs(nr.z-carZ)<30&&orders.length<KCAP)hint(nr.side>0?'←  Restoran geliyor, sola kaydır':'Restoran geliyor, sağa kaydır  →',false);
   else hint(orders.length?'Paketleri yeşil adreslere götür':'Turuncu restorandan paket al',false)}
 /* ---------- bisiklet: zıpla ---------- */
 let jumpT=0,jumpH=1.4,jumpY=0,obst=[],nextObZ=-60,stars=0;const JDUR=0.72;
