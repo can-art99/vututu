@@ -459,7 +459,7 @@ img:not([src]),img[src=""]{visibility:hidden}
 #gbFx{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 90% at 50% 38%,rgba(255,170,90,0) 45%,rgba(70,15,40,.28) 100%),linear-gradient(180deg,rgba(255,120,60,.06),rgba(255,160,80,0) 40%,rgba(90,20,60,.08));mix-blend-mode:multiply}
 </style>
 <link rel="stylesheet" href="assets/home/home.css?v=city88">
-<link rel="stylesheet" href="test/ui/vu.css?v=3">
+<link rel="stylesheet" href="test/ui/vu.css?v=4">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>
@@ -3387,8 +3387,9 @@ for(const id of ['pauseB','radB','camB']){const el=$(id);const f=el.onclick;if(t
   el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(performance.now()-lt<250)return;lt=performance.now();f.call(el,e)});
   el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()})}
 /* garaj posteri: seçili aracın kısa oynanış videosu */
-function vuVid(m){const v=document.getElementById('hcVid'),c=document.getElementById('hcar');if(!v||v.dataset.m===m)return;v.dataset.m=m;c.classList.remove('vid');
-  v.oncanplay=()=>{if(v.dataset.m===m){c.classList.add('vid');v.play().catch(()=>{})}};v.onerror=()=>c.classList.remove('vid');
+function vuMark(){if(window.__vuLd)return;window.__vuLd=performance.now();const v=document.getElementById('hcVid');if(v&&v.readyState>=3&&v.oncanplay)v.oncanplay()}
+function vuVid(m){if(!window.__vuLd)requestAnimationFrame(()=>requestAnimationFrame(vuMark));const v=document.getElementById('hcVid'),c=document.getElementById('hcar');if(!v||v.dataset.m===m)return;v.dataset.m=m;c.classList.remove('vid');
+  const t0=performance.now();clearTimeout(window.__vuT);v.oncanplay=()=>{if(v.dataset.m!==m||!window.__vuLd)return;v.oncanplay=null;clearTimeout(window.__vuT);window.__vuT=setTimeout(()=>{if(v.dataset.m===m){c.classList.add('vid');v.play().catch(()=>{})}},Math.max(0,3000-(performance.now()-Math.max(t0,window.__vuLd))))};v.onerror=()=>c.classList.remove('vid');
   v.src='test/vid/'+m+'.mp4?v=2';v.load();v.play().catch(()=>{})}
 function scheduleFrame(){if(!gameRAF&&!document.hidden)gameRAF=requestAnimationFrame(loop)}
 function loop(t){

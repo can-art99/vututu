@@ -155,3 +155,15 @@ html body #menu[data-v="home"] .hcar.vid #hcDesc{color:#eef2f2!important;text-sh
 html body #menu[data-v="home"] .hcar.vid .hcmeta em{color:#dfe7e4!important}
 html body #menu[data-v="home"] .hcar.vid .har{background:#0e162466!important;border-color:#ffffff40!important}
 html body #menu[data-v="home"] .hcar.vid .har svg{stroke:#fff!important}
+/* koyu poster: eski garaj gibi, aracın altında hafif renkli ışık */
+html body #menu[data-v="home"] .hcar{background:radial-gradient(120% 90% at 50% 0%,#232c40,#111724 70%)!important;border-color:#ffffff1f!important}
+html body #menu[data-v="home"] .hcar::before,html body #menu[data-v="home"] .hcar::after{display:none!important}
+html body #menu[data-v="home"] .hthumb::after{content:"";position:absolute;z-index:-1;left:22%;right:-4%;top:46%;height:44%;background:radial-gradient(50% 50% at 50% 50%,color-mix(in srgb,var(--a,#ffc233) 46%,transparent),transparent 100%);pointer-events:none;transition:opacity .35s}
+html body #menu[data-v="home"] .hcar.vid .hthumb::after{opacity:0}
+html body #menu[data-v="home"] .hthumb img,html body #menu[data-v="home"] #hcImg{filter:drop-shadow(0 14px 10px #0009)!important}
+html body #menu[data-v="home"] #hcName{color:#fff8e6!important}
+html body #menu[data-v="home"] .home-details::before{color:#ffe7a8!important}
+html body #menu[data-v="home"] #hcDesc{color:#dfe5ea!important}
+html body #menu[data-v="home"] .hcmeta em{color:#dfe7e4!important}
+html body #menu[data-v="home"] .har{background:#ffffff12!important;border-color:#ffffff33!important}
+html body #menu[data-v="home"] .har svg{stroke:#fff!important}
