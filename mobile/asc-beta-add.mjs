@@ -13,7 +13,7 @@ if (bd.attributes.processingState !== 'VALID') { console.log('Build henüz işle
 const g = (await api('GET', `/v1/apps/${app.id}/betaGroups`)).data.find((x) => x.attributes.name === GROUP);
 console.log(await api('POST', `/v1/betaGroups/${g.id}/relationships/builds`, { data: [{ type: 'builds', id: bd.id }] }) !== null ? '✓ gruba eklendi' : '✗ gruba eklenemedi');
 const locs = (await api('GET', `/v1/builds/${bd.id}/betaBuildLocalizations`))?.data || [];
-const txt = 'Yeni: ayarlar, market, ana ekran ve garaj tasarımı yenilendi; yakın kamera, gökyüzü, ilk giriş tanıtımı. Oyunu oyna; takılma, hata ya da zor gelen yerleri ekran görüntüsüyle bildir.';
+const txt = 'Yeni: İstanbul, Londra, Miami ve Paris haritaları; yenilenmiş ana ekran, market ve garaj videoları; sürerken diğer elle düğmelere basma; son canda kaza yapınca oyunun bitmemesi hatası düzeltildi. Takılma, hata ya da zor gelen yerleri ekran görüntüsüyle bildir.';
 const tr = locs.find((l) => l.attributes.locale === 'tr');
 if (tr) await api('PATCH', `/v1/betaBuildLocalizations/${tr.id}`, { data: { type: 'betaBuildLocalizations', id: tr.id, attributes: { whatsNew: txt } } });
 else await api('POST', '/v1/betaBuildLocalizations', { data: { type: 'betaBuildLocalizations', attributes: { locale: 'tr', whatsNew: txt }, relationships: { build: { data: { type: 'builds', id: bd.id } } } } });
