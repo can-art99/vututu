@@ -459,7 +459,7 @@ img:not([src]),img[src=""]{visibility:hidden}
 #gbFx{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 90% at 50% 38%,rgba(255,170,90,0) 45%,rgba(70,15,40,.28) 100%),linear-gradient(180deg,rgba(255,120,60,.06),rgba(255,160,80,0) 40%,rgba(90,20,60,.08));mix-blend-mode:multiply}
 </style>
 <link rel="stylesheet" href="assets/home/home.css?v=city88">
-<link rel="stylesheet" href="test/ui/vu.css?v=4">
+<link rel="stylesheet" href="test/ui/vu.css?v=5">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>
@@ -590,7 +590,7 @@ img:not([src]),img[src=""]{visibility:hidden}
   <div class="card">
     <div class="pphead"><button class="ppback" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
     <div class="shead"><p class="ttl">Market</p><div class="coins"><i class="coin"></i><span id="shopCoins">0</span></div></div>
-    <div class="tabs" id="shopTabs"><button data-t="paint" class="on">Boya</button><button data-t="fx">Efekt</button><button data-t="rider">Sürücü</button><button data-t="map">Harita</button></div>
+    <div class="tabs" id="shopTabs"><button data-t="paint" class="on">Boya</button><button data-t="fx">Efekt</button><button data-t="rider">Sürücü</button></div>
     <div class="chips" id="shopModes"></div>
     <div class="pv"><canvas id="shopCv"></canvas><img id="mapPv" alt=""><b id="pvName"></b></div>
     <div class="sbody"><div class="vuTray"><b>Şehirler</b><span id="vuTrayN"></span></div><div class="items" id="shopItems"></div><p class="snote" id="shopNote"></p></div>
@@ -1301,7 +1301,7 @@ function shopList(){
     {id:'m_par',name:'Paris',tag:'Fransa',desc:'Eyfel geçişi',sw:'linear-gradient(135deg,#8a5a3c 0 50%,#6aa86a 50%)',own:t,soon:!t,eq:t&&PAR_REQ,img:'test/img/map_par.webp?v=1'}]}
   return RIDERS.map(x=>({id:x[0],name:x[1],sw:x[2]==null?'linear-gradient(135deg,#2e6fd1,#d8452e)':hex6(x[2]),price:x[3],own:prog.own.includes(x[0]),eq:prog.eq.rider===x[0]}))}
 function renderShop(){$('shopCoins').textContent=coins;document.querySelectorAll('#shopTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===shopTab));
-  $('shopModes').style.display=shopTab==='map'?'none':'';$('shop').querySelector('.pv').classList.toggle('map',shopTab==='map');$('shop').classList.toggle('maptab',shopTab==='map');{const n=document.getElementById('vuTrayN');if(n)n.textContent=(shopTab==='map'?shopList().length:0)+' harita'}
+  $('shopModes').style.display=shopTab==='map'?'none':'';$('shop').querySelector('.pv').classList.toggle('map',shopTab==='map');$('shop').classList.toggle('maptab',shopTab==='map');{const tt=document.querySelector('#shop .shead .ttl');if(tt)tt.textContent=shopTab==='map'?'Haritalar':'Market'}{const n=document.getElementById('vuTrayN');if(n)n.textContent=(shopTab==='map'?shopList().length:0)+' harita'}
   const ms=(shopTab==='rider'?TWO:Object.keys(NAMES)).filter(m=>!isSoon(m));if(!ms.includes(shopMode))shopMode=ms.includes('taksi')?'taksi':ms[0];
   $('shopModes').innerHTML=ms.map(m=>'<button data-m="'+m+'" class="'+(m===shopMode?'on':'')+'">'+NAMES[m]+'</button>').join('');{const on=$('shopModes').querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'})}
   const list=shopList();if(!shopSel||!list.some(x=>x.id===shopSel))shopSel=(list.find(x=>x.eq)||list[0]).id;
@@ -3380,7 +3380,7 @@ const VU_MAPS={'':{n:'Klasik şehir',d:'Şehir merkezi',i:'<path d="M2 21h20M4 2
   paris:{n:'Paris',d:'Eyfel geçişi',i:'<path d="m12 2-1 5-2 6-5 8h16l-5-8-2-6-1-5Zm-5 15h10M9 12h6M10 8h4M9 21q3-7 6 0"/>'}};
 function curMap(){return THEME_REQ?'istanbul':LDN_REQ?'londra':MIA_REQ?'miami':PAR_REQ?'paris':''}
 function updRoute(){const m=VU_MAPS[curMap()]||VU_MAPS[''];const t=document.getElementById('routeT'),ic=document.getElementById('routeI');if(t)t.textContent=m.n+' · '+m.d;if(ic)ic.innerHTML='<svg viewBox="0 0 24 24">'+m.i+'</svg>'}
-{const openMaps=()=>{shopTab='map';$('shopB').onclick()};const r=document.getElementById('routeB');if(r)r.onclick=openMaps;const mb=document.getElementById('mapsB');if(mb)mb.onclick=openMaps;updRoute();
+{const sbo=$('shopB').onclick;$('shopB').onclick=e=>{if(!window.__vuMap&&shopTab==='map')shopTab='paint';window.__vuMap=0;return sbo&&sbo.call($('shopB'),e)};const openMaps=()=>{shopTab='map';window.__vuMap=1;$('shopB').onclick()};{const q=new URLSearchParams(location.search).get('lay');if(q)document.body.classList.add('lay'+q)}const r=document.getElementById('routeB');if(r)r.onclick=openMaps;const mb=document.getElementById('mapsB');if(mb)mb.onclick=openMaps;updRoute();
  const sc=$('shopClose'),old=sc.onclick;sc.onclick=e=>{old&&old(e);updRoute()};for(const b of document.querySelectorAll('#shop .ppback'))b.addEventListener('click',updRoute)}
 /* ---------- sürerken ikinci parmakla HUD düğmeleri: iOS çoklu dokunuşta 'click' üretmez, basınca anında çalışsın ---------- */
 for(const id of ['pauseB','radB','camB']){const el=$(id);const f=el.onclick;if(typeof f!=='function')continue;el.onclick=null;let lt=0;
@@ -3390,7 +3390,7 @@ for(const id of ['pauseB','radB','camB']){const el=$(id);const f=el.onclick;if(t
 function vuMark(){if(window.__vuLd)return;window.__vuLd=performance.now();const v=document.getElementById('hcVid');if(v&&v.readyState>=3&&v.oncanplay)v.oncanplay()}
 function vuVid(m){if(!window.__vuLd)requestAnimationFrame(()=>requestAnimationFrame(vuMark));const v=document.getElementById('hcVid'),c=document.getElementById('hcar');if(!v||v.dataset.m===m)return;v.dataset.m=m;c.classList.remove('vid');
   const t0=performance.now();clearTimeout(window.__vuT);v.oncanplay=()=>{if(v.dataset.m!==m||!window.__vuLd)return;v.oncanplay=null;clearTimeout(window.__vuT);window.__vuT=setTimeout(()=>{if(v.dataset.m===m){c.classList.add('vid');v.play().catch(()=>{})}},Math.max(0,3000-(performance.now()-Math.max(t0,window.__vuLd))))};v.onerror=()=>c.classList.remove('vid');
-  v.src='test/vid/'+m+'.mp4?v=2';v.load();v.play().catch(()=>{})}
+  v.src='test/vid/'+m+'.mp4?v=3';v.load();v.play().catch(()=>{})}
 function scheduleFrame(){if(!gameRAF&&!document.hidden)gameRAF=requestAnimationFrame(loop)}
 function loop(t){
   gameRAF=0;

@@ -167,3 +167,40 @@ html body #menu[data-v="home"] #hcDesc{color:#dfe5ea!important}
 html body #menu[data-v="home"] .hcmeta em{color:#dfe7e4!important}
 html body #menu[data-v="home"] .har{background:#ffffff12!important;border-color:#ffffff33!important}
 html body #menu[data-v="home"] .har svg{stroke:#fff!important}
+/* ---- düzen v5: kart oranı sabit, video karta göre kesildi, hizalar ---- */
+html body #menu[data-v="home"] .hcar{flex:1 1 auto!important;min-height:200px!important;max-height:min(calc((100vw - 36px) / 1.2),400px)!important}
+html body #menu[data-v="home"] .home-actions{margin-top:auto!important}
+html body #menu[data-v="home"] .hcar + .home-actions{padding-top:14px!important}
+html body #menu[data-v="home"] .home-details{top:14px!important;left:16px!important}
+html body #menu[data-v="home"] #hcDesc,html body #menu[data-v="home"] .hcmeta{margin-left:0!important;padding-left:0!important;text-indent:0!important}
+html body #menu[data-v="home"] #hcName{font-size:clamp(46px,13vw,64px)!important}
+#hcVid{object-position:50% 100%}
+html body #menu[data-v="home"] .hcar.vid .hthumb::before{height:62%!important;background:linear-gradient(180deg,#0e1624e6 0%,#0e162499 45%,#0e162400 100%)!important}
+html body #menu[data-v="home"] .hcmeta em{background:#0e162480;border-radius:20px;padding:4px 10px}
+html body #menu[data-v="home"] .har{bottom:12px!important}
+/* B: bilgi kartın altında, video temiz */
+html body.layB #menu[data-v="home"] .hcar{max-height:none!important;flex:none!important;display:flex;flex-direction:column;background:#151d2b!important}
+html body.layB #menu[data-v="home"] .hthumb{position:relative!important;inset:auto!important;width:100%;aspect-ratio:16/10;flex:none;border-radius:19px 19px 0 0;overflow:hidden}
+html body.layB #menu[data-v="home"] #hcVid{inset:0 0 auto 0!important;height:auto!important;aspect-ratio:16/10}
+html body.layB #menu[data-v="home"] .hcar.vid .hthumb::before{display:none}
+html body.layB #menu[data-v="home"] .home-details{position:relative!important;inset:auto!important;padding:12px 16px 14px!important;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px}
+html body.layB #menu[data-v="home"] .home-details::before{grid-column:1/-1}
+html body.layB #menu[data-v="home"] #hcName{font-size:30px!important;grid-column:1}
+html body.layB #menu[data-v="home"] #hcDesc{grid-column:1;margin-top:3px!important;max-width:none}
+html body.layB #menu[data-v="home"] .hcmeta{grid-column:2;grid-row:2/4;margin:0!important}
+html body.layB #menu[data-v="home"] .hthumb::after{top:40%!important}
+/* C: geniş vitrin, yazı altta */
+html body.layC #menu[data-v="home"] .hcar{max-height:none!important;flex:1 1 auto!important;margin:0 -18px!important;width:calc(100% + 36px)!important;border-radius:0!important;border-left:0!important;border-right:0!important}
+html body.layC #menu[data-v="home"] .home-details{top:auto!important;bottom:16px!important;left:18px!important;right:110px!important}
+html body.layC #menu[data-v="home"] #hcName{font-size:48px!important}
+html body.layC #menu[data-v="home"] .hcar.vid .hthumb::before{top:auto!important;bottom:0;height:55%!important;background:linear-gradient(0deg,#0e1624f0,#0e162400)!important}
+html body.layC #menu[data-v="home"] .har{bottom:16px!important;top:auto!important}
+html body.layC #menu[data-v="home"] .har:not(.r){left:auto!important;right:62px!important}
+html body.layC #menu[data-v="home"] .har.r{right:16px!important}
+html body.layC #menu[data-v="home"] .hthumb img,html body.layC #menu[data-v="home"] #hcImg{bottom:22%!important}
+html body.layC #menu[data-v="home"] .hthumb::after{top:30%!important}
+html body.layC #menu[data-v="home"] .vuHead{display:none!important}
+html body #shop.maptab #shopTabs{display:none!important}
+html body.layB #menu[data-v="home"] .home-details{padding:10px 16px 12px!important}
+html body #menu[data-v="home"] .hcar{max-height:min(calc(100vw - 36px),460px)!important}
+html body #menu[data-v="home"] .hcar{max-height:min(calc((100vw - 36px) * 1.25),520px)!important}
