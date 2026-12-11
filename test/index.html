@@ -3389,7 +3389,7 @@ for(const id of ['pauseB','radB','camB']){const el=$(id);const f=el.onclick;if(t
 /* garaj posteri: seçili aracın kısa oynanış videosu */
 function vuVid(m){const v=document.getElementById('hcVid'),c=document.getElementById('hcar');if(!v||v.dataset.m===m)return;v.dataset.m=m;c.classList.remove('vid');
   v.oncanplay=()=>{if(v.dataset.m===m){c.classList.add('vid');v.play().catch(()=>{})}};v.onerror=()=>c.classList.remove('vid');
-  v.src='test/vid/'+m+'.mp4?v=1';v.load();v.play().catch(()=>{})}
+  v.src='test/vid/'+m+'.mp4?v=2';v.load();v.play().catch(()=>{})}
 function scheduleFrame(){if(!gameRAF&&!document.hidden)gameRAF=requestAnimationFrame(loop)}
 function loop(t){
   gameRAF=0;
