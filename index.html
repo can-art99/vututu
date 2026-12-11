@@ -279,7 +279,7 @@ body.beta #tut{top:calc(env(safe-area-inset-top) + 150px)}
 #nextCar div{flex:1;min-width:0}#nextCar b{display:block;font-size:15px}#nextCar span{display:block;font-size:12.5px;color:#a3abbd;margin:2px 0 6px}
 #nextCar i{display:block;height:7px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}#nextCar u{display:block;height:100%;background:#ffc233;border-radius:9px;text-decoration:none}
 #goBig{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:30;opacity:0;transform:rotate(-8deg)}
-#goBig b{display:block;font:900 120px/0.95 Rubik,sans-serif;color:#ffc233;background:#0e1220;padding:4px 22px 10px;margin:4px;letter-spacing:-2px;box-shadow:0 10px 0 rgba(0,0,0,.35);-webkit-text-stroke:3px #0e1220}
+#goBig b{display:block;font:900 58px/0.95 Rubik,sans-serif;color:#ffc233;background:#0e1220;padding:4px 22px 10px;margin:4px;letter-spacing:-2px;box-shadow:0 10px 0 rgba(0,0,0,.35);-webkit-text-stroke:3px #0e1220}
 #goBig b+b{margin-left:120px;color:#fff}
 #goBig.on{animation:goB 1.1s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes goB{0%{opacity:0;transform:rotate(-8deg) scale(2.2)}18%{opacity:1;transform:rotate(-8deg) scale(1)}75%{opacity:1;transform:rotate(-8deg) scale(1.04)}100%{opacity:0;transform:rotate(-8deg) scale(.7) translateY(-80px)}}
@@ -453,6 +453,7 @@ img:not([src]),img[src=""]{visibility:hidden}
 #gbFx{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 90% at 50% 38%,rgba(255,170,90,0) 45%,rgba(70,15,40,.28) 100%),linear-gradient(180deg,rgba(255,120,60,.06),rgba(255,160,80,0) 40%,rgba(90,20,60,.08));mix-blend-mode:multiply}
 </style>
 <link rel="stylesheet" href="assets/home/home.css?v=city88">
+<link rel="stylesheet" href="assets/ui/vu.css?v=6">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>
@@ -461,23 +462,21 @@ img:not([src]),img[src=""]{visibility:hidden}
 <canvas id="c"></canvas>
 <div id="patrolThermalView" hidden aria-hidden="true"></div>
 <div class="hud" id="hud" style="display:none">
-  <div id="tbar"><i id="tbarI"></i></div>
   <div class="hrow">
     <button id="pauseB" aria-label="Duraklat"><i></i><i></i></button>
     <button id="radB" aria-label="Radyo"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path class="x" d="M3 3l18 18"/></svg></button>
     <button id="camB" aria-label="Kamera"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg><em id="camL">KLASİK</em></button>
-    <div class="chip" id="timeP"><small id="timeL">SÜRE</small><b id="time">60</b></div>
+    <div class="chip" id="timeP"><small id="timeL">SÜRE</small><b id="time">60</b></div><div id="scoreBox"><small>PUAN</small><div id="score">0</div></div>
     <div class="chip" id="heatP" style="display:none"><small id="heatL">SICAK</small><b id="heatV">100%</b><i id="heatBar"></i></div>
     <div class="chip" id="livesP"><span id="lives"></span></div>
     <div class="chip" id="loadP" style="display:none"><small id="loadL">YOLCU</small><b id="loadV">0</b></div>
-  </div>
-  <div id="scoreBox"><small>PUAN</small><div id="score">0</div></div>
+  <div id="tbar"><i id="tbarI"></i></div></div>
 </div>
 <div id="siren" style="position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse 90% 45% at 50% 105%,rgba(255,40,50,.6),transparent 70%)"></div>
 <div id="msg"></div>
 <div id="req" style="display:none"><b id="reqT">İnecek var!</b><i id="reqBar"></i></div>
 <div id="speed" style="display:none"><b id="spd">0</b><small>km/sa</small><div id="bar"><i id="barI"></i></div><small id="frameMeter" hidden></small></div>
-<div id="hint" style="display:none"><span id="hintT"></span></div>
+<div id="hint" style="display:none"><div class="vuMis"><i></i><div><small>Görev</small><span id="hintT"></span></div></div></div>
 <button id="fireB" aria-label="Ateş"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><small>ATEŞ</small><b id="ammoN">8</b></button>
 <button id="hornB" aria-label="Korna"><svg viewBox="0 0 24 24"><path d="M3 10v4h4l5 4V6L7 10zM16 8c1.5 1 1.5 7 0 8M19 5c3 2.5 3 11.5 0 14"/></svg><small>KORNA</small></button>
 <button type="button" id="patrolScan" hidden aria-label="Tara"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg>TARA</button>
@@ -492,7 +491,10 @@ img:not([src]),img[src=""]{visibility:hidden}
       <div class="bright"><div class="coins" title="Paran"><i class="coin"></i><span id="coinV">0</span></div><button class="gear" id="shopB" aria-label="Market"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1.4 11.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/></svg></button><button class="gear" id="achB" aria-label="Başarımlar"><svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 4M17 6h2.5a2.5 2.5 0 0 1-2.5 4M12 13v4M8.5 20h7"/></svg><i class="dot" id="achDot"></i></button><button class="gear" id="gearB" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     </div>
     <div class="home">
+      <button id="routeB" type="button"><span class="stamp" id="routeI"></span><span><small>Seçili rota</small><strong id="routeT">Klasik şehir</strong></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></svg></span></button>
+      <header class="vuHead"><h2>Garaj</h2><button class="hquick" id="quickB"><span id="quickT">Tüm araçlar</span><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></header>
       <div class="hcar" id="hcar">
+        <video id="hcVid" muted playsinline loop preload="none" disablepictureinpicture aria-hidden="true"></video>
         <div class="hthumb" id="hthumb">
           <button class="har" id="harL" aria-label="Önceki araç"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
           <img id="hcImg" alt="Taksi" draggable="false" decoding="async">
@@ -507,8 +509,8 @@ img:not([src]),img[src=""]{visibility:hidden}
       <div class="home-actions">
         <div class="hdots" id="hdots" aria-hidden="true"></div>
         <button class="btn hplay" id="playB"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1.6c-1.2-.7-3 .2-3 1.8v21.2c0 1.6 1.8 2.5 3 1.8l19-10.6c1.4-.8 1.4-2.8 0-3.6Z"/></svg><span>OYNA</span></button>
-        <button class="hquick" id="quickB"><span id="quickT">Tüm araçlar</span><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></button>
-        <div class="bnav"><button data-t="shopB"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1.4 11.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/></svg>Market</button><button data-t="achB"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/></svg>Başarım</button><button data-t="gearB"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ayarlar</button></div>
+        
+        <div class="bnav"><button data-t="shopB"><svg viewBox="0 0 24 24"><path d="M4 9h16l-1 12H5L4 9Zm4 0V7a4 4 0 0 1 8 0v2"/></svg>Market</button><button data-t="mapsB"><svg viewBox="0 0 24 24"><path d="M20 9c0 5-8 12-8 12S4 14 4 9a8 8 0 0 1 16 0Z"/><circle cx="12" cy="9" r="2.5"/></svg>Haritalar</button><button data-t="achB"><svg viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 0 1-10 0V4Zm0 2H3v2q0 4 5 4m9-6h4v2q0 4-5 4m-4 3v5m-4 0h8"/></svg>Başarımlar</button></div><button id="mapsB" hidden></button>
       </div>
     </div>
     <div class="pickh"><button class="gear" id="backB" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Garaj</b></div>
@@ -582,10 +584,10 @@ img:not([src]),img[src=""]{visibility:hidden}
   <div class="card">
     <div class="pphead"><button class="ppback" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
     <div class="shead"><p class="ttl">Market</p><div class="coins"><i class="coin"></i><span id="shopCoins">0</span></div></div>
-    <div class="tabs" id="shopTabs"><button data-t="paint" class="on">Boya</button><button data-t="fx">Efekt</button><button data-t="rider">Sürücü</button><button data-t="map">Harita</button></div>
+    <div class="tabs" id="shopTabs"><button data-t="paint" class="on">Boya</button><button data-t="fx">Efekt</button><button data-t="rider">Sürücü</button></div>
     <div class="chips" id="shopModes"></div>
     <div class="pv"><canvas id="shopCv"></canvas><img id="mapPv" alt=""><b id="pvName"></b></div>
-    <div class="sbody"><div class="items" id="shopItems"></div><p class="snote" id="shopNote"></p></div>
+    <div class="sbody"><div class="vuTray"><b>Şehirler</b><span id="vuTrayN"></span></div><div class="items" id="shopItems"></div><p class="snote" id="shopNote"></p></div>
     <div class="row2"><button class="btn sec" id="shopClose">Kapat</button><button class="btn" id="shopAct">Kullanılıyor</button></div>
   </div>
 </div>
@@ -607,7 +609,7 @@ img:not([src]),img[src=""]{visibility:hidden}
 </div>
 <div id="reveal" class="hide"><div class="rays"></div><div class="rvIn"><div class="rvTop" id="rvTop"></div><div class="rvCar"><img id="rvImg" alt=""></div><div class="rvName" id="rvName"></div><div class="rvSub" id="rvSub"></div><button class="btn" id="rvGo">▶ OYNA</button></div></div>
 <div id="tHand" class="hide"><svg viewBox="0 0 64 80" width="56" height="70"><circle class="tap" cx="24" cy="11" r="11"/><path class="hd" d="M18 14c0-3.3 2.7-6 6-6s6 2.7 6 6v17l2.6-.9c3-1 6.2.6 7.2 3.5l.4 1.1 2-.6c3-.9 6.1.8 7 3.7l.5 1.4 1.4-.3c3-.6 5.9 1.3 6.6 4.3l1.2 5.3c1.6 7.2-.5 14.7-5.6 20l-3.8 4H24.8l-11.6-15c-2-2.6-1.6-6.3 1-8.4 2.5-2 6.1-1.7 8.2.7L18 51z"/><path class="ln" d="M33 35.5v9M42 38.5v7M50.5 41.5v5"/></svg></div>
-<div id="goBig"><b>HA</b><b>Dİ!</b></div>
+<div id="goBig"><b>VUTUTU!</b></div>
 <div class="panel hide" id="dlg">
   <div class="card">
     <p id="dlgT" style="font-size:16px;color:#fff;font-weight:700"></p>
@@ -1231,7 +1233,7 @@ for(const m of Object.keys(PRICE))if(!unlocked.includes(m)&&best(m)>0)unlocked.p
 const HORD=[...document.querySelectorAll('.mode[data-mode]')].map(b=>b.dataset.mode);let hIdx=Math.max(0,HORD.indexOf(store.get('yol_last','taksi')));
 function hShow(){const m=HORD[hIdx],t=document.querySelector('.mode[data-mode="'+m+'"]');$('hcName').textContent=NAMES[m];$('hcDesc').textContent=t.querySelector('span').textContent;
   $('hcBest').textContent=t.querySelector('em').textContent;document.querySelector('.hcmeta').style.display=(t.querySelector('em').textContent||!isOpen(m))?'':'none';$('hcar').classList.toggle('locked',!isOpen(m));$('hcar').classList.toggle('soon',isSoon(m));$('hcPrice').textContent=isSoon(m)?'Yakında':PRICE[m];$('playB').classList.toggle('soonP',isSoon(m));$('hthumb').style.setProperty('--a',t.style.getPropertyValue('--a'));
-  const src=$('th-'+m).src;if(src)$('hcImg').src=src;$('hcImg').alt=NAMES[m];[...$('hdots').children].forEach((d,i)=>d.className=i===hIdx?'on':'')}
+  const src=$('th-'+m).src;if(src)$('hcImg').src=src;$('hcImg').alt=NAMES[m];vuVid(m);[...$('hdots').children].forEach((d,i)=>d.className=i===hIdx?'on':'')}
 function hMove(d){hIdx=(hIdx+d+HORD.length)%HORD.length;vib(6);const im=$('hcImg');im.style.transform='translateX('+(-d*30)+'px)';im.style.opacity='0';setTimeout(()=>{hShow();im.style.transition='none';im.style.transform='translateX('+(d*30)+'px)';requestAnimationFrame(()=>{im.style.transition='';im.style.transform='';im.style.opacity=''})},120)}
 HORD.forEach(()=>$('hdots').appendChild(document.createElement('i')));
 for(const m of HORD)$('th-'+m).addEventListener('load',()=>{if(HORD[hIdx]===m)hShow()});
@@ -1286,20 +1288,21 @@ const hex6=c=>'#'+c.toString(16).padStart(6,'0');
 function shopList(){
   if(shopTab==='paint')return[['p_def','Orijinal',null,0],...PAINTS].map(x=>({id:x[0],name:x[1],sw:x[2]==null?'linear-gradient(135deg,#888,#ddd)':hex6(x[2]),price:x[3],own:x[0]==='p_def'||prog.own.includes(x[0]),eq:(prog.eq.paint[shopMode]||'p_def')===x[0]}));
   if(shopTab==='fx')return FXS.map(x=>({id:x[0],name:x[1],sw:x[2]?'radial-gradient(circle at 35% 35%,'+hex6(x[3][1])+','+hex6(x[3][0])+')':'conic-gradient(#ff5a5a,#ffc233,#6cff3a,#00e5ff,#7b4bd6,#ff5a5a)',price:x[4],own:prog.own.includes(x[0]),eq:prog.eq.fx===x[0]}));
-  if(shopTab==='map'){const t=isMapTest();return[{id:'m_klasik',name:'Klasik şehir',sw:'linear-gradient(135deg,#d9b25a 0 50%,#8a97a6 50%)',own:true,eq:!THEME_REQ&&!LDN_REQ&&!GB_REQ&&!MIA_REQ,img:'assets/map_klasik.webp?v=2'},
-    {id:'m_ist',name:'İstanbul Sahili',sw:'linear-gradient(135deg,#d8643a 0 50%,#2aa6c9 50%)',own:t,soon:!t,eq:t&&THEME_REQ,img:'assets/map_ist.webp?v=2'},
-    {id:'m_ldn',name:'Londra',sw:'linear-gradient(135deg,#c8102e 0 50%,#1d3c78 50%)',own:t,soon:!t,eq:t&&LDN_REQ,img:'assets/map_ldn.webp?v=1'},
-    {id:'m_mia',name:'Miami',sw:'linear-gradient(135deg,#ff9a4a 0 50%,#2fb7c4 50%)',own:t,soon:!t,eq:t&&MIA_REQ,img:'assets/map_mia.webp?v=1'}]}
+  if(shopTab==='map'){const t=isMapTest();return[{id:'m_klasik',name:'Klasik şehir',tag:'Şehir merkezi',desc:'Şehir içi bulvar',sw:'linear-gradient(135deg,#d9b25a 0 50%,#8a97a6 50%)',own:true,eq:!THEME_REQ&&!LDN_REQ&&!GB_REQ&&!MIA_REQ&&!PAR_REQ,img:'assets/map_klasik.webp?v=3'},
+    {id:'m_ist',name:'İstanbul Sahili',tag:'Türkiye',desc:'Boğaz kıyısı',sw:'linear-gradient(135deg,#d8643a 0 50%,#2aa6c9 50%)',own:t,soon:!t,eq:t&&THEME_REQ,img:'assets/map_ist.webp?v=3'},
+    {id:'m_ldn',name:'Londra',tag:'Birleşik Krallık',desc:'Thames kıyısı · soldan trafik',sw:'linear-gradient(135deg,#c8102e 0 50%,#1d3c78 50%)',own:t,soon:!t,eq:t&&LDN_REQ,img:'assets/map_ldn.webp?v=3'},
+    {id:'m_mia',name:'Miami',tag:'ABD',desc:'Sahil bulvarı · gün batımı',sw:'linear-gradient(135deg,#ff9a4a 0 50%,#2fb7c4 50%)',own:t,soon:!t,eq:t&&MIA_REQ,img:'assets/map_mia.webp?v=3'},
+    {id:'m_par',name:'Paris',tag:'Fransa',desc:'Eyfel geçişi',sw:'linear-gradient(135deg,#8a5a3c 0 50%,#6aa86a 50%)',own:t,soon:!t,eq:t&&PAR_REQ,img:'assets/map_par.webp?v=3'}]}
   return RIDERS.map(x=>({id:x[0],name:x[1],sw:x[2]==null?'linear-gradient(135deg,#2e6fd1,#d8452e)':hex6(x[2]),price:x[3],own:prog.own.includes(x[0]),eq:prog.eq.rider===x[0]}))}
 function renderShop(){$('shopCoins').textContent=coins;document.querySelectorAll('#shopTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===shopTab));
-  $('shopModes').style.display=shopTab==='map'?'none':'';$('shop').querySelector('.pv').classList.toggle('map',shopTab==='map');
+  $('shopModes').style.display=shopTab==='map'?'none':'';$('shop').querySelector('.pv').classList.toggle('map',shopTab==='map');$('shop').classList.toggle('maptab',shopTab==='map');{const tt=document.querySelector('#shop .shead .ttl');if(tt)tt.textContent=shopTab==='map'?'Haritalar':'Market'}{const n=document.getElementById('vuTrayN');if(n)n.textContent=(shopTab==='map'?shopList().length:0)+' harita'}
   const ms=(shopTab==='rider'?TWO:Object.keys(NAMES)).filter(m=>!isSoon(m));if(!ms.includes(shopMode))shopMode=ms.includes('taksi')?'taksi':ms[0];
   $('shopModes').innerHTML=ms.map(m=>'<button data-m="'+m+'" class="'+(m===shopMode?'on':'')+'">'+NAMES[m]+'</button>').join('');{const on=$('shopModes').querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'})}
   const list=shopList();if(!shopSel||!list.some(x=>x.id===shopSel))shopSel=(list.find(x=>x.eq)||list[0]).id;
-  $('shopItems').innerHTML=list.map(it=>'<button class="item'+(it.soon?' soon':it.eq?' eq':it.own?' own':'')+(it.id===shopSel&&!it.eq?' sel':'')+'" data-id="'+it.id+'"><i class="sw" style="background:'+it.sw+'"></i><b>'+it.name+'</b><small>'+(it.soon?'Yakında':it.eq?'Kullanılıyor':it.own?(it.id!=='m_klasik'?'Test':'Sende'):'<i class="coin"></i>'+it.price)+'</small></button>').join('');
-  $('shopNote').textContent=shopTab==='map'?(isMapTest()?(shopSel==='m_mia'?'Miami: sahil bulvarı, gün batımında. Taslak harita, Taksi, Bisiklet ve Scooter modlarında geçerli.':(shopSel==='m_ldn'?'Londra: trafik soldan akar. ':'')+'Taslak harita. Taksi, Bisiklet ve Scooter modlarında geçerli.'):'Yeni şehir haritaları yakında. İlk sırada İstanbul Sahili var.'):shopTab==='paint'?'Bir boyayı bir kez alınca bütün araçlarda kullanabilirsin.':shopTab==='fx'?'Nitro alevi ve egzoz dumanı, tüm araçlarda.':'Motor, Scooter ve Bisiklet sürücüsünün montu.';
+  $('shopItems').innerHTML=list.map(it=>'<button class="item'+(it.soon?' soon':it.eq?' eq':it.own?' own':'')+(it.id===shopSel&&!it.eq?' sel':'')+'" data-id="'+it.id+'"><i class="sw" style="background:'+it.sw+'"></i><b>'+it.name+'</b><small>'+(it.soon?'Yakında':it.eq?'Kullanılıyor':it.own?'Açık':'<i class="coin"></i>'+it.price)+'</small></button>').join('');
+  $('shopNote').textContent=shopTab==='map'?(isMapTest()?(shopSel==='m_par'?'Paris: Arnavut kaldırımlı bulvar, çiçekli parklar ve Eyfel. Taslak harita, Taksi, Bisiklet ve Scooter modlarında geçerli.':shopSel==='m_mia'?'Miami: sahil bulvarı, gün batımında. Taslak harita, Taksi, Bisiklet ve Scooter modlarında geçerli.':(shopSel==='m_ldn'?'Londra: trafik soldan akar. ':'')+'Taslak harita. Taksi, Bisiklet ve Scooter modlarında geçerli.'):'Yeni şehir haritaları yakında. İlk sırada İstanbul Sahili var.'):shopTab==='paint'?'Bir boyayı bir kez alınca bütün araçlarda kullanabilirsin.':shopTab==='fx'?'Nitro alevi ve egzoz dumanı, tüm araçlarda.':'Motor, Scooter ve Bisiklet sürücüsünün montu.';
   const it=list.find(x=>x.id===shopSel),a=$('shopAct');a.disabled=it.eq||it.soon;a.innerHTML=it.soon?'Yakında':it.eq?'Kullanılıyor':it.own?'Kullan':'Satın al · <i class="coin" style="width:15px;height:15px;vertical-align:-2px"></i> '+it.price;
-  if(shopTab==='map'){$('pvName').textContent=it.name;const im=$('mapPv');if(!im.src.endsWith(it.img))im.src=it.img;return}
+  if(shopTab==='map'){$('pvName').innerHTML='<small>'+(it.tag||'')+'</small>'+it.name+'<em>'+(it.desc||'')+'</em>';const im=$('mapPv');if(!im.src.endsWith(it.img))im.src=it.img;return}
   $('pvName').textContent=NAMES[shopMode]+' · '+it.name;prevApply()}
 function prevApply(){for(const m of Object.keys(NAMES))applyCos(m);if(shopTab==='paint')paintTo(shopMode,shopSel);else if(shopTab==='rider')riderTo(shopMode,shopSel);prevShow(shopMode)}
 let prevR=null,prevSc,prevCam,prevObj=null,prevRAF=0,prevGl=[],prevLastFrame=0;
@@ -1319,7 +1322,7 @@ function thumbOne(m){try{prevInit();const o=cloneVehicleForPreview(players[m]);o
 $('shopModes').onclick=e=>{const b=e.target.closest('button');if(b){shopMode=b.dataset.m;shopSel=null;renderShop()}};
 $('shopTabs').onclick=e=>{const b=e.target.closest('button');if(b){shopTab=b.dataset.t;shopSel=null;renderShop()}};
 $('shopItems').onclick=e=>{const b=e.target.closest('.item');if(!b)return;shopSel=b.dataset.id;vib(8);renderShop()};
-function shopEquip(id){if(shopTab==='map'){setTheme(id==='m_ist'?'istanbul':id==='m_ldn'?'londra':id==='m_mia'?'miami':'');renderShop();return}if(shopTab==='paint'){if(id==='p_def')delete prog.eq.paint[shopMode];else prog.eq.paint[shopMode]=id}else if(shopTab==='fx')prog.eq.fx=id;else prog.eq.rider=id;saveProg();
+function shopEquip(id){if(shopTab==='map'){setTheme(id==='m_ist'?'istanbul':id==='m_ldn'?'londra':id==='m_mia'?'miami':id==='m_par'?'paris':'');renderShop();return}if(shopTab==='paint'){if(id==='p_def')delete prog.eq.paint[shopMode];else prog.eq.paint[shopMode]=id}else if(shopTab==='fx')prog.eq.fx=id;else prog.eq.rider=id;saveProg();
   const ms=shopTab==='fx'?[]:shopTab==='rider'?TWO:[shopMode];for(const m of ms){applyCos(m);thumbOne(m)}renderShop()}
 $('shopAct').onclick=()=>{const it=shopList().find(x=>x.id===shopSel);if(!it||it.eq||it.soon)return;
   if(it.own){shopEquip(it.id);msg(it.name+' kullanılıyor',true);return}
@@ -1398,7 +1401,7 @@ function countryProp(side,z){const r=Math.random(),x=side*(ROAD_W/2+3+Math.rando
   o.position.set(x,0,z);add(o);decor.push(o)}
 /* ---------- TASLAK TEMA: İstanbul sahili (Taksi, Bisiklet, Scooter). ?tema=istanbul açar, ?tema=yok kapatır ---------- */
 const MAPS_OPEN=true; // false yapılınca İstanbul, Londra ve Miami markette 'Yakında' olur
-let THEME_REQ=false,LDN_REQ=false,GB_REQ=false,MIA_REQ=false;try{const q=new URLSearchParams(location.search).get('tema');if(q==='istanbul'||q==='londra'||q==='gunbatimi'||q==='miami'){localStorage.setItem('yol_tema',q);localStorage.setItem('yol_tema_test','1')}else if(q==='yok')localStorage.removeItem('yol_tema');const tt=MAPS_OPEN||localStorage.getItem('yol_tema_test')==='1',tv=localStorage.getItem('yol_tema');THEME_REQ=tt&&tv==='istanbul';LDN_REQ=tt&&tv==='londra';GB_REQ=tt&&tv==='gunbatimi';MIA_REQ=tt&&tv==='miami'}catch(e){}
+let THEME_REQ=false,LDN_REQ=false,GB_REQ=false,MIA_REQ=false,PAR_REQ=false;try{const q=new URLSearchParams(location.search).get('tema');if(q==='istanbul'||q==='londra'||q==='gunbatimi'||q==='miami'||q==='paris'){localStorage.setItem('yol_tema',q);localStorage.setItem('yol_tema_test','1')}else if(q==='yok')localStorage.removeItem('yol_tema');const tt=MAPS_OPEN||localStorage.getItem('yol_tema_test')==='1',tv=localStorage.getItem('yol_tema');THEME_REQ=tt&&tv==='istanbul';LDN_REQ=tt&&tv==='londra';GB_REQ=tt&&tv==='gunbatimi';MIA_REQ=tt&&tv==='miami';PAR_REQ=tt&&tv==='paris'}catch(e){}
 const IST={segs:[],bz:0,vb:150,spans:[],on:false,ready:false,loading:false,M:{},objs:[],nz:0,seaZ:0,farZ:0,kizZ:0,cloudZ:0,seg:0,bridgeEnd:Infinity,ferries:[],birds:[],t:0};
 const IST_MODES=['taksi','bisiklet','kurye'];
 const IST_FILES=['Sahil-Yolu','Rihtim-Kaldirim','Durak-Cebi','Durak-Levhasi','Vapur-Duragi','Sahil-Feneri','Rihtim-Banki','Cinar','Cumbali-Konak','Mavi-Yali','Sahil-Lokantasi','Iskele-Bufesi','Bogaz-Koprusu','Bogaz-Denizi','Dalga-Pariltilari','Kiz-Kulesi','Karsi-Yaka','Sehir-Hatlari-Vapuru','Vapur-Izi','Marti','Ufuk-Bulutu','Ceviz-Cumbali-Konak','Mor-Bogaz-Yalisi','Sahil-Camii'];
@@ -1410,7 +1413,7 @@ async function loadIst(){if(IST.loading||IST.ready)return;IST.loading=true;
 if(THEME_REQ)setTimeout(loadIst,1500);
 // harita testi: ?tema=istanbul ile bir kez açılınca markette seçilebilir; diğer herkese "Yakında"
 function isMapTest(){if(MAPS_OPEN)return true;try{return localStorage.getItem('yol_tema_test')==='1'}catch(e){return false}}
-function setTheme(t){if(!isMapTest())t='';if(t===true)t='istanbul';THEME_REQ=t==='istanbul';LDN_REQ=t==='londra';GB_REQ=t==='gunbatimi';MIA_REQ=t==='miami';try{t?localStorage.setItem('yol_tema',t):localStorage.removeItem('yol_tema')}catch(e){}if(THEME_REQ)loadIst();if(LDN_REQ)loadLdn();if(MIA_REQ)loadMia()}
+function setTheme(t){setTimeout(()=>{try{updRoute()}catch(e){}},0);if(!isMapTest())t='';if(t===true)t='istanbul';THEME_REQ=t==='istanbul';LDN_REQ=t==='londra';GB_REQ=t==='gunbatimi';MIA_REQ=t==='miami';PAR_REQ=t==='paris';try{t?localStorage.setItem('yol_tema',t):localStorage.removeItem('yol_tema')}catch(e){}if(THEME_REQ)loadIst();if(LDN_REQ)loadLdn();if(MIA_REQ)loadMia();if(PAR_REQ)loadPar()}
 // zMin: nesnenin en ileri (en negatif) noktası; tamamı kameranın arkasında kalınca silinir
 // cami: bina hizasında, cümle kapısı gelen sürücüye bakar
 function istCami(z1){const zf=IST.bz;istPut('Sahil-Camii',-9.4-6.06,0.26,zf-8.78,0,1,z1);istSpZ=zf}
@@ -1560,6 +1563,14 @@ function ldnTick(dt){if(!LDN.on)return;if(state==='menu'){ldnOff();return}
   for(let i=LDN.spans.length-1;i>=0;i--)if(LDN.spans[i][1]>carZ+60)LDN.spans.splice(i,1)}
 function mirTxt(t){return t.replace(/(?<![A-Za-zÇĞİÖŞÜçğıöşü])(Sağ|sağ|Sol|sol)/g,w=>({'Sağ':'Sol','sağ':'sol','Sol':'Sağ','sol':'sağ'})[w]).replace(/[→←]/g,a=>a==='→'?'←':'→')}
 
+/* Kamera üstten bakarken (klasik) araç köprü / Eyfel altındaysa yapı yarı saydam olur: kamera platformun içinde kalıp ekranı kapatmasın, araç kaybolmasın */
+const OCC=[];
+function occAdd(o,a,b){const ms=[];o.traverse(m=>{if(m.isMesh)for(const x of (Array.isArray(m.material)?m.material:[m.material]))if(!ms.includes(x))ms.push(x)});OCC.push({o,a,b,ms,op:1})}
+function occTick(dt){for(let i=OCC.length-1;i>=0;i--){const e=OCC[i];
+    if(!e.o.parent){if(e.op<1)for(const m of e.ms){m.opacity=1;m.transparent=false;m.depthWrite=true}OCC.splice(i,1);continue}
+    const t=(!chaseOn()&&carZ<e.a&&carZ>e.b)?0.2:1;if(e.op===t)continue;
+    e.op+=(t-e.op)*Math.min(1,dt*7);if(Math.abs(e.op-t)<0.02)e.op=t;
+    for(const m of e.ms){m.transparent=e.op<1;m.opacity=e.op;m.depthWrite=e.op>=1}}}
 /* ---------- TASLAK GÖRÜNÜM: Gün Batımı (klasik şehir, alçak güneş, sıcak sis, uzun gölgeler, renk filtresi) ---------- */
 const GB={on:false};
 SKIES.gunbatimi={top:0x7d2a4d,hor:0xffa45c,sun:0xffb070,si:2.5,hc:0xffd2b0,hi:0.75,env:0.26,cl:0.28,gl:0.45,sc:0xffc070,sy:0.04,sx:-0.14};
@@ -1622,10 +1633,68 @@ function miaSegment(z0){const s=MIA.seg++,zc=z0-8;
 function spawnMia(){let g=0;while(MIA.nz>carZ-MIA.vb&&g++<30)MIA.nz-=miaSegment(MIA.nz)}
 function miaTick(dt){if(!MIA.on)return;if(state==='menu'){miaOff();return}
   for(let i=MIA.objs.length-1;i>=0;i--){const o=MIA.objs[i];if(o.userData.zMin>carZ+45){scene.remove(o);MIA.objs.splice(i,1)}}}
+
+/* ---------- TASLAK TEMA: Paris (Taksi, Bisiklet, Scooter). Arnavut kaldırımlı bulvar; solda mansart çatılı evler, sağda çiçekli parter bahçeleri; ara sıra Eyfel'in altından geçilir ---------- */
+const PAR={on:false,ready:false,loading:false,M:{},objs:[],spans:[],nz:0,bz:0,seg:0,vb:170,nextE:0,lastB:-1,metroZ:0};
+const PAR_FILES=['Kaldirim','Cim-Zemin','Parter-Tabani','Park-Cicekli','Park-Agaci','Park-Banki','Paris-Feneri','Beyaz-Mansart-Evi','Bej-Balkonlu-Ev','Cam-Cepheli-Pavyon','Metro-Girisi','Eyfel','Meydan'];
+const PAR_CAST=new Set(['Park-Agaci','Beyaz-Mansart-Evi','Bej-Balkonlu-Ev','Cam-Cepheli-Pavyon','Eyfel','Paris-Feneri']);
+// evler: h = yol boyunca yarı genişlik (x 0,83 ölçekli), f = ön cephe derinliği
+const PAR_BLD=[{n:'Beyaz-Mansart-Evi',h:3.52,f:3.88,w:3},{n:'Bej-Balkonlu-Ev',h:4.01,f:3.88,w:2.5},{n:'Cam-Cepheli-Pavyon',h:3.34,f:3.63,w:1.8}];
+function parRoadTex(){const W=512,H=640,px=m=>m/ROAD_W*W,py=m=>m/16*H,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  x.fillStyle='#4e5157';x.fillRect(0,0,W,H);
+  const sw=px(0.42),sh=py(0.3);for(let r=0;r*sh<H;r++){const off=(r%2)*sw/2;for(let c=-1;c*sw<W;c++){const g=92+Math.floor(Math.random()*22);x.fillStyle=`rgb(${g},${g+3},${g+9})`;x.fillRect(c*sw+off+1.5,r*sh+1.5,sw-3,sh-3)}}   /* arnavut kaldırımı */
+  x.fillStyle='rgba(244,240,230,.85)';for(let y=0;y<16;y+=8)x.fillRect(W/2-px(.06),py(y),px(.12),py(4));       /* orta kesik çizgi */
+  for(const m of [3.2,9.6])for(let y=2;y<16;y+=8)x.fillRect(px(m)-px(.05),py(y),px(.1),py(3));                  /* şerit çizgileri */
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t}
+async function loadPar(){if(PAR.loading||PAR.ready)return;PAR.loading=true;
+  try{await Promise.all(PAR_FILES.map(async n=>{const g=await tModel('models/par_'+n+'.glb');const o=g.scene;const cast=!lowQ&&PAR_CAST.has(n);o.traverse(m=>{if(m.isMesh){m.castShadow=cast;m.receiveShadow=true;m.matrixAutoUpdate=true}});PAR.M[n]=o}));
+    PAR.roadG=new THREE.PlaneGeometry(ROAD_W,16).rotateX(-Math.PI/2);PAR.roadM=std(0xffffff,{map:parRoadTex(),roughness:0.95});
+    // kaldırımlar + çim zeminler tek parça
+    try{const parts=[];let mat=null;const add=(n,x)=>{const o=PAR.M[n].clone();o.position.set(x,0,0);o.updateMatrixWorld(true);o.traverse(m=>{if(m.isMesh){if(!mat)mat=m.material;parts.push(m.geometry.clone().applyMatrix4(m.matrixWorld))}})};
+      add('Kaldirim',7.65);add('Kaldirim',-7.65);add('Cim-Zemin',24.9);add('Cim-Zemin',32.9);add('Cim-Zemin',-20.9);add('Cim-Zemin',-28.9);
+      const keys=Object.keys(parts[0].attributes).filter(k=>parts.every(p=>p.attributes[k]&&p.attributes[k].itemSize===parts[0].attributes[k].itemSize));
+      const ps=parts.map(p=>{let q=p.index?p.toNonIndexed():p;for(const k of Object.keys(q.attributes))if(!keys.includes(k))q.deleteAttribute(k);for(const k of keys){const at=q.attributes[k];if(at.normalized||!(at.array instanceof Float32Array)){const f=new Float32Array(at.count*at.itemSize);for(let i=0;i<at.count;i++)for(let j=0;j<at.itemSize;j++)f[i*at.itemSize+j]=at.getComponent(i,j);q.setAttribute(k,new THREE.BufferAttribute(f,at.itemSize))}}return q});
+      PAR.baseG=mergeGeometries(ps);PAR.baseM=mat}catch(e){console.warn('parBase',e);PAR.baseG=null}
+    PAR.ready=true}catch(e){console.warn('Paris teması yüklenemedi',e)}PAR.loading=false}
+if(PAR_REQ)setTimeout(loadPar,1500);
+function parPut(n,x,y,z,ry=0,zMin=z,sx=1){const o=PAR.M[n].clone();o.position.set(x,y,z);o.rotation.y=ry;if(sx!==1)o.scale.x=sx;o.userData.zMin=zMin;scene.add(o);PAR.objs.push(o);return o}
+function parMesh(g,m,x,y,z,zMin){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.receiveShadow=true;o.userData.zMin=zMin;scene.add(o);PAR.objs.push(o);return o}
+function parClear(){for(const o of PAR.objs)scene.remove(o);PAR.objs.length=0;PAR.spans.length=0}
+function parStart(m){parOff(true);PAR.on=PAR_REQ&&PAR.ready&&IST_MODES.includes(m);if(!PAR.on)return;ldnGround(true);
+  PAR.vb=lowQ?130:170;scene.fog.near=lowQ?50:70;scene.fog.far=PAR.vb-10;cam.far=Math.max(cam.far,PAR.vb+80);cam.updateProjectionMatrix();
+  PAR.nz=carZ+40;PAR.bz=carZ+34;PAR.seg=0;PAR.lastB=-1;PAR.nextE=carZ-190-Math.random()*60;PAR.metroZ=carZ-60}
+function parOff(force){if(!PAR.on&&!force)return;const was=PAR.on;PAR.on=false;parClear();if(was){ldnGround(false);scene.fog.near=FOGNEAR;scene.fog.far=FOGFAR;cam.far=lowQ?150:320;cam.updateProjectionMatrix()}}
+const parInSpan=(hi,lo,pad=0)=>PAR.spans.find(([a,b])=>hi>b-pad&&lo<a+pad);
+function parSegment(z0){const s=PAR.seg++,zc=z0-8;
+  parMesh(PAR.roadG,PAR.roadM,0,0.005,zc,z0-16);
+  // Eyfel: iki parça (32 m) boyunca meydan; yol iki ayağın arasından geçer
+  if(z0<=PAR.nextE+16&&z0>PAR.nextE-16){parMesh(PAR.roadG,PAR.roadM,0,0.005,z0-24,z0-32);
+    for(const sd of [1,-1])parPut('Meydan',sd*12.9,0,z0-16,0,z0-32);
+    {const E=parPut('Eyfel',0,0,z0-16,0,z0-40);E.scale.setScalar(1.85);occAdd(E,z0+14,z0-46)}PAR.spans.push([z0,z0-32]);
+    for(const sd of [1,-1])parPut('Paris-Feneri',sd*7.0,0.06,z0-1,0,z0-2),parPut('Paris-Feneri',sd*7.0,0.06,z0-31,0,z0-32);
+    PAR.nextE=z0-32-560-Math.random()*260;return 32}
+  if(PAR.baseG)parMesh(PAR.baseG,PAR.baseM,0,0,zc,z0-16);
+  else{parPut('Kaldirim',7.65,0,zc,0,z0-16);parPut('Kaldirim',-7.65,0,zc,0,z0-16);parPut('Cim-Zemin',24.9,0,zc,0,z0-16);parPut('Cim-Zemin',-20.9,0,zc,0,z0-16)}
+  // sağ: parter bahçesi (çiçekli olan sırayla), arkasında ağaç sırası
+  parPut(s%2?'Park-Cicekli':'Parter-Tabani',14.9,0,zc,s%4===1?Math.PI:0,z0-16);
+  parPut('Park-Agaci',23,0,z0-4,s*1.3,z0-6);parPut('Park-Agaci',28,0,z0-12,s*2.1,z0-14);
+  // fenerler iki yanda sırayla, bank ve metro girişi ara sıra
+  parPut('Paris-Feneri',(s%2?-1:1)*7.0,0.14,z0-6,0,z0-7);
+  if(s%3===1)parPut('Park-Banki',8.3,0.14,z0-11,-Math.PI/2,z0-12);
+  if(z0-8<PAR.metroZ){parPut('Metro-Girisi',10.4,0.14,z0-8,-Math.PI/2,z0-11);PAR.metroZ=z0-8-140-Math.random()*120}
+  return 16}
+function parPick(){const pool=PAR_BLD.filter((b,i)=>i!==PAR.lastB);const t=pool.reduce((a,b)=>a+b.w,0);let r=Math.random()*t;for(const b of pool){r-=b.w;if(r<=0){PAR.lastB=PAR_BLD.indexOf(b);return b}}PAR.lastB=PAR_BLD.indexOf(pool[0]);return pool[0]}
+function parRow(){let g=0;while(PAR.bz>PAR.nz+20&&g++<40){const B=parPick(),z1=PAR.bz-2*B.h;const sp=parInSpan(PAR.bz,z1,4);if(sp){PAR.bz=sp[1]-4;continue}
+    parPut(B.n,-(8.9+B.f),0.14,PAR.bz-B.h,Math.PI/2,z1,0.83);PAR.bz=z1-0.05}}
+function spawnPar(){let g=0;while(PAR.nz>carZ-PAR.vb&&g++<30)PAR.nz-=parSegment(PAR.nz);parRow()}
+function parTick(dt){if(!PAR.on)return;if(state==='menu'){parOff();return}
+  for(let i=PAR.objs.length-1;i>=0;i--){const o=PAR.objs[i];if(o.userData.zMin>carZ+45){scene.remove(o);PAR.objs.splice(i,1)}}
+  for(let i=PAR.spans.length-1;i>=0;i--)if(PAR.spans[i][1]>carZ+60)PAR.spans.splice(i,1)}
 function spawnBuildings(){
   if(IST.on){spawnIst();return}
   if(LDN.on){spawnLdn();return}
   if(MIA.on){spawnMia();return}
+  if(PAR.on){spawnPar();return}
   if(railOn){while(nextBZ>carZ-150){const sd=Math.random()<0.5?1:-1;const o=M.mountain.clone();const k=0.7+Math.random()*0.8;o.scale.set(k*(1+Math.random()*0.6),k,k);o.rotation.y=Math.random()*6.3;o.position.set(sd*(78+Math.random()*40),-1,nextBZ-10);add(o);decor.push(o);nextBZ-=35+Math.random()*40}return}
   const VB=lowQ?105:140;let nb=0;while(nextBZ>carZ-VB&&nb++<2){const tgt=mode==='tir'&&state==='play'&&Math.random()<0.28;const len=building(1,nextBZ,tgt);nextBZ-=len+0.6+Math.random()*2.2}
   nb=0;while(nextLeftZ>carZ-VB&&nb++<2){const len=building(-1,nextLeftZ,mode==='tir'&&state==='play'&&Math.random()<0.14);nextLeftZ-=len+0.6+Math.random()*2.5}
@@ -1688,7 +1757,7 @@ function prop(side,z,k){
   o.position.set(side*(CURB+offset),.2,z);addSidewalk(o,side);
 }
 function spawnDecor(){
-  if(IST.on||LDN.on||MIA.on)return;
+  if(IST.on||LDN.on||MIA.on||PAR.on)return;
   if(railOn){while(nextTreeZ>carZ-150){countryProp(1,nextTreeZ);countryProp(-1,nextTreeZ-3);nextTreeZ-=5+Math.random()*6}return}
   // Stagger the sides. Each 52 m block has one tree, lamp and small prop per sidewalk.
   while(nextSidewalkZ>carZ-140){
@@ -2763,14 +2832,14 @@ function start(m){
   resetWorld();
   for(const p of Object.values(players))p.visible=false;
   applyCos(m);player=players[m];setBrakeLights(player,false,1);player.visible=true;attachExh(m);if(m==='buldozer'&&!mound){const ps=player.userData.size;mound=new THREE.Group();for(let i=0;i<6;i++){const b=new THREE.Mesh(pileG,snowM);b.scale.set(0.55+Math.random()*0.2,0.6+Math.random()*0.3,0.5);b.position.set((i-2.5)*ps.x*0.17,0.15,(Math.random()-.5)*0.3);b.rotation.y=Math.random()*3;b.castShadow=true;mound.add(b)}player.add(mound)}player.position.set(INNER,0,0);player.rotation.set(0,0,0);
-  istStart(m);ldnStart(m);miaStart(m);spawnBuildings();spawnDecor();
+  try{$('hcVid').pause()}catch(e){}istStart(m);ldnStart(m);miaStart(m);parStart(m);spawnBuildings();spawnDecor();
   state='count';countT=1.8;cWarm=0;$('count').classList.add('go');lastCnt=0;
   if(store.get('yol_tut',0)&&!store.get('yol_seen_'+m,0)){state='intro';$('count').classList.remove('go');$('inMode').textContent=NAMES[m].toLocaleUpperCase('tr');$('inT').textContent=deskTxt(INTRO[m]);$('intro').classList.remove('hide')}
   store.set('yol_seen_'+m,1);
   if(m==='taksi')spawnPassenger();
   if(m==='otobus')spawnStop();
   lives=3;invT=0;updLives();nitroLeft=3;nitroCh=0;nextNitroZ=-220;crates=6;nextCrateZ=-40;
-  raceT=0;race.makas=0;race.hits=0;const sp_=m==='spor';$('loadP').className='chip';$('livesP').style.display='';$('heatP').style.display='none';document.body.classList.toggle('tankm',m==='tank');kills=0;fireCd=0;nextThiefT=0.5;ammo=8;nextAmmoZ=-50;nextRestZ=-45;setSnow(m==='buldozer');gbApply((GB_REQ||MIA.on)&&!IST.on&&!LDN.on&&!nightOn&&!snowOn);if(!nightOn&&!snowOn)applySky(GB.on?'gunbatimi':IST.on?(Math.random()<0.7?'acik':'bulutlu'):LDN.on?(Math.random()<0.55?'bulutlu':'acik'):pickSky());snowReset();darkObs=[];nextDarkZ=-90;sw=null;swQ=0;trk=1;wg=[];hist=[];if(m==='tren'){carX=tgtX=0}mks=[];nextMkZ=-60;tobs=[];stn=null;splan=[];planStn();xings=[];nextXZ=-420;greenT=0;earlyP=false;stopT=0;loadT=0;selCd=0;beamT=0;revealT=0;tYaw=INNER;yields=0;pl={ph:'ground',alt:0,fuel:100,zone:null,z0:0};smoke=-1;$('actB').dataset.k='';hoops=[];document.body.classList.toggle('actm',m==='tirg'||m==='planor'||m==='tren');tBrk=false;{const ab=$('actB');ab.style.display=m==='tirg'?'flex':'none';ab.classList.remove('ready','off');ab.style.setProperty('--c',m==='planor'?'90,220,255':'255,214,90');$('actL').textContent=m==='planor'?'KALK':m==='tren'?'FREN':'SELEKTÖR';$('hornB').style.display=m==='tren'?'flex':'none';if(m==='tren'){ab.style.display='flex';ab.style.setProperty('--c','255,90,80');ab.style.setProperty('--p','0%')}$('actP').setAttribute('d',m==='tren'?'M6 4h12M6 20h12M8 4v16M16 4v16M8 12h8':m==='planor'?'M12 19V5M5 12l7-7 7 7':'M3 9h6M3 13h6M3 17h5M13 6c5 0 8 3 8 6s-3 6-8 6z');if(DESK)$('actL').textContent=(m==='tren'?'S · ':'F · ')+$('actL').textContent}blade=0;cleared=0;nextPileZ=-40;nextStuckZ=-60;jumpT=0;jumpY=0;nextObZ=-55;stars=0;distPts=0;if(m==='bisiklet')nextConeZ=-200;aim.visible=false;document.querySelector('#scoreBox small').textContent=sp_?'SÜRE':'PUAN';
+  raceT=0;race.makas=0;race.hits=0;const sp_=m==='spor';$('loadP').className='chip';$('livesP').style.display='';$('heatP').style.display='none';document.body.classList.toggle('tankm',m==='tank');kills=0;fireCd=0;nextThiefT=0.5;ammo=8;nextAmmoZ=-50;nextRestZ=-45;setSnow(m==='buldozer');gbApply((GB_REQ||MIA.on)&&!IST.on&&!LDN.on&&!nightOn&&!snowOn);if(!nightOn&&!snowOn)applySky(GB.on?'gunbatimi':IST.on?(Math.random()<0.7?'acik':'bulutlu'):LDN.on?(Math.random()<0.55?'bulutlu':'acik'):PAR.on?(Math.random()<0.6?'bulutlu':'acik'):pickSky());snowReset();darkObs=[];nextDarkZ=-90;sw=null;swQ=0;trk=1;wg=[];hist=[];if(m==='tren'){carX=tgtX=0}mks=[];nextMkZ=-60;tobs=[];stn=null;splan=[];planStn();xings=[];nextXZ=-420;greenT=0;earlyP=false;stopT=0;loadT=0;selCd=0;beamT=0;revealT=0;tYaw=INNER;yields=0;pl={ph:'ground',alt:0,fuel:100,zone:null,z0:0};smoke=-1;$('actB').dataset.k='';hoops=[];document.body.classList.toggle('actm',m==='tirg'||m==='planor'||m==='tren');tBrk=false;{const ab=$('actB');ab.style.display=m==='tirg'?'flex':'none';ab.classList.remove('ready','off');ab.style.setProperty('--c',m==='planor'?'90,220,255':'255,214,90');$('actL').textContent=m==='planor'?'KALK':m==='tren'?'FREN':'SELEKTÖR';$('hornB').style.display=m==='tren'?'flex':'none';if(m==='tren'){ab.style.display='flex';ab.style.setProperty('--c','255,90,80');ab.style.setProperty('--p','0%')}$('actP').setAttribute('d',m==='tren'?'M6 4h12M6 20h12M8 4v16M16 4v16M8 12h8':m==='planor'?'M12 19V5M5 12l7-7 7 7':'M3 9h6M3 13h6M3 17h5M13 6c5 0 8 3 8 6s-3 6-8 6z');if(DESK)$('actL').textContent=(m==='tren'?'S · ':'F · ')+$('actL').textContent}blade=0;cleared=0;nextPileZ=-40;nextStuckZ=-60;jumpT=0;jumpY=0;nextObZ=-55;stars=0;distPts=0;if(m==='bisiklet')nextConeZ=-200;aim.visible=false;document.querySelector('#scoreBox small').textContent=sp_?'SÜRE':'PUAN';
   water=100;nextWaterZ=-50;nextDStopZ=-60;$('req').style.display='none';fuel=100;gap=45;polV=21;boostT=0;distPts=0;nextCanZ=-60;nextConeZ=-150;endReason='';if(sp_){buildFinish();nitroLeft=99;nitroCh=1;nextNitroZ=-90;nextConeZ=-120}
   if(m==='bisiklet'||m==='kurye'){nitroLeft=99;nitroCh=1;nextNitroZ=-60}if(m==='tirg'||m==='planor'||m==='tren')nitroLeft=0;chaser.visible=m==='motor';chaser.position.set(INNER,0,gap);$('siren').style.opacity=0;
   $('loadP').style.display='';$('timeL').textContent=m==='motor'?'YAKIT':sp_?'REKOR':'SÜRE';$('loadL').textContent=m==='tren'?'İSTASYON':m==='tirg'?'YOL':m==='planor'?'YAKIT':m==='buldozer'?'KEPÇE':m==='motor'?'POLİS':sp_?'KALAN':m==='tank'?'HIRSIZ':m==='kurye'?'PAKET':m==='bisiklet'?'YILDIZ':m==='itfaiye'?'SU':m==='tir'?'KOLİ':'YOLCU';lastT=-1;
@@ -2888,7 +2957,7 @@ document.addEventListener('visibilitychange',()=>{
     try{SND.update(0,'paused',mode,0,false,false,{})}catch(e){}
   }else{scheduleFrame();if(prevR&&!$('shop').classList.contains('hide')&&!prevRAF)prevRAF=requestAnimationFrame(prevLoop)}
 });
-$('toMenu').onclick=()=>{istOff();ldnOff();miaOff();const leavingHeli=mode==='helicopter';heliStop();if(leavingHeli){players.helicopter.visible=false;player=players.taksi;player.visible=true;mode='taksi';v=0;}showView('pick');setSnow(false);setNight(false);setRail(false);try{resetWorld()}catch(e){}$('actB').style.display='none';$('hornB').style.display='none';$('intro').classList.add('hide');document.body.classList.remove('tankm');aim.visible=false;$('over').classList.add('hide');$('menu').classList.remove('hide');for(const id of ['hud','speed','hint'])$(id).style.display='none';renderMenu();state='menu';hideZones();chaser.visible=false;$('siren').style.opacity=0;carX=camX=tgtX=INNER;latV=0;player.position.x=INNER;player.rotation.set(0,0,0)};
+$('toMenu').onclick=()=>{setTimeout(()=>{const v=$('hcVid');if(v&&v.src)v.play().catch(()=>{})},300);istOff();ldnOff();miaOff();parOff();const leavingHeli=mode==='helicopter';heliStop();if(leavingHeli){players.helicopter.visible=false;player=players.taksi;player.visible=true;mode='taksi';v=0;}showView('pick');setSnow(false);setNight(false);setRail(false);try{resetWorld()}catch(e){}$('actB').style.display='none';$('hornB').style.display='none';$('intro').classList.add('hide');document.body.classList.remove('tankm');aim.visible=false;$('over').classList.add('hide');$('menu').classList.remove('hide');for(const id of ['hud','speed','hint'])$(id).style.display='none';renderMenu();state='menu';hideZones();chaser.visible=false;$('siren').style.opacity=0;carX=camX=tgtX=INNER;latV=0;player.position.x=INNER;player.rotation.set(0,0,0)};
 let lastT=-1,tut=null;
 const INTRO={taksi:'Sarı alanda yola doğru kaydır, yolcuyu al. Yeşil bayrakta kaldırıma doğru kaydır, indir. Karşı şeritte ×2 puan.',
   otobus:'Mavi durak alanında yola doğru kaydır: yolcu biner. Kaldırıma doğru kaydır: inecek yolcu iner. Durağı boş geçme.',
@@ -3298,6 +3367,25 @@ function resetFrameClock(now=performance.now()){last=now;nextDraw=nextShadow=0;l
  const sh=renderer.shadowMap,sr=sh.render;sh.render=function(...a){const p=act;act=false;try{return sr.apply(this,a)}finally{act=p}};
  const rr=renderer.render;renderer.render=function(sc,c){if(!(MIR&&c===cam))return rr.call(this,sc,c);const e=c.projectionMatrix.elements;for(const i of [0,4,8,12])e[i]=-e[i];c.projectionMatrixInverse.copy(c.projectionMatrix).invert();act=true;
    try{return rr.call(this,sc,c)}finally{act=false;for(const i of [0,4,8,12])e[i]=-e[i];c.projectionMatrixInverse.copy(c.projectionMatrix).invert()}}}
+/* ---------- arayüz kiti: seçili rota kartı, Haritalar düğmesi ---------- */
+const VU_MAPS={'':{n:'Klasik şehir',d:'Şehir merkezi',i:'<path d="M2 21h20M4 21V8h6v13m1 0V3h7v18m1-10h2v10M6 12h1m7-5h1m-1 4h1m-1 4h1"/>'},
+  istanbul:{n:'İstanbul Sahili',d:'Boğaz kıyısı',i:'<path d="M2 19h20M3 19V9m0 3q9 7 18 0M21 19V9M6 14v5m4-3v3m4-3v3m4-5v5"/>'},
+  londra:{n:'Londra',d:'Thames kıyısı',i:'<path d="M6 21h12M8 21V8h8v13M7 8l5-5 5 5M12 3V1m0 9v3h2M8 16h8"/>'},
+  miami:{n:'Miami',d:'Sahil bulvarı',i:'<path d="M5 21h15M10 20l2-12m0 0Q7 3 3 9q5-2 9-1Zm0 0q6-7 10-1-6-1-10 1Zm0 0q6 0 7 7-4-5-7-7ZM4 16l3-2"/>'},
+  paris:{n:'Paris',d:'Eyfel geçişi',i:'<path d="m12 2-1 5-2 6-5 8h16l-5-8-2-6-1-5Zm-5 15h10M9 12h6M10 8h4M9 21q3-7 6 0"/>'}};
+function curMap(){return THEME_REQ?'istanbul':LDN_REQ?'londra':MIA_REQ?'miami':PAR_REQ?'paris':''}
+function updRoute(){const m=VU_MAPS[curMap()]||VU_MAPS[''];const t=document.getElementById('routeT'),ic=document.getElementById('routeI');if(t)t.textContent=m.n+' · '+m.d;if(ic)ic.innerHTML='<svg viewBox="0 0 24 24">'+m.i+'</svg>'}
+{const sbo=$('shopB').onclick;$('shopB').onclick=e=>{if(!window.__vuMap&&shopTab==='map')shopTab='paint';window.__vuMap=0;return sbo&&sbo.call($('shopB'),e)};const openMaps=()=>{shopTab='map';window.__vuMap=1;$('shopB').onclick()};{const q=new URLSearchParams(location.search).get('lay')||'C';if(q!=='A')document.body.classList.add('lay'+q)}const r=document.getElementById('routeB');if(r)r.onclick=openMaps;const mb=document.getElementById('mapsB');if(mb)mb.onclick=openMaps;updRoute();
+ const sc=$('shopClose'),old=sc.onclick;sc.onclick=e=>{old&&old(e);updRoute()};for(const b of document.querySelectorAll('#shop .ppback'))b.addEventListener('click',updRoute)}
+/* ---------- sürerken ikinci parmakla HUD düğmeleri: iOS çoklu dokunuşta 'click' üretmez, basınca anında çalışsın ---------- */
+for(const id of ['pauseB','radB','camB']){const el=$(id);const f=el.onclick;if(typeof f!=='function')continue;el.onclick=null;let lt=0;
+  el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(performance.now()-lt<250)return;lt=performance.now();f.call(el,e)});
+  el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()})}
+/* garaj posteri: seçili aracın kısa oynanış videosu */
+function vuMark(){if(window.__vuLd)return;window.__vuLd=performance.now();const v=document.getElementById('hcVid');if(v&&v.readyState>=3&&v.oncanplay)v.oncanplay()}
+function vuVid(m){if(!window.__vuLd)requestAnimationFrame(()=>requestAnimationFrame(vuMark));const v=document.getElementById('hcVid'),c=document.getElementById('hcar');if(!v||v.dataset.m===m)return;v.dataset.m=m;c.classList.remove('vid');
+  const t0=performance.now();clearTimeout(window.__vuT);v.oncanplay=()=>{if(v.dataset.m!==m||!window.__vuLd)return;v.oncanplay=null;clearTimeout(window.__vuT);window.__vuT=setTimeout(()=>{if(v.dataset.m===m){c.classList.add('vid');v.play().catch(()=>{})}},Math.max(0,3000-(performance.now()-Math.max(t0,window.__vuLd))))};v.onerror=()=>c.classList.remove('vid');
+  v.src='assets/vid/'+m+'.mp4?v=3';v.load();v.play().catch(()=>{})}
 function scheduleFrame(){if(!gameRAF&&!document.hidden)gameRAF=requestAnimationFrame(loop)}
 function loop(t){
   gameRAF=0;
@@ -3314,7 +3402,7 @@ function loop(t){
     if(countT<=0){state='play';$('count').classList.remove('go');if(CHASE){const g=$('goBig');g.classList.remove('on');void g.offsetWidth;g.classList.add('on')}else msg('BAŞLA!',true);last=t;updNitroB();updFireB()}
     if(state==='count'&&cWarm<3){try{update(0)}catch(e){}if(++cWarm===1){try{const r=renderer.compileAsync&&renderer.compileAsync(scene,cam);r&&r.catch&&r.catch(()=>{})}catch(e){}}}}
   if(state==='play')update(dt);
-  if(IST.on)istTick(dt);if(LDN.on)ldnTick(dt);if(MIA.on)miaTick(dt);if(GB.on||GB.sun)gbTick();
+  if(IST.on)istTick(dt);if(LDN.on)ldnTick(dt);if(MIA.on)miaTick(dt);if(PAR.on)parTick(dt);if(GB.on||GB.sun)gbTick();if(OCC.length)occTick(dt);
   if(BETA)try{ONB.tick(dt)}catch(e){}
   if(state==='crash')updCrash(dt);
   else if(state==='fin')updFin(dt);

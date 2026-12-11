@@ -1,0 +1,200 @@
+/* Vututu arayüz kiti: ana sayfa, sürüş HUD'u ve market. Mevcut oyunun DOM'unu yeniden giydirir; oyun mantığına dokunmaz. */
+@font-face{font-family:VuSans;src:url(inter.woff) format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:VuSans;src:url(bold.woff) format('woff');font-weight:700 900;font-display:swap}
+@font-face{font-family:VuDisplay;src:url(display.woff) format('woff');font-weight:700 900;font-display:swap}
+:root{--vu-ink:#131b29;--vu-panel:#202c3e;--vu-line:#374354;--vu-muted:#b8c3cb;--vu-ivory:#f9f5e8;--vu-gold:#ffd05b;--vu-mint:#a4e2c9}
+
+/* ---------- ANA SAYFA ---------- */
+html body #menu[data-v="home"]{background:repeating-linear-gradient(130deg,transparent 0 66px,#d9ebff05 67px 68px,transparent 69px 134px),radial-gradient(ellipse at 20% 0%,#273448,#151e2d 57%)!important;font-family:VuSans,Rubik,sans-serif;color:var(--vu-ivory)}
+html body #menu[data-v="home"] > .sheet{padding:calc(14px + env(safe-area-inset-top)) 18px calc(14px + env(safe-area-inset-bottom))!important;box-sizing:border-box;max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+html body #menu[data-v="home"] .brand{position:static!important;padding:0!important;display:flex!important;align-items:center;justify-content:space-between;pointer-events:auto;min-height:44px;flex:none}
+html body #menu[data-v="home"] .brand .bright{display:flex;align-items:center;gap:8px}
+html body #menu[data-v="home"] .brand .coins{background:#101724!important;border:1px solid var(--vu-line);border-radius:30px;padding:6px 11px 6px 7px!important;font:700 13px VuSans,sans-serif!important;min-height:0!important;box-shadow:none!important;gap:6px!important}
+html body #menu[data-v="home"] .brand .coin{width:17px!important;height:17px!important}
+html body #menu[data-v="home"] #shopB,html body #menu[data-v="home"] #achB{display:none!important}
+html body #menu[data-v="home"] #gearB{display:grid!important;place-items:center;width:44px;height:44px;border-radius:13px;border:1px solid var(--vu-line);background:#263346!important;box-shadow:none!important}
+html body #menu[data-v="home"] .home{padding:0!important;width:100%!important;justify-content:flex-start!important;text-align:left!important;flex:1 1 auto!important;display:flex;flex-direction:column}
+/* seçili rota kartı */
+#routeB{position:relative;overflow:hidden;display:flex;align-items:center;gap:13px;width:100%;margin:16px 0 18px;min-height:64px;padding:10px 14px;border-radius:16px;border:1px solid #ce6858;background:#ab4940;color:#fff1d9;text-align:left;font:inherit;cursor:pointer;flex:none}
+#routeB::before{content:"";position:absolute;inset:0 26% 0 45%;transform:skew(-24deg);background:repeating-linear-gradient(90deg,#ffd59e0c 0 7px,transparent 7px 15px);pointer-events:none}
+#routeB .stamp{width:39px;height:39px;display:grid;place-items:center;border:1px solid #edab82;border-radius:50%;flex:none}
+#routeB svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#routeB small{display:block;font:700 9px VuSans,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#ffe3c3}
+#routeB strong{display:block;font:700 17px VuSans,sans-serif;letter-spacing:-.4px;margin-top:3px}
+#routeB .chev{margin-left:auto}
+/* garaj başlığı */
+.vuHead{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px;flex:none}
+.vuHead h2{margin:0;font:700 36px/.97 VuDisplay,Rubik,sans-serif;letter-spacing:-.5px;color:var(--vu-ivory)}
+html body #menu[data-v="home"] .vuHead #quickB{all:unset;cursor:pointer;display:flex!important;align-items:center;gap:5px;min-height:40px;font:400 12px VuSans,sans-serif!important;color:var(--vu-muted)!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;width:auto!important}
+html body #menu[data-v="home"] .vuHead #quickB svg{width:15px!important;height:15px!important;stroke:var(--vu-muted)!important}
+/* araç posteri */
+html body #menu[data-v="home"] .hcar{position:relative;flex:1 0 250px!important;min-height:250px!important;max-height:430px;width:100%!important;margin:0!important;border-radius:20px!important;overflow:hidden!important;border:1px solid #fff1d5!important;background:linear-gradient(142deg,#fff1ca,#e3d6a5 76%)!important;color:#243a3b;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;isolation:isolate}
+html body #menu[data-v="home"] .hcar::before{content:"";position:absolute;z-index:0;left:25%;width:165%;top:-24%;height:160%;transform:rotate(31deg);background:repeating-linear-gradient(90deg,transparent 0 26px,#c6bd9770 27px 28px),linear-gradient(90deg,#f5df9e80,#efcf8690);border-left:2px solid #f9f1da;pointer-events:none}
+html body #menu[data-v="home"] .hcar::after{content:"";position:absolute;z-index:0;left:-25%;top:64%;width:145%;height:53%;background:#9caaa2 repeating-linear-gradient(90deg,transparent 0 0) ;transform:rotate(-14deg);border-top:5px solid #eef0cf;box-shadow:0 -3px #9ba49b;pointer-events:none}
+html body #menu[data-v="home"] .hthumb{position:absolute!important;inset:0!important;z-index:1;background:none!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important}
+html body #menu[data-v="home"] .hthumb img,html body #menu[data-v="home"] #hcImg{position:absolute!important;right:-2%!important;bottom:2%!important;left:auto!important;top:auto!important;width:min(96%,420px)!important;height:70%!important;object-fit:contain!important;filter:drop-shadow(0 12px 6px #293d3748);transform:none!important;margin:0!important}
+html body #menu[data-v="home"] .har{position:absolute!important;top:auto!important;bottom:12px!important;width:36px!important;height:36px!important;border-radius:50%!important;background:#243a3b22!important;border:1px solid #40544e55!important;box-shadow:none!important;z-index:3}
+html body #menu[data-v="home"] .har svg{stroke:#243a3b!important}
+html body #menu[data-v="home"] .har:not(.r){left:12px!important}
+html body #menu[data-v="home"] .har.r{right:12px!important;left:auto!important}
+html body #menu[data-v="home"] .home-details{position:absolute!important;z-index:2;top:16px;left:18px;right:60px;min-height:0!important;padding:0!important;pointer-events:none}
+html body #menu[data-v="home"] .home-details::before{content:"SEÇİLİ ARAÇ";display:block;font:700 10px VuSans,sans-serif;letter-spacing:1.6px;color:#243a3bcc;margin-bottom:4px}
+html body #menu[data-v="home"] #hcName{font:700 clamp(54px,15vw,78px)/.92 VuDisplay,Rubik,sans-serif!important;letter-spacing:-1.5px!important;text-transform:uppercase;color:#243a3b!important;text-shadow:none!important}
+html body #menu[data-v="home"] #hcDesc{display:block;font:400 13px/1.35 VuSans,sans-serif!important;color:#2f4646!important;margin-top:6px!important;max-width:230px;min-height:0!important}
+html body #menu[data-v="home"] .hcmeta{margin-top:6px!important;min-height:0!important}
+html body #menu[data-v="home"] .hcmeta em{font:700 12px VuSans,sans-serif!important;color:#3f5a55!important}
+html body #menu[data-v="home"] .hcLock{pointer-events:auto;background:#243a3b!important;color:var(--vu-gold)!important;border-radius:20px!important;padding:4px 10px!important;font:700 13px VuSans,sans-serif!important}
+html body #menu[data-v="home"] .hdots{display:none!important}
+html body #menu[data-v="home"] .home-actions{padding:14px 0 0!important;margin:0!important;background:none!important;flex:none}
+html body #menu[data-v="home"] .hplay{display:flex!important;align-items:center;justify-content:space-between;flex-direction:row-reverse;width:100%!important;min-height:54px;padding:0 12px 0 18px!important;border-radius:15px!important;background:var(--vu-gold)!important;color:#20252b!important;font:700 18px VuSans,sans-serif!important;letter-spacing:0!important;text-transform:none;box-shadow:none!important;margin:0!important}
+html body #menu[data-v="home"] .hplay span{font:700 19px VuSans,sans-serif!important;text-transform:capitalize}
+html body #menu[data-v="home"] .hplay svg{box-sizing:content-box;width:12px!important;height:14px!important;padding:8px 8px 8px 10px;border-radius:50%;background:#212a2d;fill:var(--vu-gold)!important;stroke:none!important;margin:0!important}
+html body #menu[data-v="home"] .bnav{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px!important;padding:0!important;border:0!important}
+html body #menu[data-v="home"] .bnav button{background:#263245!important;border:1px solid #374659!important;border-radius:13px!important;min-height:58px;display:grid!important;place-items:center;gap:4px!important;font:700 11px VuSans,sans-serif!important;color:var(--vu-ivory)!important;padding:6px!important}
+html body #menu[data-v="home"] .bnav svg{width:20px!important;height:20px!important;stroke:#d7e1df!important}
+
+/* ---------- SÜRÜŞ HUD ---------- */
+html body .hud .hrow{background:#172131f2!important;border:1px solid #5f6a7780;border-radius:15px!important;box-shadow:0 3px 14px #17252a33!important;height:58px!important;padding:0 6px!important;gap:3px!important}
+html body .hud #pauseB,html body .hud #radB{width:42px!important;height:44px!important;border-radius:9px!important;background:#2f3c4c!important}
+html body .hud .hrow .chip{font-family:VuSans,Rubik,sans-serif;border-left:1px solid #455060;border-radius:0!important;padding:0 10px!important;flex:1;align-items:center!important}
+html body .hud .hrow .chip small{font:700 8px VuSans,sans-serif!important;letter-spacing:1.4px!important;color:#c5cfce!important;opacity:1!important}
+html body .hud .hrow .chip b,html body #score{font:700 28px/.99 VuDisplay,Rubik,sans-serif!important;letter-spacing:0}
+html body #scoreBox{border-color:#455060!important}
+html body #scoreBox small{font:700 8px VuSans,sans-serif!important;letter-spacing:1.4px!important;color:var(--vu-gold)!important}
+html body #score{color:var(--vu-gold)}
+html body .hud #tbar{order:0!important;position:relative;top:-6px;margin:0 10px -4px!important;height:3px!important;background:transparent!important;z-index:2}
+html body #livesP,html body #heatP,html body #speed,html body #camB{background:#172332e8!important;border:1px solid #4f606d88!important;border-radius:9px!important;box-shadow:none!important}
+html body #speed b{font:700 20px/.95 VuDisplay,Rubik,sans-serif!important}
+html body #speed small{font:400 9px VuSans,sans-serif!important;color:#c7d6d9}
+html body #camB{height:36px!important}
+html body #camB em{font:700 11px VuSans,sans-serif!important;text-transform:capitalize}
+html body #camB.on{background:#3a3424e8!important;border-color:#bc9b55!important}
+html body #camB.on svg{stroke:var(--vu-gold)!important}
+html body #camB.on em{color:var(--vu-gold)!important}
+/* görev kartı (ipucu) */
+html body #hint{left:12px!important;right:12px!important;bottom:calc(env(safe-area-inset-bottom) + 14px)!important;text-align:left!important}
+html body #hint .vuMis{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:13px;background:#172332ee;border:1px solid #53616a;box-shadow:0 3px 10px #1c2a3533;transition:background .15s,border-color .15s}
+html body #hint .vuMis i{width:31px;height:31px;flex:none;border-radius:9px;background:#2d4944 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23abe7c5' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 9c0 5-8 12-8 12S4 14 4 9a8 8 0 0 1 16 0Z'/%3E%3Ccircle cx='12' cy='9' r='2.5'/%3E%3C/svg%3E") center/19px no-repeat}
+html body #hint .vuMis small{display:block;font:700 8px VuSans,sans-serif;letter-spacing:1.6px;color:#aad6c0;text-transform:uppercase}
+html body #hint #hintT{display:block!important;background:none!important;padding:0!important;border-radius:0!important;margin-top:3px;font:700 13px/1.3 VuSans,sans-serif!important;color:var(--vu-ivory)!important;animation:none!important}
+html body #hint .vuMis:has(#hintT.go){background:#4a3c18f0;border-color:#ffd05b}
+html body #hint #hintT.go{color:var(--vu-gold)!important}
+/* nitro */
+html body #nitroB{left:12px!important;bottom:calc(env(safe-area-inset-bottom) + 84px)!important;width:62px!important;height:66px!important;border-radius:16px!important;border:1.5px solid #90e6ef!important;background:#162837ef!important;box-shadow:none!important}
+html body #nitroB::before{display:none!important}
+html body #nitroB svg{filter:none!important;width:25px!important;height:25px!important}
+html body #nitroB small{font:700 9px VuSans,sans-serif!important;letter-spacing:1px!important;color:#a1eeff!important}
+html body #nitroB b{background:#a6edee!important;color:#173036!important}
+html body #nitroB.on{border-color:#fff!important;background:#1f4558ef!important}
+
+/* ---------- MARKET ---------- */
+html body #shop.pp{font-family:VuSans,Rubik,sans-serif;background:radial-gradient(ellipse at 100% 6%,#25334780,transparent 55%),#141c2a!important}
+html body #shop.pp .ttl{font:700 44px/.97 VuDisplay,Rubik,sans-serif!important;letter-spacing:-.7px!important;color:var(--vu-ivory)!important}
+html body #shop.pp .shead{margin:8px 2px 12px!important}
+html body #shop.pp .ppback{border-radius:13px!important;width:44px;height:44px;border:1px solid var(--vu-line)!important;background:#263346!important;box-shadow:none!important}
+html body #shop.pp .shead .coins{background:#101724;border:1px solid var(--vu-line);border-radius:30px;padding:6px 11px;font:700 13px VuSans,sans-serif}
+html body #shop .tabs{display:flex!important;background:none!important;padding:0!important;gap:5px!important;border-radius:0!important;border-bottom:1px solid var(--vu-line);margin:0 0 13px!important}
+html body #shop .tabs button{flex:1;padding:10px 0 12px!important;border-radius:0!important;background:none!important;color:var(--vu-muted)!important;font:700 13px VuSans,sans-serif!important;border-bottom:3px solid transparent!important}
+html body #shop .tabs button.on{border-bottom-color:var(--vu-gold)!important;color:var(--vu-gold)!important}
+html body #shop .pv{border-radius:16px!important;overflow:hidden;background-color:#22304a!important;box-shadow:none!important;border:1px solid #2f3c50}
+html body #shop .pv.map{height:178px!important}
+html body #shop .pv.map::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#13223883,transparent 75%),linear-gradient(0deg,#142333db,transparent 70%);pointer-events:none}
+html body #shop .pv.map b{top:auto!important;left:16px!important;bottom:14px;z-index:2;background:none!important;padding:0!important;font:700 46px/.95 VuDisplay,Rubik,sans-serif!important;letter-spacing:-.6px;color:var(--vu-ivory)!important}
+html body #shop .pv.map b small{display:block;font:700 9px VuSans,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#fae3a2;margin-bottom:5px}
+html body #shop .pv.map b em{display:block;font:400 12px VuSans,sans-serif;font-style:normal;margin-top:6px;color:var(--vu-ivory)}
+html body #shop .pv:not(.map) b{font:700 12px VuSans,sans-serif!important;color:var(--vu-muted)!important}
+html body #shop.maptab .snote{display:none}
+html body #shop.maptab .items{grid-template-columns:1fr!important;gap:5px!important}
+html body #shop.maptab .vuTray{display:flex}
+.vuTray{display:none;align-items:center;justify-content:space-between;margin:2px 1px 8px}
+.vuTray b{font:700 17px VuSans,sans-serif;letter-spacing:-.5px;color:var(--vu-ivory)}
+.vuTray span{font-size:11px;color:var(--vu-muted)}
+html body #shop.maptab .item{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:11px!important;min-height:44px;padding:4px 10px 4px 5px!important;border-radius:10px!important;background:#222d3e!important;box-shadow:none!important;border:1px solid #354151;opacity:1!important}
+html body #shop.maptab .item .sw{width:42px!important;height:33px!important;border-radius:6px!important;box-shadow:none!important;position:relative;overflow:hidden}
+html body #shop.maptab .item .sw::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(125deg,transparent 0 6px,#ffffff16 6px 8px)}
+html body #shop.maptab .item b{font:700 13px VuSans,sans-serif!important;color:var(--vu-ivory)}
+html body #shop.maptab .item small{margin-left:auto;font:400 11px VuSans,sans-serif!important;color:#bdc7cf!important}
+html body #shop.maptab .item.sel,html body #shop.maptab .item.eq{border-color:#bc9b55!important;background:#38362e!important}
+html body #shop.maptab .item.eq small{color:var(--vu-gold)!important}
+html body #shop.maptab .item.soon small{color:#ffd77a!important}
+html body #shop .item{font-family:VuSans,sans-serif;background:#222d3e!important;box-shadow:inset 0 0 0 1px #354151!important}
+html body #shop .item.eq{box-shadow:inset 0 0 0 2px #bc9b55!important;background:#38362e!important}
+html body #shop .item.sel{box-shadow:inset 0 0 0 2px #d9dfe6!important}
+html body #shop .row2{grid-template-columns:1fr!important}
+html body #shop #shopClose{display:none!important}
+html body #shop #shopAct{min-height:46px;border-radius:12px!important;background:var(--vu-gold)!important;color:#20252b!important;font:700 15px VuSans,sans-serif!important}
+html body #shop #shopAct:disabled{background:#353b37!important;color:#e4c879!important;opacity:1!important}
+/* HUD düzeni: puan şeridin içinde, süre çubuğu şeridin altında */
+html body .hud .hrow #scoreBox{position:static!important;transform:none!important;top:auto!important;left:auto!important;height:44px!important;flex:1;display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;padding:0 6px!important;border-left:1px solid #455060!important;border-right:0!important;text-shadow:none!important}
+html body .hud .hrow #scoreBox small{order:-1;margin:0 0 2px!important}
+html body .hud .hrow .chip{align-items:center!important}
+html body .hud #loadP{margin-left:0!important;align-items:center!important}
+html body .hud .hrow #tbar{position:absolute!important;left:10px;right:10px;bottom:0;top:auto!important;margin:0!important;height:3px!important;border-radius:3px 3px 0 0!important;background:transparent!important;overflow:hidden;order:9!important}
+html body .hud .hrow #tbarI{background:var(--vu-gold)}
+html body .hud .hrow #tbarI.warn{background:#ff5a4e}
+html body #menu[data-v="home"] .hthumb img,html body #menu[data-v="home"] #hcImg{width:112%!important;height:78%!important;right:-8%!important;bottom:4%!important}
+html body #menu[data-v="home"] .hthumb img,html body #menu[data-v="home"] #hcImg{transform:scale(1.55)!important;transform-origin:62% 78%!important}
+html body #menu[data-v="home"] .home-details,html body #menu[data-v="home"] .home-details *{text-align:left!important}
+html body #menu[data-v="home"] .hcmeta{justify-content:flex-start!important}
+/* oynanış videosu */
+#hcVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;opacity:0;transition:opacity .35s;pointer-events:none;background:transparent}
+html body #menu[data-v="home"] .hcar.vid #hcVid{opacity:1}
+html body #menu[data-v="home"] .hthumb{z-index:2!important}
+html body #menu[data-v="home"] .hcar.vid #hcImg{opacity:0!important}
+html body #menu[data-v="home"] .hcar.vid .hthumb::before{content:"";position:absolute;left:0;right:0;top:0;height:58%;background:linear-gradient(180deg,#0e1624d9,#0e162400);pointer-events:none}
+html body #menu[data-v="home"] .home-details{z-index:3!important}
+html body #menu[data-v="home"] .hcar.vid #hcName{color:#fff8e6!important;text-shadow:0 2px 10px #0008!important}
+html body #menu[data-v="home"] .hcar.vid .home-details::before{color:#ffe7a8}
+html body #menu[data-v="home"] .hcar.vid #hcDesc{color:#eef2f2!important;text-shadow:0 1px 6px #000a}
+html body #menu[data-v="home"] .hcar.vid .hcmeta em{color:#dfe7e4!important}
+html body #menu[data-v="home"] .hcar.vid .har{background:#0e162466!important;border-color:#ffffff40!important}
+html body #menu[data-v="home"] .hcar.vid .har svg{stroke:#fff!important}
+/* koyu poster: eski garaj gibi, aracın altında hafif renkli ışık */
+html body #menu[data-v="home"] .hcar{background:radial-gradient(120% 90% at 50% 0%,#232c40,#111724 70%)!important;border-color:#ffffff1f!important}
+html body #menu[data-v="home"] .hcar::before,html body #menu[data-v="home"] .hcar::after{display:none!important}
+html body #menu[data-v="home"] .hthumb::after{content:"";position:absolute;z-index:-1;left:22%;right:-4%;top:46%;height:44%;background:radial-gradient(50% 50% at 50% 50%,color-mix(in srgb,var(--a,#ffc233) 46%,transparent),transparent 100%);pointer-events:none;transition:opacity .35s}
+html body #menu[data-v="home"] .hcar.vid .hthumb::after{opacity:0}
+html body #menu[data-v="home"] .hthumb img,html body #menu[data-v="home"] #hcImg{filter:drop-shadow(0 14px 10px #0009)!important}
+html body #menu[data-v="home"] #hcName{color:#fff8e6!important}
+html body #menu[data-v="home"] .home-details::before{color:#ffe7a8!important}
+html body #menu[data-v="home"] #hcDesc{color:#dfe5ea!important}
+html body #menu[data-v="home"] .hcmeta em{color:#dfe7e4!important}
+html body #menu[data-v="home"] .har{background:#ffffff12!important;border-color:#ffffff33!important}
+html body #menu[data-v="home"] .har svg{stroke:#fff!important}
+/* ---- düzen v5: kart oranı sabit, video karta göre kesildi, hizalar ---- */
+html body #menu[data-v="home"] .hcar{flex:1 1 auto!important;min-height:200px!important;max-height:min(calc((100vw - 36px) / 1.2),400px)!important}
+html body #menu[data-v="home"] .home-actions{margin-top:auto!important}
+html body #menu[data-v="home"] .hcar + .home-actions{padding-top:14px!important}
+html body #menu[data-v="home"] .home-details{top:14px!important;left:16px!important}
+html body #menu[data-v="home"] #hcDesc,html body #menu[data-v="home"] .hcmeta{margin-left:0!important;padding-left:0!important;text-indent:0!important}
+html body #menu[data-v="home"] #hcName{font-size:clamp(46px,13vw,64px)!important}
+#hcVid{object-position:50% 100%}
+html body #menu[data-v="home"] .hcar.vid .hthumb::before{height:62%!important;background:linear-gradient(180deg,#0e1624e6 0%,#0e162499 45%,#0e162400 100%)!important}
+html body #menu[data-v="home"] .hcmeta em{background:#0e162480;border-radius:20px;padding:4px 10px}
+html body #menu[data-v="home"] .har{bottom:12px!important}
+/* B: bilgi kartın altında, video temiz */
+html body.layB #menu[data-v="home"] .hcar{max-height:none!important;flex:none!important;display:flex;flex-direction:column;background:#151d2b!important}
+html body.layB #menu[data-v="home"] .hthumb{position:relative!important;inset:auto!important;width:100%;aspect-ratio:16/10;flex:none;border-radius:19px 19px 0 0;overflow:hidden}
+html body.layB #menu[data-v="home"] #hcVid{inset:0 0 auto 0!important;height:auto!important;aspect-ratio:16/10}
+html body.layB #menu[data-v="home"] .hcar.vid .hthumb::before{display:none}
+html body.layB #menu[data-v="home"] .home-details{position:relative!important;inset:auto!important;padding:12px 16px 14px!important;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px}
+html body.layB #menu[data-v="home"] .home-details::before{grid-column:1/-1}
+html body.layB #menu[data-v="home"] #hcName{font-size:30px!important;grid-column:1}
+html body.layB #menu[data-v="home"] #hcDesc{grid-column:1;margin-top:3px!important;max-width:none}
+html body.layB #menu[data-v="home"] .hcmeta{grid-column:2;grid-row:2/4;margin:0!important}
+html body.layB #menu[data-v="home"] .hthumb::after{top:40%!important}
+/* C: geniş vitrin, yazı altta */
+html body.layC #menu[data-v="home"] .hcar{max-height:none!important;flex:1 1 auto!important;margin:0 -18px!important;width:calc(100% + 36px)!important;border-radius:0!important;border-left:0!important;border-right:0!important}
+html body.layC #menu[data-v="home"] .home-details{top:auto!important;bottom:16px!important;left:18px!important;right:110px!important}
+html body.layC #menu[data-v="home"] #hcName{font-size:48px!important}
+html body.layC #menu[data-v="home"] .hcar.vid .hthumb::before{top:auto!important;bottom:0;height:55%!important;background:linear-gradient(0deg,#0e1624f0,#0e162400)!important}
+html body.layC #menu[data-v="home"] .har{bottom:16px!important;top:auto!important}
+html body.layC #menu[data-v="home"] .har:not(.r){left:auto!important;right:62px!important}
+html body.layC #menu[data-v="home"] .har.r{right:16px!important}
+html body.layC #menu[data-v="home"] .hthumb img,html body.layC #menu[data-v="home"] #hcImg{bottom:22%!important}
+html body.layC #menu[data-v="home"] .hthumb::after{top:30%!important}
+html body.layC #menu[data-v="home"] .vuHead{display:none!important}
+html body #shop.maptab #shopTabs{display:none!important}
+html body.layB #menu[data-v="home"] .home-details{padding:10px 16px 12px!important}
+html body #menu[data-v="home"] .hcar{max-height:min(calc(100vw - 36px),460px)!important}
+html body #menu[data-v="home"] .hcar{max-height:min(calc((100vw - 36px) * 1.25),520px)!important}
